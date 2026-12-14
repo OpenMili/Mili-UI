@@ -21,7 +21,7 @@ curl() {
   local name="${2##*/}"
   cp -- "$fixture/source/$name" "$4"
 }
-for script in install.sh openmili.sh; do
+for script in install.sh mili.sh; do
   source <(sed -n '/^verified_release_asset() {$/,/^}$/p' "$script")
   verified_release_asset 'https://release.example.test' "$fixture/staged" openmili.sh
   cp "$fixture/source/openmili.sh" "$fixture/reference"
@@ -43,7 +43,7 @@ done
 # Service launchers can return before the HTTP listener is ready. Never signal
 # success to a caller until readiness has been confirmed.
 (
-  source <(sed -n '/^svc_start() {$/,/^}$/p; /^svc_stop() {$/,/^}$/p; /^svc_restart() {$/,/^}$/p' openmili.sh)
+  source <(sed -n '/^svc_start() {$/,/^}$/p; /^svc_stop() {$/,/^}$/p; /^svc_restart() {$/,/^}$/p' mili.sh)
   SERVICE_NAME=test T_M1=start T_M2=stop T_M3=restart T_FAIL=failed
   require_root(){ :; }
   detect_init(){ echo "$init"; }
@@ -73,7 +73,7 @@ done
   PANEL_BIN="$fixture/installed/openmili-panel"
   SINGBOX_BIN="$fixture/installed/sing-box"
   mkdir -p "$fixture/installed" "$DATA_DIR"
-  source <(sed -n '/^verified_release_asset() {$/,/^}$/p; /^verified_singbox() {$/,/^}$/p; /^release_field()/,/^action_uninstall()/p' openmili.sh | sed '/^action_uninstall()/d;s@^  menu_path=/usr/local/bin/mili$@  menu_path="$fixture/installed/mili"@')
+  source <(sed -n '/^verified_release_asset() {$/,/^}$/p; /^verified_singbox() {$/,/^}$/p; /^release_field()/,/^action_uninstall()/p' mili.sh | sed '/^action_uninstall()/d;s@^  menu_path=/usr/local/bin/mili$@  menu_path="$fixture/installed/mili"@')
   detect_arch(){ echo amd64; }
   detect_init(){ echo standalone; }
   require_root(){ return 0; }
@@ -153,6 +153,13 @@ EOF
   action_update panel </dev/null
   cmp "$fixture/source/openmili-panel-linux-amd64" "$PANEL_BIN"
   grep -qx old-core "$SINGBOX_BIN"
+  # A bad primary menu must never be silently replaced by a valid legacy asset.
+  printf '#!/bin/sh\n# primary menu\nexit 0\n' > "$fixture/primary-menu"
+  cp "$fixture/primary-menu" "$fixture/source/mili.sh"
+  (cd "$fixture/source" && sha256sum mili.sh >>checksums.txt)
+  echo corrupted >> "$fixture/source/mili.sh"
+  if action_update panel </dev/null; then exit 1; fi
+  cp "$fixture/primary-menu" "$fixture/source/mili.sh"
   # A Lite update must not accept a full binary, even if its hash matches.
   echo PANEL_EDITION=lite >> "$fixture/state"
   cp "$fixture/source/openmili-panel-linux-amd64" "$fixture/source/openmili-panel-lite-linux-amd64"
@@ -163,6 +170,7 @@ EOF
   (cd "$fixture/source" && sed -i '/openmili-panel-lite-/d' checksums.txt && sha256sum openmili-panel-lite-linux-amd64 >>checksums.txt)
   action_update panel </dev/null
   cmp "$fixture/source/openmili-panel-lite-linux-amd64" "$PANEL_BIN"
+  cmp "$fixture/primary-menu" "$fixture/installed/mili"
   sed -i 's/PANEL_STATE=available/PANEL_STATE=error/' "$fixture/state"
   action_update core </dev/null
   cmp "$fixture/source/$folder/sing-box" "$SINGBOX_BIN"

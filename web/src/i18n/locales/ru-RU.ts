@@ -332,6 +332,7 @@ export const ruRU: Record<TranslationKey, string> = {
   'update.schedule': "Проверка каждые 6 часов. Установка вручную.",
   'update.managed': "Обновить в терминале сервера",
   'update.external': "Обновите внешнее ядро исходным способом.",
+  'update.docker': "Обновите образ Docker на хосте. Панель и sing-box обновятся вместе.",
   'update.manual': "Обновите исходным способом установки.",
   'update.repo': "Источник панели",
   'update.retry': "Повтор при ошибке через час.",

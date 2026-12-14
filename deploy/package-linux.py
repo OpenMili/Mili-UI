@@ -14,7 +14,7 @@ ARCHES = ('amd64', 'arm64', 'armv7', '386')
 def write_bundle(release: Path, output: Path, arch: str, edition: str, hashes: dict[str, str]) -> None:
     suffix = '-lite' if edition == 'lite' else ''
     name = f'mili{suffix}-linux-{arch}'
-    files = ['install.sh', 'openmili.sh', f'openmili-panel{suffix}-linux-{arch}']
+    files = ['install.sh', 'mili.sh', 'openmili.sh', f'openmili-panel{suffix}-linux-{arch}']
     # Only include named release assets. Do not inherit host ownership or mode bits.
     with tempfile.TemporaryDirectory(dir=output) as temp:
         root = Path(temp) / name

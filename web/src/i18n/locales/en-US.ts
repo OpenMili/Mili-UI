@@ -332,6 +332,7 @@ export const enUS: Record<TranslationKey, string> = {
   'update.schedule': "Checks every 6 hours. You choose when to install.",
   'update.managed': "Update in the server terminal",
   'update.external': "Use the original installer to update this external core.",
+  'update.docker': "Update the Docker image on the host to upgrade the panel and sing-box together.",
   'update.manual': "Update using the original installation method.",
   'update.repo': "Panel source",
   'update.retry': "Failed checks retry in 1 hour.",

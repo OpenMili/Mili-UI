@@ -13,6 +13,7 @@ OPENMILI_REPO="${OPENMILI_REPO:-OpenMili/Mili-UI}"
 PANEL_VERSION="${PANEL_VERSION:-latest}"
 EDITION="${MILI_EDITION:-}"
 USE_LOCAL=0
+MENU_ONLY=0
 RELEASE_OVERRIDE="${OPENMILI_RELEASE_BASE:-}"
 LISTEN_PORT="${LISTEN_PORT:-8080}"
 WEB_PATH="${WEB_PATH:-/openmili}"
@@ -168,8 +169,9 @@ Usage: sh install.sh [options]
   --data-dir <dir>         Data directory (default: /var/lib/openmili-vpn)
   --version <tag>          Panel release tag or "latest"
   --edition full|lite     Full (default) or Lite for small servers (256 MiB)
-  --lite                  Same as --edition lite
+  --full | --lite         Install the full or low-memory profile
   --local                 Use a downloaded bundle or local build
+  --menu-only             Repair mili for an existing installation without restarting
   --release-base <url>    Download assets from this release directory
   --singbox-version <ver>  sing-box stable version (default: latest)
   --mirror <prefix>        Optional GitHub proxy prefix (e.g. https://ghfast.top/)
@@ -191,6 +193,7 @@ while [ "$#" -gt 0 ]; do
     --full) EDITION=full; shift ;;
     --edition) EDITION="${2:?missing edition}"; shift 2 ;;
     --local) USE_LOCAL=1; shift ;;
+    --menu-only) MENU_ONLY=1; shift ;;
     --release-base) RELEASE_OVERRIDE="${2:?missing release base URL}"; shift 2 ;;
     --singbox-version) SINGBOX_VERSION="${2:-latest}"; shift 2 ;;
     --mirror) MIRROR="${2:-}"; shift 2 ;;
@@ -235,8 +238,15 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
+if [ "$MENU_ONLY" = 1 ]; then
+  [ "$DO_UNINSTALL" = 0 ] || { echo 'Cannot combine --menu-only and --uninstall.' >&2; exit 1; }
+  paths=/etc/openmili-vpn/mili.paths
+  if [ ! -f "$paths" ] || [ ! -x "$(sed -n '1p' "$paths")" ] || [ ! -f "$(sed -n '2p' "$paths")" ]; then
+    echo '未找到已安装的 Linux 面板，未修改任何文件。' >&2;exit 1
+  fi
+fi
 if [ "$DO_UNINSTALL" -eq 1 ]; then
-  if [ ! -x /usr/local/bin/mili ]; then
+  if [ ! -x /usr/local/bin/mili ] || [ -L /usr/local/bin/mili ] || ! head -n 4 /usr/local/bin/mili | grep -Eq '^# (Mili-UI|OpenMili-VPN) management menu$'; then
     printf '%s\n' 'Install the current management menu before using mili uninstall.' >&2
     exit 1
   fi
@@ -249,18 +259,31 @@ printf "%b━━━━━━━━━━━━━━━━━━━━━━━�
 
 [ "$(uname -s)" = Linux ] || { echo 'Linux is required.' >&2; exit 1; }
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)"
-if [ -z "$EDITION" ] && [ "$USE_LOCAL" -eq 1 ] && [ -f "$SCRIPT_DIR/edition.txt" ]; then
+if [ "$MENU_ONLY" = 1 ]; then
+  EDITION=full
+elif [ -z "$EDITION" ] && [ "$USE_LOCAL" -eq 1 ] && [ -f "$SCRIPT_DIR/edition.txt" ]; then
   EDITION="$(cat "$SCRIPT_DIR/edition.txt")"
 elif [ -z "$EDITION" ] && [ -x "$INSTALL_DIR/openmili-panel" ]; then
   EDITION="$("$INSTALL_DIR/openmili-panel" --edition 2>/dev/null || echo full)"
 fi
 EDITION="${EDITION:-full}"
+# A Docker-only installation owns the mili alias, never the native menu file.
+# Leave the Docker controller available under its dedicated command.
+menu=/usr/local/bin/mili
+if [ -L "$menu" ]; then
+  if [ "$(readlink -f "$menu")" != /usr/local/bin/mili-docker ] || ! grep -qx '# Mili-UI Docker host menu' "$menu"; then
+    echo '已有其他 mili 命令，未覆盖。' >&2; exit 1
+  fi
+  echo 'Docker 版保留 mili-docker，Linux 版使用 mili。'
+elif [ -e "$menu" ] && { [ ! -f "$menu" ] || ! head -n 4 "$menu" | grep -Eq '^# (Mili-UI|OpenMili-VPN) management menu$'; }; then
+  echo '已有其他 mili 命令，未覆盖。' >&2; exit 1
+fi
 case "$EDITION" in
   full) PANEL_PREFIX=openmili-panel ;;
   lite) PANEL_PREFIX=openmili-panel-lite ;;
   *) echo 'Unknown edition' >&2; exit 1 ;;
 esac
-printf '  Mili-UI · %s\n' "$EDITION"
+[ "$MENU_ONLY" = 1 ] || printf '  Mili-UI · %s\n' "$EDITION"
 ARCH_RAW="$(uname -m)"
 case "$ARCH_RAW" in
   x86_64|amd64) ARCH="amd64" ;;
@@ -274,7 +297,8 @@ CORE_ARCH="$ARCH"
 printf "%b[INFO]%b %s: linux/%s\n" "$C_CYAN" "$C_RESET" "$T_ARCH" "$ARCH"
 
 case "$LISTEN_PORT" in ''|*[!0-9]*) printf '%s\n' 'Port must be 1–65535.' >&2; exit 1 ;; esac
-if [ "$LISTEN_PORT" -lt 1 ] || [ "$LISTEN_PORT" -gt 65535 ]; then
+LISTEN_PORT=$(printf '%s' "$LISTEN_PORT" | sed 's/^0*//')
+if [ -z "$LISTEN_PORT" ] || [ "${#LISTEN_PORT}" -gt 5 ] || [ "$LISTEN_PORT" -gt 65535 ]; then
   printf '%s\n' 'Port must be 1–65535.' >&2
   exit 1
 fi
@@ -282,6 +306,70 @@ if ! printf '%s\n' "$WEB_PATH" | grep -Eq '^/[a-zA-Z0-9_-]{3,}$'; then
   printf '%s\n' 'Enter a valid path such as /openmili.' >&2
   exit 1
 fi
+if [ -n "$RELEASE_OVERRIDE" ]; then
+  RELEASE_BASE="${RELEASE_OVERRIDE%/}"
+elif [ "$PANEL_VERSION" = "latest" ]; then
+  RELEASE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/latest/download"
+else
+  RELEASE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/download/${PANEL_VERSION}"
+fi
+
+verified_release_asset() {
+  local release_base="$1" staging="$2" asset="$3" expected
+  if [ ! -f "$staging/checksums.txt" ]; then
+    curl -fsSL "$release_base/checksums.txt" -o "$staging/checksums.txt" --connect-timeout 15 --retry 2 --max-time 60 || return 1
+  fi
+  expected="$(awk -v asset="$asset" '{ sub(/\r$/, "", $2) } ($2 == asset || $2 == ("*" asset)) && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
+    hash = $1; matches++
+  } END { if (matches != 1) exit 1; print hash }' "$staging/checksums.txt")" || return 1
+  curl -fsSL "$release_base/$asset" -o "$staging/$asset" --connect-timeout 15 --retry 2 --max-time 300 || return 1
+  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c -)
+}
+
+stage_menu() {
+  menu_asset=mili.sh
+  if [ "$USE_LOCAL" = 1 ] && [ ! -f "$SCRIPT_DIR/checksums.txt" ]; then
+    cp "$SCRIPT_DIR/mili.sh" "$TMP_DL/mili.sh"
+  else
+    if [ "$USE_LOCAL" = 1 ]; then
+      cp "$SCRIPT_DIR/checksums.txt" "$TMP_DL/checksums.txt"
+    elif [ ! -f "$TMP_DL/checksums.txt" ]; then
+      curl -fsSL "$RELEASE_BASE/checksums.txt" -o "$TMP_DL/checksums.txt" --retry 2 --max-time 60
+    fi
+    if ! grep -Eq '[[:space:]]\*?mili\.sh$' "$TMP_DL/checksums.txt"; then menu_asset=openmili.sh; fi
+    if [ "$USE_LOCAL" = 1 ]; then
+      cp "$SCRIPT_DIR/$menu_asset" "$TMP_DL/$menu_asset"
+      expected=$(awk -v file="$menu_asset" '$2==file || $2==("*" file) {sum=$1;n++} END{if(n!=1 || length(sum)!=64 || sum ~ /[^0-9a-fA-F]/)exit 1;print sum}' "$TMP_DL/checksums.txt")
+      (cd "$TMP_DL" && printf '%s  %s\n' "$expected" "$menu_asset" | sha256sum -c -)
+    else
+      verified_release_asset "$RELEASE_BASE" "$TMP_DL" "$menu_asset"
+    fi
+    [ "$menu_asset" = mili.sh ] || mv "$TMP_DL/$menu_asset" "$TMP_DL/mili.sh"
+  fi
+  sh -n "$TMP_DL/mili.sh"
+  head -n 4 "$TMP_DL/mili.sh" | grep -Eq '^# (Mili-UI|OpenMili-VPN) management menu$' || { echo 'Invalid menu file.' >&2;exit 1; }
+}
+
+install_menu() {
+  mkdir -p /usr/local/bin
+  new_menu=$(mktemp /usr/local/bin/.mili.XXXXXX)
+  if ! install -m 0755 "$TMP_DL/mili.sh" "$new_menu" || ! mv -f "$new_menu" "$menu"; then
+    rm -f "$new_menu"; exit 1
+  fi
+  for alias_path in /usr/local/bin/openmili /usr/local/bin/om; do
+    if [ ! -e "$alias_path" ] && [ ! -L "$alias_path" ]; then ln -s "$menu" "$alias_path"; fi
+  done
+}
+
+if [ "$MENU_ONLY" = 1 ]; then
+  TMP_DL=$(mktemp -d)
+  trap 'rm -rf "$TMP_DL"' EXIT
+  stage_menu
+  install_menu
+  echo '终端菜单已修复。输入 mili 打开菜单。'
+  exit 0
+fi
+
 mkdir -p "$INSTALL_DIR" "$DATA_DIR" "$CONFIG_DIR"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd -P)"
 DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
@@ -314,18 +402,6 @@ for required in curl tar gzip ip sha256sum install awk sed grep mktemp; do
   command -v "$required" >/dev/null 2>&1 || { echo "Missing required command: $required" >&2; exit 1; }
 done
 
-verified_release_asset() {
-  local release_base="$1" staging="$2" asset="$3" expected
-  if [ ! -f "$staging/checksums.txt" ]; then
-    curl -fsSL "$release_base/checksums.txt" -o "$staging/checksums.txt" || return 1
-  fi
-  expected="$(awk -v asset="$asset" '{ sub(/\r$/, "", $2) } ($2 == asset || $2 == ("*" asset)) && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
-    hash = $1; matches++
-  } END { if (matches != 1) exit 1; print hash }' "$staging/checksums.txt")" || return 1
-  curl -fsSL "$release_base/$asset" -o "$staging/$asset" || return 1
-  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c -)
-}
-
 verified_singbox() {
   local version="$1" arch="$2" staging="$3" mirror="$4" expected="$5" asset folder actual
   printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
@@ -348,13 +424,6 @@ TMP_DL="$(mktemp -d "$INSTALL_DIR/.mili-install.XXXXXX")"
 trap 'rm -rf "$TMP_DL"' EXIT
 
 printf "%b[2/5]%b %s (%s)...\n" "$C_CYAN" "$C_RESET" "$T_DL_PANEL" "$ARCH"
-if [ -n "$RELEASE_OVERRIDE" ]; then
-  RELEASE_BASE="${RELEASE_OVERRIDE%/}"
-elif [ "$PANEL_VERSION" = "latest" ]; then
-  RELEASE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/latest/download"
-else
-  RELEASE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/download/${PANEL_VERSION}"
-fi
 PANEL_ASSET="$PANEL_PREFIX-linux-$ARCH"
 if [ "$USE_LOCAL" -eq 1 ]; then
   LOCAL_BIN="$SCRIPT_DIR/../bin/$PANEL_ASSET"
@@ -366,12 +435,8 @@ if [ "$USE_LOCAL" -eq 1 ]; then
   fi
   if [ ! -f "$LOCAL_BIN" ]; then printf 'Local panel binary is missing.\n' >&2; exit 1; fi
   if [ "$LOCAL_BUNDLE" -eq 1 ]; then
-    for bundled_file in "$PANEL_ASSET" openmili.sh; do
-      expected="$(awk -v asset="$bundled_file" '{ sub(/\r$/, "", $2) } $2 == asset && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
-        hash=$1; found++
-      } END { if (found != 1) exit 1; print hash }' "$SCRIPT_DIR/checksums.txt")"
-      (cd "$SCRIPT_DIR" && printf '%s  %s\n' "$expected" "$bundled_file" | sha256sum -c -)
-    done
+    expected=$(awk -v file="$PANEL_ASSET" '$2==file || $2==("*" file) {sum=$1;n++} END{if(n!=1 || length(sum)!=64 || sum ~ /[^0-9a-fA-F]/)exit 1;print sum}' "$SCRIPT_DIR/checksums.txt")
+    (cd "$SCRIPT_DIR" && printf '%s  %s\n' "$expected" "$PANEL_ASSET" | sha256sum -c -)
   fi
   cp "$LOCAL_BIN" "$TMP_DL/openmili-panel"
 else
@@ -403,11 +468,7 @@ if [ ! -x "$CORE_BIN" ]; then
 fi
 
 printf "%b[4/5]%b %s...\n" "$C_CYAN" "$C_RESET" "$T_DL_CLI"
-if [ "$USE_LOCAL" -eq 1 ]; then
-  cp "$SCRIPT_DIR/openmili.sh" "$TMP_DL/openmili.sh"
-else
-  verified_release_asset "$RELEASE_BASE" "$TMP_DL" openmili.sh
-fi
+stage_menu
 install_text() {
   case "$UI_LANG" in zh-*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac
 }
@@ -435,10 +496,7 @@ if [ -n "$SB_LOCAL" ]; then
 fi
 # Staging and destination are on the same filesystem. Rename without copying the binaries again.
 mv -f "$TMP_DL/openmili-panel" "$INSTALL_DIR/openmili-panel"
-mkdir -p /usr/local/bin
-install -m 0755 "$TMP_DL/openmili.sh" /usr/local/bin/mili
-ln -sf /usr/local/bin/mili /usr/local/bin/openmili
-ln -sf /usr/local/bin/mili /usr/local/bin/om
+install_menu
 
 CONFIG_FILE="${CONFIG_DIR}/config.yaml"
 if [ ! -f "$CONFIG_FILE" ]; then

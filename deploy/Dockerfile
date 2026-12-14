@@ -46,9 +46,9 @@ ENV MILI_CONTAINER=1 OPENMILI_DATA_DIR=/var/lib/openmili-vpn/data \
 WORKDIR /var/lib/openmili-vpn
 COPY --from=assets --chmod=0755 /packages/${TARGETARCH}/openmili-panel /packages/${TARGETARCH}/openmili-partner-hub /packages/${TARGETARCH}/sing-box /usr/local/bin/
 COPY --from=assets /packages/${TARGETARCH}/sing-box.LICENSE /packages/${TARGETARCH}/sing-box.version /usr/share/doc/mili-ui/
-COPY --chmod=0755 deploy/openmili.sh /usr/local/bin/mili
-COPY --chmod=0755 deploy/openmili.sh /usr/local/bin/openmili
-COPY --chmod=0755 deploy/openmili.sh /usr/local/bin/om
+COPY --chmod=0755 deploy/mili.sh /usr/local/bin/mili
+COPY --chmod=0755 deploy/mili.sh /usr/local/bin/openmili
+COPY --chmod=0755 deploy/mili.sh /usr/local/bin/om
 VOLUME ["/var/lib/openmili-vpn/data"]
 EXPOSE 8080 443
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

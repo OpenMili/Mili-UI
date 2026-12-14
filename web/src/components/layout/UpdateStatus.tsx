@@ -172,7 +172,9 @@ export function UpdateDialog({ value, onClose }: { value: UpdateStatusValue; onC
             !report && <p>{t('update.checking')}</p>
           )}
         </div>
+        {report?.docker && !failed && <p className="om-release-note">{t('update.docker')}</p>}
         {report &&
+          !report.docker &&
           !failed &&
           (choosing ? (
             <CoreVersionPicker
@@ -200,6 +202,7 @@ export function UpdateDialog({ value, onClose }: { value: UpdateStatusValue; onC
           !failed &&
           !choosing &&
           value.available &&
+          !report.docker &&
           (!report.managed || (report.core.state === 'available' && !report.bundledCore)) && (
             <p className="om-release-note">{t(report.managed ? 'update.external' : 'update.manual')}</p>
           )}

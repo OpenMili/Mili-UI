@@ -1,8 +1,11 @@
-// Mock the version service only. Never initiate a real update or write to the local panel.
+// Never initiate a real update or write to the local panel. The isolated
+// mode runs the production frontend with the project's sample data in CI.
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const origin = new URL(process.argv[2] || 'http://127.0.0.1:8080');
+const isolated = process.argv[2] === '--isolated';
+const origin = new URL(isolated ? 'http://127.0.0.1' : process.argv[2] || 'http://127.0.0.1:8080');
+let fixture;
 assert(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname));
 const out = process.argv[3];
 async function verify(browser, width, locale, theme) {
@@ -15,7 +18,7 @@ async function verify(browser, width, locale, theme) {
     locale,
     colorScheme: theme,
   });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(isolated ? 12000 : 5000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((lang) => localStorage.setItem('openmili-locale', lang), locale);
@@ -97,7 +100,7 @@ async function verify(browser, width, locale, theme) {
       const fresh = { state: 'current', current: '1.10.0', latest: 'v1.10.0' };
       const available = { state: 'available', current: 'v1.9.0', latest: 'v1.10.0' };
       const panel =
-        mode === 'available'
+        mode === 'available' || mode === 'docker' || mode === 'compose'
           ? available
           : mode === 'partial'
             ? { ...fresh, state: 'error', problem: 'limited' }
@@ -112,7 +115,8 @@ async function verify(browser, width, locale, theme) {
           checkedAt: '2026-12-13T04:30:00Z',
           repository: 'Example/Panel',
           edition: lite ? 'lite' : 'full',
-          managed: true,
+          docker: mode === 'docker' ? 'managed' : mode === 'compose' ? 'external' : undefined,
+          managed: !['docker', 'compose'].includes(mode),
           bundledCore: mode !== 'external',
         },
       });
@@ -121,9 +125,12 @@ async function verify(browser, width, locale, theme) {
       writes.push(url.pathname);
       return route.abort();
     }
-    if (!url.pathname.endsWith('/bootstrap')) return route.continue();
-    const response = await route.fetch(),
-      json = await response.json();
+    if (isolated && url.pathname.endsWith('/auth/status')) {
+      return route.fulfill({ json: { authenticated: true, authRequired: true, webPath: '/openmili' } });
+    }
+    if (!url.pathname.endsWith('/bootstrap')) return isolated ? route.fulfill({ json: [] }) : route.continue();
+    const response = isolated ? undefined : await route.fetch();
+    const json = response ? await response.json() : structuredClone(fixture);
     json.ruleSets = [
       { tag: 'geoip-cn', id: 'geo', enabled: true, url: 'https://rules.example.test/china.srs' },
       { tag: 'hidden', id: 'off', enabled: false, url: 'https://rules.example.test/other.srs' },
@@ -309,7 +316,17 @@ async function verify(browser, width, locale, theme) {
         assert(await box.evaluate((el) => el.scrollWidth <= el.clientWidth));
       }
     }
-    assert.equal(checks, 3);
+    for (const kind of ['docker', 'compose']) {
+      mode = kind;
+      const done = page.waitForResponse((r) => r.url().endsWith('updates/check'));
+      await box.locator('#check-updates').click();
+      await done;
+      await box.locator('#check-updates:enabled').waitFor();
+      await box.locator('.om-release-note').filter({ hasText: 'Docker' }).waitFor();
+      assert.equal(await box.locator('#choose-core-version').count(), 0);
+      assert.deepEqual(await box.locator('code').allInnerTexts(), kind === 'docker' ? ['mili-docker update'] : []);
+    }
+    assert.equal(checks, 5);
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
     console.log(
@@ -322,11 +339,25 @@ async function verify(browser, width, locale, theme) {
   }
 }
 (async () => {
-  const browser = await chromium.launch({
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-    headless: true,
-  });
+  let server, browser;
   try {
+    if (isolated) {
+      const data = await import('../src/data/mockData.ts');
+      fixture = {
+        host: data.initialHostStatus, settings: data.initialSettings, vpngate: data.initialVpnGateConfig,
+        warp: data.initialWarpConfig, outbounds: data.initialOutbounds,
+      };
+      const { preview } = await import('vite');
+      server = await preview({
+        configFile: false, root: path.resolve(__dirname, '..'),
+        preview: { host: '127.0.0.1', port: 0 },
+      });
+      origin.port = String(server.httpServer.address().port);
+    }
+    browser = await chromium.launch({
+      ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+      headless: true,
+    });
     for (const [w, l, t] of [
       [1280, 'zh-CN', 'dark'],
       [390, 'zh-CN', 'light'],
@@ -337,6 +368,7 @@ async function verify(browser, width, locale, theme) {
     ])
       await verify(browser, w, l, t);
   } finally {
-    await browser.close();
+    await browser?.close();
+    await server?.close();
   }
 })();

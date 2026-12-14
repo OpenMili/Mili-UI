@@ -332,6 +332,7 @@ export const zhTW: Record<TranslationKey, string> = {
   'update.schedule': "每 6 小時自動檢查，升級由你確認。",
   'update.managed': "在伺服器終端更新",
   'update.external': "此核心由外部管理，請用原安裝方式升級。",
+  'update.docker': "Docker 版請在主機更新映像檔，sing-box 會一併升級。",
   'update.manual': "請使用原安裝方式升級。",
   'update.repo': "面板更新來源",
   'update.retry': "失敗項目會在 1 小時後重試。",

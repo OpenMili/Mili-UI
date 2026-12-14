@@ -18,7 +18,7 @@
 !web/src/**
 !deploy/
 !deploy/fetch-core.sh
-!deploy/openmili.sh
+!deploy/mili.sh
 !docker-context/
 !docker-context/**
 **/.env*

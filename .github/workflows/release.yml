@@ -60,6 +60,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
           pnpm audit --audit-level high
+      - name: Verify Linux and Docker update menus on desktop and mobile
+        working-directory: web
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          node --experimental-strip-types tests/updates.cjs --isolated
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.27.5'
@@ -90,6 +95,7 @@ jobs:
           cd dist/mili-release
           sha256sum mili-*.tar.gz >> checksums.txt
           sha256sum -c checksums.txt
+          cmp mili.sh openmili.sh
           test "$(./openmili-panel-linux-amd64 --edition)" = full
           test "$(./openmili-panel-lite-linux-amd64 --edition)" = lite
           jq -e '.assets | length == 8' sing-box-manifest.json
@@ -122,6 +128,7 @@ jobs:
         run: |
           sh deploy/package-docker.sh
           sh deploy/test-docker.sh
+          sh deploy/test-docker-menu.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name != 'pull_request'
         with:

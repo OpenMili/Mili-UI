@@ -331,6 +331,7 @@ export const zhCN = {
   'update.schedule': "每 6 小时自动检查，升级由你确认。",
   'update.managed': "在服务器终端更新",
   'update.external': "此内核由外部管理，请使用原安装方式升级。",
+  'update.docker': "Docker 版在宿主机更新镜像，sing-box 随镜像升级。",
   'update.manual': "请通过原安装方式升级。",
   'update.repo': "面板更新源",
   'update.retry': "检测失败的项目会在 1 小时后重试。",

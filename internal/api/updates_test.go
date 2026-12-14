@@ -9,6 +9,21 @@ import (
 	"github.com/openmili/openmili-vpn/internal/edition"
 )
 
+func TestDockerMenuStatus(t *testing.T) {
+	_, h := testConfigHandler(t)
+	for _, tc := range []struct{ container, host, want string }{
+		{"", "1", ""}, {"1", "", "external"}, {"1", "1", "managed"},
+	} {
+		t.Setenv("MILI_CONTAINER", tc.container)
+		t.Setenv("MILI_HOST_MENU", tc.host)
+		response := requestConfig(t, h, "GET", "/api/v1/system/updates", nil, 200)
+		var info struct{ Docker string }
+		if json.Unmarshal(response.Body.Bytes(), &info) != nil || info.Docker != tc.want {
+			t.Fatalf("wanted %q, got %q", tc.want, info.Docker)
+		}
+	}
+}
+
 func TestCoreUpdatePreference(t *testing.T) {
 	st, h := testConfigHandler(t)
 	const base = "/api/v1/system/updates"

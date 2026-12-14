@@ -13,6 +13,7 @@ function exact(value: string) {
 }
 
 export function updateCommand(report?: UpdateReport) {
+  if (report?.docker) return report.docker === 'managed' && report.panel.state === 'available' ? 'mili-docker update' : '';
   if (!report?.managed) return '';
   const target = report.coreTarget ?? 'latest';
   const version = exact(target);

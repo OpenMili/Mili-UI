@@ -24,6 +24,8 @@ for arch in amd64 arm64 386 armv7; do
   go build -trimpath -ldflags="$flags" -o "$out/openmili-partner-hub-linux-$arch" ./cmd/openmili-partner-hub
   printf 'Built Linux %s (full, lite, hub)\n' "$arch"
 done
-cp deploy/install.sh deploy/openmili.sh deploy/install-docker.sh "$out/"
+cp deploy/install.sh deploy/mili.sh deploy/install-docker.sh "$out/"
+# v0.1.2 and earlier fetch openmili.sh during a panel upgrade.
+cp "$out/mili.sh" "$out/openmili.sh"
 printf '%s\n' "$version" >"$out/version.txt"
-(cd "$out" && sha256sum openmili-*-linux-* install.sh install-docker.sh openmili.sh version.txt $manifest > checksums.txt && sha256sum -c checksums.txt)
+(cd "$out" && sha256sum openmili-*-linux-* install.sh install-docker.sh mili.sh openmili.sh version.txt $manifest > checksums.txt && sha256sum -c checksums.txt)

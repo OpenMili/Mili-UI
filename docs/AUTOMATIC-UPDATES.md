@@ -17,6 +17,16 @@
 
 服务启动后立即在后台检查。此后每 6 小时检查一次，失败的项目 1 小时后重试。关闭浏览器不影响检查。手动点“检查更新”可立即请求，网页端在 1 分钟内复用检查结果。检查只读取版本信息，不会下载或替换程序。
 
+### Docker 宿主机
+
+运行 `mili`，若命令已占用则使用 `mili-docker`。旧版脚本安装的实例可以用 [菜单修复命令](../README.md#终端控制菜单) 接入。默认使用 `/usr/local/bin`，无写入权限时安装到当前用户的 `~/.local/bin`。自定义容器请沿用 `MILI_CONTAINER_NAME`、`MILI_VOLUME` 和 `MILI_IMAGE`。多个实例可分别指定不同的 `MILI_BIN_DIR`，从对应目录运行 `mili-docker`。
+
+- `mili-docker update` 下载完整镜像，确认后停机并复制数据卷快照。请预留足够磁盘空间。新容器的面板和内核均就绪后才移除旧容器。启动失败时尝试恢复快照和旧容器。若回退也失败，请保留终端提示的容器和快照排查。
+- `mili-docker backup` 导出 JSON 到宿主机，`mili-docker restore 文件路径` 恢复前会先备份。`mili-docker uninstall` 需要运行中的面板核验密码，保留数据卷。宿主机菜单需要 `flock`，可通过系统的 `util-linux` 软件包安装。
+- 容器内菜单仍可通过 `docker exec -it mili-ui mili` 访问。容器启动、停止、重建和卸载由宿主机管理。标准镜像内的 sing-box 随镜像升级。
+
+### Linux 完整版和精简版
+
 | 入口 | 作用 |
 |---|---|
 | `mili` → U 或 `mili check-updates` | 查询两个稳定版，不重启服务 |
@@ -43,7 +53,7 @@
 ## 安装范围和校验
 
 - 面板按发布时写入的版本标签比较。未带标签的本地构建显示“开发版”，不会被自动判定为已是最新。开发版切换到已发布的稳定版可显式使用 `mili update panel`。
-- sing-box 的本机版本由其可执行文件提供。未安装时仍查询可用稳定版。外部管理的内核只提示，需用原安装方式升级。Docker 需在宿主机拉取并重建容器。
+- sing-box 的本机版本由其可执行文件提供。未安装时仍查询可用稳定版。外部管理的内核只提示，需用原安装方式升级。Docker 版在宿主机运行 `mili-docker update`。
 - 安装脚本默认获取稳定版，按 CPU 架构核验官方归档 SHA-256 和二进制版本。指定旧版时可传 `--singbox-version`。若旧归档没有官方摘要，需独立核实并设置 `OPENMILI_SINGBOX_SHA256`。未通过校验不会安装。
 - 更新时用候选面板和内核检查现有配置。同版本会跳过。如果替换或重启检查失败，菜单会尝试恢复原程序。
 
@@ -53,7 +63,7 @@ GitHub API 限流时，面板会尝试从对应仓库的正式发行页核实最
 
 已使用脚本安装的实例沿用安装时的 `--repo` 或 `--release-base`。直接构建的实例可在本机 YAML 配置中指定 `update_repo`，值为 GitHub 的“所有者/仓库名”。也可以用 `OPENMILI_REPO` 覆盖。服务端和 CLI 应使用同一来源。不要在公开链接中放入令牌。
 
-官方发布工作流为标签构建注入仓库名和版本。请发布可公开读取的 GitHub 正式 Release，使用 `v主版本.次版本.修订号` 格式。草稿和预发布版会被忽略。若使用自建 HTTPS 发行目录，应通过 `release_base` 或 `OPENMILI_RELEASE_BASE` 指定，目录下放置单行稳定版本号 `version.txt`、`checksums.txt`、`openmili.sh` 和对应架构的面板程序。
+官方发布工作流为标签构建注入仓库名和版本。请发布可公开读取的 GitHub 正式 Release，使用 `v主版本.次版本.修订号` 格式。草稿和预发布版会被忽略。若使用自建 HTTPS 发行目录，应通过 `release_base` 或 `OPENMILI_RELEASE_BASE` 指定，目录下放置单行稳定版本号 `version.txt`、`checksums.txt`、`mili.sh` 和对应架构的面板程序。为兼容旧版菜单，发行版还提供内容相同的 `openmili.sh`，两者均写入校验清单。
 
 新安装默认从 `OpenMili/Mili-UI` 检查面板更新。仓库尚未发布正式版本或无法公开读取时，面板会提示未找到发行版。sing-box 仍可独立检查更新。
 

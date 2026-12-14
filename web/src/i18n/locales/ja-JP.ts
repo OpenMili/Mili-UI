@@ -332,6 +332,7 @@ export const jaJP: Record<TranslationKey, string> = {
   'update.schedule': "6時間ごとに確認。更新は手動です。",
   'update.managed': "サーバー端末で更新",
   'update.external': "外部管理のコアは元の方法で更新してください。",
+  'update.docker': "ホスト側で Docker イメージを更新すると、パネルと sing-box が一緒に更新されます。",
   'update.manual': "元のインストール方法で更新してください。",
   'update.repo': "パネル更新元",
   'update.retry': "失敗時は1時間後に再試行します。",

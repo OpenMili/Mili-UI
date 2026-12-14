@@ -27,6 +27,13 @@ func (s *Server) handleUpdates(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		target = "keep"
 	}
+	docker := ""
+	if os.Getenv("MILI_CONTAINER") == "1" {
+		docker = "external"
+		if os.Getenv("MILI_HOST_MENU") == "1" {
+			docker = "managed"
+		}
+	}
 	managed := s.queueUninstall != nil
 	bundled := false
 	if managed {
@@ -39,10 +46,11 @@ func (s *Server) handleUpdates(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, struct {
 		updates.Report
 		Edition    string `json:"edition"`
+		Docker     string `json:"docker,omitempty"`
 		Managed    bool   `json:"managed"`
 		Bundled    bool   `json:"bundledCore"`
 		CoreTarget string `json:"coreTarget"`
-	}{report, edition.Name, managed, bundled, target})
+	}{report, edition.Name, docker, managed, bundled, target})
 }
 
 func (s *Server) handleUpdateDownloads(w http.ResponseWriter, r *http.Request) {

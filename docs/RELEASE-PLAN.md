@@ -32,7 +32,7 @@
 1. 向 `main` 推送或发起拉取请求会触发 [GitHub Actions](https://github.com/OpenMili/Mili-UI/actions/workflows/release.yml)。工作流编译前端和两个版本，检查漏洞和安装包，执行 Linux 安装及 Docker 重启测试。主分支的构建产物保留 7 天。
 2. 在工作流选择 **Run workflow**，使用 `main` 并填入新的 `vX.Y.Z` 版本即可发布，留空只做构建。也可以直接推送一个新的 `vX.Y.Z` 标签。README 的安装命令会跟随最新正式发行版。
 3. 验证通过才会发布 GitHub Release。它包含两个版本的面板、管理脚本、Partner Hub、8 个 Linux 安装包、4 个 Docker 镜像包、版本号与 `checksums.txt`。工作流随后把同一批镜像推送到 `ghcr.io/openmili/mili-ui`，合并为多架构版本，最新发行版另有 `latest` 标签。
-4. Docker 脚本默认拉取 GHCR。仓库暂时不可用或需要登录时，脚本改用 GitHub Release，校验镜像后导入。手动导入可使用 `docker load -i mili-docker-linux-amd64.tar.gz`，其他架构替换文件名。Docker 使用主机网络以支持后续新增入站端口。更新前备份卷，使用新镜像重建容器并复用原卷。
+4. Docker 脚本默认拉取 GHCR。仓库暂时不可用或需要登录时，脚本改用 GitHub Release，校验镜像后导入。手动导入可使用 `docker load -i mili-docker-linux-amd64.tar.gz`，其他架构替换文件名。Docker 使用主机网络以支持后续新增入站端口。执行 `mili-docker update` 会先保存数据卷快照，使用新镜像重建容器并复用原卷。
 
 Linux 包内的 `install.sh --local` 使用随包面板和菜单。若本机没有 sing-box，仍需联网下载内核。发布文件与清单一起下载后，可在文件所在目录执行 `sha256sum -c checksums.txt --ignore-missing` 校验。打包服务器执行 `make release-linux` 构建两套程序，目标服务器无需编译环境。
 
@@ -43,6 +43,8 @@ Linux 包内的 `install.sh --local` 使用随包面板和菜单。若本机没�
 - 复测发现 OpenRC 返回成功时面板还在启动。`v0.1.1` 让 OpenRC 和 systemd 等到面板就绪才返回。相同虚拟机上复测，重启命令结束时即可转发。
 - GitHub 匿名 API 限流时，先向官方最新发行页核对标签。发布程序把本次验证过的 8 个 sing-box Linux 包的 SHA-256 写入面板并附上 `sing-box-manifest.json`。仅首次安装且用户未指定版本和校验值时，允许在限流且无法核实最新版本时改用本次验证版。指定版本和更新仍需匹配所选版本与校验值。
 - `v0.1.2` 修正安装器生成的 systemd 工作目录引号。Debian 12.15 云内核虚拟机限制为整机 256 MiB、1 个 CPU、无交换空间，修正后通过安装、登录、节点转发、重启和自启状态检查。CI 用 `systemd-analyze verify` 直接校验生成的服务文件。
+
+- `v0.1.3` 为 Linux 和 Docker 增加 `--menu-only`。Linux 发行包同时提供 `mili.sh` 和旧名 `openmili.sh`。Docker 安装器同时负责宿主机菜单，使用 Docker CLI，无需在容器内挂载 Docker 套接字。CI 在隔离网络中验证菜单修复、命令共存、备份恢复、密码确认卸载、旧卷复用和升级失败后的回退。
 
 ## 本地验收
 

@@ -32,6 +32,7 @@ export interface DownloadList {
 }
 export interface UpdateReport {
   edition?: 'full' | 'lite';
+  docker?: 'managed' | 'external';
   coreTarget?: string;
   panel: ReleaseInfo;
   core: ReleaseInfo;
