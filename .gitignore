@@ -1,26 +1,137 @@
-# Dependencies
-node_modules/
-web/node_modules/
-web/dist/
+# OpenMili runtime data. Keep web/src/data and internal/certs in Git.
+/data/
+/partner-data/
+/cmd/openmili-panel/data/
+/cmd/openmili-partner-hub/partner-data/
+/backups/
+/backup/
+/certs/
+/ovpn/
+/sing-box
+/rules/*.data
+/rules/new-*
+*.srs
+*.pid
+*.log
+*.log.[0-9]*
+*.log.gz
+*.err
+/logs/
+update-status.json
+mili-install.json
+.mili-bundled-core
+.mili-config-*
+.mili-install-*
+.updates-*
+/cli.lang
 
-# Go build outputs
-bin/
-dist/
-*.exe
-*.out
+# SQLite databases, journals and shared memory files
 *.db
+*.db-*
 *.sqlite
+*.sqlite-*
 *.sqlite3
+*.sqlite3-*
 
-# Environment & secrets
+# Local configuration, credentials and TLS material
+/config.yaml
+/config.yml
+/config.json
+/config/config.yaml
+/config/config.yml
+/sing-box.json
+/deploy/config.yaml
+/deploy/config.yml
+config.local.yaml
+config.local.yml
+config.local.json
+config.preview.json
+.envrc
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+/secrets/
 *.key
 *.pem
+*.crt
+*.cer
+*.csr
+*.p12
+*.pfx
+*.ovpn
 
-# IDE & OS
+# Panel exports, CLI backups, subscription profiles and QR codes
+/backup.json
+openmili-backup.json
+openmili-backup-*.json
+openmili-auto-*.json
+openmili-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*.json
+openmili-audit*.csv
+sing-box-config.json
+sing-box-config-*.json
+/profile.json
+/profile.yaml
+/profile.yml
+/OpenMili-*.png
+
+# Executables, local Go workspace and release bundles
+bin/
+dist/
+/build/
+/openmili-panel
+/openmili-partner-hub
+/cmd/openmili-panel/openmili-panel
+/cmd/openmili-partner-hub/openmili-partner-hub
+/openmili-panel-linux-*
+/openmili-partner-hub-linux-*
+/mili-release/
+/mili-linux-*.tar.gz
+/mili-linux-sha256.txt
+/sing-box-*.tar.gz
+*.exe
+*.test
+*.out
+*.prof
+*.pprof
+/go.work
+/go.work.sum
+
+# Frontend dependencies and caches. Keep pnpm-lock.yaml and go.sum.
+node_modules/
+.pnpm-store/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+.eslintcache
+.cache/
+
+# Test reports, coverage and local tooling
+coverage/
+coverage.html
+test-results/
+playwright-report/
+blob-report/
+/playwright/.auth/
+/web/playwright/.auth/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Temporary files, editor state and OS metadata
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
