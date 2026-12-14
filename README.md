@@ -4,39 +4,44 @@
 
 [下载发行版](https://github.com/OpenMili/Mili-UI/releases/latest) · [管理菜单](#终端控制菜单) · [桌面预览](docs/previews/login.png) · [手机预览](docs/previews/login-mobile.png) · [更新说明](docs/AUTOMATIC-UPDATES.md)
 
-## 一键安装 Linux 版本
+## 一键安装
 
-在服务器终端选一条运行。需要 `curl` 和 root 或 sudo 权限。首次安装可设置账号、密码和 HTTPS。安装结束后请保存终端显示的地址和凭据。
+在服务器的 **Bash 终端**选一条运行。需要 `curl`，Linux 版需要 root 或 sudo 权限。首次安装后请保存面板地址和登录凭据。以后输入 `mili` 打开菜单。
 
-### 完整版
+### Linux 完整版
 
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/OpenMili/Mili-UI/releases/latest/download/install.sh -o "$f" && sh "$f" --full --lang zh-CN)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh)
 ```
 
-### 精简版（256M）
+### Linux 精简版（256M）
 
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/OpenMili/Mili-UI/releases/latest/download/install.sh -o "$f" && sh "$f" --lite --lang zh-CN)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh) --lite
 ```
 
-精简版保留面板功能，减少日志、缓存、并发探测和监控刷新。适合少量节点、轻负载。已在整机 256 MiB、无交换空间的 Debian 和 Alpine 虚拟机上验证安装、登录、转发和重启。更新会保留版本类型。
+保留面板功能，减少日志、缓存和探测并发，适合少量节点。已在 256 MiB 内存、无交换空间的 Debian 和 Alpine 虚拟机上验证轻负载运行。
 
-## 一键安装 Docker 版本
+### Docker 完整版
 
-### 完整发行版
-
-在已安装 Docker Engine 的 Linux 主机上运行。需要 `curl`、`flock` 和 Docker 操作权限。
-
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/OpenMili/Mili-UI/releases/latest/download/install-docker.sh -o "$f" && sh "$f")
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh) --docker
 ```
 
-默认容器名为 `mili-ui`，使用主机网络和 `mili-ui-data` 数据卷。已用旧版脚本安装？**重新运行上面的 Docker 命令即可补装菜单**，原容器继续运行，原账号和数据保留。自定义容器名、数据卷或镜像时请沿用原参数。Compose 部署请继续使用 Compose 管理。
+需要 Docker Engine、`flock` 和 Docker 操作权限。默认使用主机网络、容器 `mili-ui` 和数据卷 `mili-ui-data`。旧版标准容器再次运行该命令只补装宿主机菜单。自定义容器名、数据卷或镜像时请沿用原参数。Compose 部署请继续用 Compose 管理。
+
+<details>
+<summary>Alpine 等只有 sh 的系统</summary>
+
+```sh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh)" sh
+```
+
+默认新装 Linux 完整版。在末尾加 `--lite` 安装精简版，或加 `--docker` 安装 Docker 版。
+
+</details>
 
 ## 终端控制菜单
-
-安装后，在服务器终端输入一条命令即可打开菜单。
 
 ```sh
 mili
@@ -61,24 +66,25 @@ mili
 
 Linux 完整版和精简版通用
 
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/OpenMili/Mili-UI/releases/latest/download/install.sh -o "$f" && sh "$f" --menu-only --lang zh-CN)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh) --menu-only
 ```
 
 Docker 宿主机
 
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://github.com/OpenMili/Mili-UI/releases/latest/download/install-docker.sh -o "$f" && sh "$f" --menu-only)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/install.sh) --docker --menu-only
 ```
 
 `--menu-only` 仅接入已有的脚本安装实例。找不到实例时会停止，不会新建服务。
 
-[Linux 安装脚本](deploy/install.sh) · [控制菜单源码](deploy/mili.sh) · [Docker 安装与宿主机菜单](deploy/install-docker.sh)
+[一键安装入口](install.sh) · [Linux 安装脚本](deploy/install.sh) · [控制菜单源码](deploy/mili.sh) · [Docker 安装与宿主机菜单](deploy/install-docker.sh)
 
 </details>
 
 ## 安装前确认
 
+- [安装入口](install.sh) 获取最新正式发行版，校验安装脚本的 SHA-256 后执行。已安装 Linux 版时，省略版本参数会保留现有类型。
 - 默认面板入口为 `http://服务器IP:8080/openmili`。请限制管理端口的访问来源，公网使用时启用 HTTPS。默认入站使用 `443`，内核本地接口使用 `9090`，请先检查端口占用。
 - Linux 和 Docker 提供 x86-64（amd64）、x86 32 位（386）、ARM64 和 ARMv7 包。安装脚本支持 Debian、Ubuntu、Alpine、Fedora、Rocky Linux、AlmaLinux、Arch Linux 和 openSUSE 等系统的依赖安装。
 
