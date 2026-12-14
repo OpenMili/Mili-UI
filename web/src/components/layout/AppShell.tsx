@@ -7,6 +7,7 @@ import {
 import { ruleName } from '@/components/routing/labels';
 import { LanguageSelect } from '@/components/ui/Select';
 import { usePanel } from '@/context/PanelContext';
+import { FULL_NAME } from '@/lib/brand';
 import { SidebarCard } from './HostInfo';
 import { UpdateDialog, useUpdateStatus } from './UpdateStatus';
 import { Brand } from './Brand';
@@ -95,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { id: 'act:newRule', label: t('routing.addRule'), meta: t('nav.routing'), icon: GitBranch, run: () => navigate('/routing?action=new') },
       { id: 'act:account', label: t('settings.navSecurity'), meta: t('settings.newPassword'), icon: GearSix, run: () => navigate('/settings?tab=security') },
       ...navItems.map((n) => ({ id: `nav:${n.to}`, label: n.label, meta: n.to, icon: n.icon, run: () => navigate(n.to) })),
-      { id: 'act:updates', label: t('update.title'), meta: 'OpenMili · sing-box', icon: ArrowsClockwise, run: openUpdates },
+      { id: 'act:updates', label: t('update.title'), meta: FULL_NAME, icon: ArrowsClockwise, run: openUpdates },
       { id: 'view:connections', label: t('overview.tabConnections'), meta: t('nav.overview'), icon: PlugsConnected, run: () => navigate('/?tab=connections') },
       { id: 'view:logs', label: t('overview.tabLogs'), meta: t('nav.overview'), icon: SquaresFour, run: () => navigate('/?tab=logs') },
       ...([['network','settings.tabNetwork'],['certs','settings.tabCerts'],['backup','settings.navNotifyBackup'],['appearance','settings.navAppearance'],['billing','settings.navBilling'],['core','settings.navCore'],['audit','settings.navAudit']] as const).map(([tab,key]) => ({

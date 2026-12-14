@@ -599,7 +599,7 @@ func (s *Server) handleSendTestNotify(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "no notification channel configured")
 		return
 	}
-	if err := s.notifier.SendAlert(settings, "Test Notification", "OpenMili-VPN alert channel verified cleanly."); err != nil {
+	if err := s.notifier.SendAlert(settings, "Test Notification", "Mili-UI notification test succeeded."); err != nil {
 		writeErr(w, http.StatusBadGateway, err.Error())
 		return
 	}

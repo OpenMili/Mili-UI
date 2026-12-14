@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, DownloadSimple, FingerprintSimple, LinkSimple } from '@phosphor-icons/react';
 import { usePanel } from '@/context/PanelContext';
+import { SHORT_NAME } from '@/lib/brand';
 import { Select } from '@/components/ui/Select';
 import { apiClient, type DownloadList } from '@/lib/apiClient';
 import { copyText } from '@/lib/utils';
@@ -54,7 +55,7 @@ export function DownloadSources() {
   );
   const sources = ruleSets.filter((rule) => rule.enabled && publicLink(rule.url));
   const options = ['core', 'panel'].flatMap((id) => {
-    const name = id === 'core' ? 'sing-box' : 'OpenMili VPN';
+    const name = id === 'core' ? 'sing-box' : SHORT_NAME;
     const group = files.filter((f) => f.component === id);
     if (!group.length) return [];
     const version = group[0].version;

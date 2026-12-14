@@ -316,7 +316,7 @@ func (s *Server) handleMeshPing(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSPA(w http.ResponseWriter, r *http.Request) {
 	if s.webDist == nil {
-		http.Error(w, "OpenMili-VPN API ready (frontend dist not embedded)", http.StatusOK)
+		http.Error(w, "Mili-UI API ready (frontend dist not embedded)", http.StatusOK)
 		return
 	}
 	clean := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")

@@ -1,4 +1,4 @@
-# OpenMili Atlas
+# Mili-UI · Atlas
 
 独立交互原型。直接打开 `docs/concept/index.html` 即可体验。所有节点、主机状态、延迟、图表和订阅都是示例，复制内容使用保留的 `.invalid` 域名。页面没有接入管理 API，刷新后恢复初始状态。
 

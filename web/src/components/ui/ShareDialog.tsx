@@ -12,6 +12,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import { usePanel } from '@/context/PanelContext';
+import { SHORT_NAME } from '@/lib/brand';
 import { Button, NativeModal } from './primitives';
 import { copyText } from '@/lib/utils';
 import type { ProxyNode, ShareAddressMode, Subscription } from '@/types/panel';
@@ -123,7 +124,7 @@ export function ShareDialog({ item, manual = false, onClose }: ShareProps) {
     try {
       const link = document.createElement('a');
       link.href = canvas.current.toDataURL('image/png');
-      link.download = 'OpenMili-' + name.replace(/[^\p{L}\p{N} _-]/gu, '_').slice(0, 48) + '.png';
+      link.download = SHORT_NAME + '-' + name.replace(/[^\p{L}\p{N} _-]/gu, '_').slice(0, 48) + '.png';
       link.click();
       setError('');
     } catch {

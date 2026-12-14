@@ -12,6 +12,7 @@ import {
 import { NativeModal } from '@/components/ui/primitives';
 import { DownloadSources } from './DownloadSources';
 import { usePanel } from '@/context/PanelContext';
+import { SHORT_NAME } from '@/lib/brand';
 import { apiClient, type UpdateReport, type ReleaseInfo } from '@/lib/apiClient';
 import { cn, copyText } from '@/lib/utils';
 import { CoreVersionPicker, CoreVersionSummary, updateCommand } from './CoreVersionPicker';
@@ -159,7 +160,7 @@ export function UpdateDialog({ value, onClose }: { value: UpdateStatusValue; onC
         <div aria-live="polite">
           {report && (
             <>
-              <ReleaseRow data={report.panel} name="OpenMili VPN" />
+              <ReleaseRow data={report.panel} name={SHORT_NAME} />
               <ReleaseRow core data={report.core} name="sing-box" />
             </>
           )}

@@ -20,7 +20,7 @@ import (
 )
 
 // Tagged builds embed their own repository, including forks and renamed projects.
-var DefaultRepo = "Hmily-01/OpenMili-VPN"
+var DefaultRepo = "Hmily-01/Mili-sing-box-ui"
 
 const CoreRepo = "SagerNet/sing-box"
 const githubAPI = "https://api.github.com/repos/"
@@ -117,7 +117,7 @@ func (c Client) fetch(ctx context.Context, endpoint string, github bool, maxSize
 	if err != nil {
 		return nil, "source"
 	}
-	req.Header.Set("User-Agent", "OpenMili-Update-Check")
+	req.Header.Set("User-Agent", "Mili-UI-Update-Check")
 	if github {
 		req.Header.Set("Accept", "application/vnd.github+json")
 	}

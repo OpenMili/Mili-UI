@@ -12,6 +12,7 @@ import {
   WarningCircle, WebhooksLogo,
 } from '@phosphor-icons/react';
 import { usePanel } from '@/context/PanelContext';
+import { SHORT_NAME } from '@/lib/brand';
 import { Badge, Button, Card, CollapsiblePanel, ConfirmDialog, Field, NativeModal, Switch } from '@/components/ui/primitives';
 import { cn, copyText, formatGB, formatLatency, randomHex } from '@/lib/utils';
 import type { OutboundCredentials, OutboundItem, OutboundKind, ResidentialOffer } from '@/types/panel';
@@ -722,7 +723,7 @@ export function OutboundsPage() {
         </form>
       </NativeModal>
 
-      <NativeModal open={specOpen} onClose={() => setSpecOpen(false)} title="OpenMili Provider OpenAPI" size="md" footer={
+      <NativeModal open={specOpen} onClose={() => setSpecOpen(false)} title={`${SHORT_NAME} Provider OpenAPI`} size="md" footer={
         <>
           <Button variant="secondary" onClick={async () => {
             const ok = await copyText(SPEC_LINES.join('\n'));

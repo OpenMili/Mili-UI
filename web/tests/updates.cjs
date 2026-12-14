@@ -146,6 +146,9 @@ async function verify(browser, width, locale, theme) {
     await page.locator('.om-host-button:visible').click();
     const box = page.locator('.om-update-box');
     await box.waitFor();
+    const localizedTitle = locale.startsWith('zh') ? '米粒 sing-box 面板' : 'Mili-sing-box-ui';
+    await page.waitForFunction((title) => document.title === title, 'Mili-UI · ' + localizedTitle);
+    assert.equal(await box.locator('.om-release-product strong').first().innerText(), 'Mili-UI');
     assert.equal(await box.locator('[data-state=available]').count(), 2);
     assert.equal(await box.locator('code').innerText(), 'mili update');
     assert.equal(await page.locator('.om-topbar .om-release-mark,.om-status').count(), 0);
@@ -192,6 +195,7 @@ async function verify(browser, width, locale, theme) {
     assert.match(await download.getAttribute('href'), /archive\/refs\/tags\/v1.10.0.zip$/);
     assert.equal(await box.locator('#download-platform').count(), 0);
     await selectDownload('#download-artifact', 2);
+    assert.match(await box.locator('#download-artifact').innerText(), /Mili-UI/);
     assert.match(await download.getAttribute('href'), /openmili-panel-linux-amd64$/);
     await box.locator('#download-artifact').click();
     assert.equal(await page.getByRole('option').count(), 4);

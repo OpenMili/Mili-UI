@@ -1,3 +1,4 @@
+import { SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const zhTW: Record<TranslationKey, string> = {
   'ux.offline': "無法連線至面板，請檢查網路或服務狀態。",
@@ -77,7 +78,7 @@ export const zhTW: Record<TranslationKey, string> = {
   'control.clear': "清空",
   'control.pickDate': "選擇日期",
   'control.invalidDate': "請輸入有效日期，例如 2026-12-13",
-  'app.title':'OpenMili VPN','common.cancel':'取消','common.save':'儲存','common.close':'關閉','common.add':'新增','common.delete':'刪除',
+  'app.title':'米粒 sing-box 面板','common.cancel':'取消','common.save':'儲存','common.close':'關閉','common.add':'新增','common.delete':'刪除',
   'common.confirmDelete':'確認刪除','common.edit':'編輯','common.copy':'複製','common.copied':'已複製','common.copyFailed':'複製失敗','common.enable':'啟用',
   'common.disabled':'已關閉','common.actions':'操作','common.timeout':'逾時','common.unlimited':'不限','common.none':'無','common.days':'天',
   'common.reset':'重設','common.import':'匯入','common.export':'匯出','common.all':'全部','common.random':'隨機','common.refresh':'重新整理',
@@ -144,7 +145,7 @@ export const zhTW: Record<TranslationKey, string> = {
   'settings.dnsColStrategy':'策略','settings.dnsColDetour':'出站 Detour','settings.hostsTitle':'Hosts 映射','settings.hostsDomainPh':'網域 (如 api.openai.com)','settings.hostsIpPh':'IPv4 或 IPv6 位址','settings.adminUser':'管理員帳號',
   'settings.newPassword':'新密碼','settings.newPasswordPh':'至少 8 位','settings.webPath':'偽裝登入路徑','settings.webPathErr':'需以 / 開頭且至少 3 位','settings.listenPort':'面板監聽連接埠','settings.ipWhitelist':'IP 白名單',
   'settings.ipWhitelistPh':'如 112.96.0.0/16, 240e:390::/32','settings.f2bThreshold':'防爆破失敗閾值 (次)','settings.f2bMinutes':'封禁時長 (分鐘)','settings.totpTitle':'TOTP 兩步驗證 (2FA)','settings.totpQrLink':'綁定二維碼','settings.forceHttpsAccess':'強制 HTTPS 存取（自動跳轉）',
-  'settings.uninstallTitle':'解除安裝 OpenMili-VPN','settings.uninstallDescription':'停止面板及其管理的代理服務。預設保留資料和備份。','settings.uninstallPassword':'目前的管理員密碼','settings.uninstallPurge':'同時刪除面板資料和備份','settings.uninstallScheduled':'已安排解除安裝，面板即將關閉。','settings.uninstallPasswordError':'管理員密碼錯誤或登入已過期。','settings.uninstallFailed':'無法安排解除安裝。',
+  'settings.uninstallTitle':`解除安裝 ${SHORT_NAME}`,'settings.uninstallDescription':'停止面板及其管理的代理服務。預設保留資料和備份。','settings.uninstallPassword':'目前的管理員密碼','settings.uninstallPurge':'同時刪除面板資料和備份','settings.uninstallScheduled':'已安排解除安裝，面板即將關閉。','settings.uninstallPasswordError':'管理員密碼錯誤或登入已過期。','settings.uninstallFailed':'無法安排解除安裝。',
   'settings.saveSecurityBtn':'儲存安全組態','settings.newApiKeyBtn':'新增 Key','settings.apiKeyName':'名稱','settings.apiKeyPrefix':'Key 前綴','settings.apiKeyScope':'權限','settings.apiKeyLastUsed':'最近呼叫',
   'settings.revokeBtn':'撤銷','settings.addRuleSetBtn':'新增規則集','settings.updateGeoBtn':'更新全部規則庫','settings.updatingGeoBtn':'更新中...','settings.rsColUrl':'遠端位址 (.srs)','settings.rsColCount':'規則數',
   'settings.rsColUpdated':'更新時間','settings.liveJsonTitle':'sing-box 設定 JSON','settings.copyJsonBtn':'複製 JSON','settings.backupJsonTitle':'設定備份 (JSON)','settings.importRestoreBtn':'匯入恢復','settings.exportBackupBtn':'匯出備份',
@@ -153,7 +154,7 @@ export const zhTW: Record<TranslationKey, string> = {
   'settings.sendTestBtn':'發送測試','settings.saveNotifyBtn':'儲存通知組態','settings.auditColTime':'時間','settings.auditColActor':'操作人 / IP','settings.auditColAction':'動作','settings.auditColTarget':'對象',
   'settings.auditColResult':'結果','settings.auditOk':'成功','settings.auditDenied':'攔截','settings.auditEmpty':'暫無稽核紀錄','settings.certModalTitle':'申請 / 匯入 TLS 憑證','settings.certSubmitAcme':'發起 ACME 簽發',
   'settings.certSubmitManual':'匯入憑證','settings.certSubmitSelf':'產生自簽憑證','settings.certModeAcme':'ACME 自動簽發','settings.certModeManual':'手動 PEM 匯入','settings.certModeSelf':'一鍵自簽憑證','settings.certDomainLabel':'網域 *',
-  'settings.certDomainPh':'例如 *.openmili.net 或 node1.example.com','settings.certKeyType':'金鑰演算法','settings.certKeyEc':'EC-256','settings.certCaLabel':'憑證頒發機構 (CA)','settings.certChallengeLabel':'驗證方式','settings.certChallengeDns':'DNS-01 API',
+  'settings.certDomainPh':'例如 *.example.com 或 node1.example.com','settings.certKeyType':'金鑰演算法','settings.certKeyEc':'EC-256','settings.certCaLabel':'憑證頒發機構 (CA)','settings.certChallengeLabel':'驗證方式','settings.certChallengeDns':'DNS-01 API',
   'settings.certChallengeHttp':'HTTP-01','settings.certDnsProvider':'DNS 服務商','settings.certPathTitle':'憑證路徑 · {domain}','settings.totpModalTitle':'綁定 TOTP 兩步驗證 (2FA)','settings.doneBtn':'完成','settings.dnsModalTitle':'新增上游 DNS',
   'settings.apiKeyModalTitle':'新增 Admin API Key','settings.apiKeyOnceWarn':'僅顯示一次：','settings.apiKeyCopyClose':'複製並關閉','settings.apiKeyGenBtn':'產生 Key','settings.apiKeyNamePh':'用途名稱 (如 自動發貨對接)','settings.apiKeysTitle':'API 金鑰',
   'settings.apiKeyWriteDesc':"讀寫",'settings.apiKeyReadDesc':"唯讀",'settings.dnsProviderAli':'阿里雲 DNS','settings.dnsProviderDnspod':'騰訊雲 DNSPod','settings.autoSuspendAria':'超量自動停機保護','settings.rsModalTitle':'新增遠端 Rule-Set (.srs)',

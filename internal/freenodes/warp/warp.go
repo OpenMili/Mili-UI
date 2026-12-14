@@ -29,7 +29,7 @@ func Register(cfg model.WarpConfig) (model.WarpConfig, error) {
 				"key":        pub,
 				"install_id": "",
 				"tos":        time.Now().UTC().Format("2006-01-02T15:04:05.000Z"),
-				"model":      "OpenMili-Linux",
+				"model":      "Mili-UI-Linux",
 				"type":       "Android",
 				"locale":     "en_US",
 			})

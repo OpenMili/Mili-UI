@@ -34,7 +34,7 @@ func main() {
 		log.Fatalf("config error: %v", err)
 	}
 	if cfg.ShowVersion {
-		fmt.Printf("openmili-panel %s\n", config.Version)
+		fmt.Printf("Mili-UI %s\n", config.Version)
 		return
 	}
 
@@ -68,7 +68,7 @@ func main() {
 			displayAddr = "127.0.0.1" + displayAddr
 		}
 		fmt.Println("====================================================")
-		fmt.Println("  OpenMili-VPN Initialized (First Boot)")
+		fmt.Println("  Mili-sing-box-ui (Mili-UI) initialized (first boot)")
 		fmt.Printf("  Panel URL : http://%s%s\n", displayAddr, settings.WebPath)
 		fmt.Printf("  Username  : %s\n", settings.AdminUsername)
 		fmt.Printf("  Password  : %s\n", initPassword)

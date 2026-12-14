@@ -38,9 +38,9 @@ export function LoginPage() {
         </button>
       </header>
       <main className="om-login-main">
-        <div className="om-login-visual"><Brand /><Orbit className="om-login-orbit" /></div>
+        <div className="om-login-visual"><Brand expanded /><Orbit className="om-login-orbit" /></div>
         <section className="om-login-form">
-          <Brand />
+          <Brand expanded />
           <h1>{t(authRequired ? 'login.title' : 'login.previewClosed')}</h1>
           {!authRequired ? <div className="space-y-5">
             <p className="text-sm text-ink-secondary">{t('login.previewHint')}</p>

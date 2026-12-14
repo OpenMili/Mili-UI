@@ -1,3 +1,4 @@
+import { SHORT_NAME } from '@/lib/brand';
 import { zhCN, type TranslationKey } from './locales/zh-CN';
 import { LOCALE_OPTIONS, LOCALE_STORAGE_KEY, type LocaleCode } from './types';
 
@@ -34,7 +35,7 @@ export function storeLocale(locale: LocaleCode): void {
 
 export function applyDocumentLocale(locale: LocaleCode): void {
   document.documentElement.lang = locale;
-  document.title = (DICTS[locale] ?? zhCN)['app.title'];
+  document.title = `${SHORT_NAME} · ${(DICTS[locale] ?? zhCN)['app.title']}`;
 }
 
 export function translate(locale: LocaleCode, key: TranslationKey, vars?: Record<string, string | number>): string {

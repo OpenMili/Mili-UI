@@ -1,3 +1,4 @@
+import { SHORT_NAME } from '@/lib/brand';
 export const zhCN = {
   'ux.offline': "无法连接面板服务，请检查网络或服务状态。",
   'ux.retry': "重试",
@@ -76,7 +77,7 @@ export const zhCN = {
   'control.clear': "清空",
   'control.pickDate': "选择日期",
   'control.invalidDate': "请输入有效日期，例如 2026-12-13",
-  'app.title':'OpenMili VPN','common.cancel':'取消','common.save':'保存','common.close':'关闭','common.add':'添加','common.delete':'删除',
+  'app.title':'米粒 sing-box 面板','common.cancel':'取消','common.save':'保存','common.close':'关闭','common.add':'添加','common.delete':'删除',
   'common.confirmDelete':'确认删除','common.edit':'编辑','common.copy':'复制','common.copied':'已复制','common.copyFailed':'复制失败','common.enable':'启用',
   'common.disabled':'已关闭','common.actions':'操作','common.timeout':'超时','common.unlimited':'不限','common.none':'无','common.days':'天',
   'common.reset':'重置','common.import':'导入','common.export':'导出','common.all':'全部','common.random':'随机','common.refresh':'刷新',
@@ -143,7 +144,7 @@ export const zhCN = {
   'settings.dnsColStrategy':'策略','settings.dnsColDetour':'出站 Detour','settings.hostsTitle':'Hosts 映射','settings.hostsDomainPh':'域名 (如 api.openai.com)','settings.hostsIpPh':'IPv4 或 IPv6 地址','settings.adminUser':'管理员账号',
   'settings.newPassword':'新密码','settings.newPasswordPh':'至少 8 位','settings.webPath':'登录路径','settings.webPathErr':'需以 / 开头且至少 3 位','settings.listenPort':'面板监听端口','settings.ipWhitelist':'IP 白名单',
   'settings.ipWhitelistPh':'如 112.96.0.0/16, 240e:390::/32','settings.f2bThreshold':'防爆破失败阈值 (次)','settings.f2bMinutes':'封禁时长 (分钟)','settings.totpTitle':'两步验证','settings.totpQrLink':'绑定二维码','settings.forceHttpsAccess':'强制 HTTPS 访问',
-  'settings.uninstallTitle':'卸载 OpenMili-VPN','settings.uninstallDescription':'停止面板及其管理的代理服务。默认保留数据和备份。','settings.uninstallPassword':'当前管理员密码','settings.uninstallPurge':'同时删除面板数据和备份','settings.uninstallScheduled':'卸载已安排，面板即将关闭。','settings.uninstallPasswordError':'管理员密码错误或登录已过期。','settings.uninstallFailed':'无法安排卸载。',
+  'settings.uninstallTitle':`卸载 ${SHORT_NAME}`,'settings.uninstallDescription':'停止面板及其管理的代理服务。默认保留数据和备份。','settings.uninstallPassword':'当前管理员密码','settings.uninstallPurge':'同时删除面板数据和备份','settings.uninstallScheduled':'卸载已安排，面板即将关闭。','settings.uninstallPasswordError':'管理员密码错误或登录已过期。','settings.uninstallFailed':'无法安排卸载。',
   'settings.saveSecurityBtn':'保存安全配置','settings.newApiKeyBtn':'新建 Key','settings.apiKeyName':'名称','settings.apiKeyPrefix':'Key 前缀','settings.apiKeyScope':'权限','settings.apiKeyLastUsed':'最近调用',
   'settings.revokeBtn':'吊销','settings.addRuleSetBtn':'添加规则集','settings.updateGeoBtn':'更新全部规则库','settings.updatingGeoBtn':'更新中...','settings.rsColUrl':'远程地址 (.srs)','settings.rsColCount':'规则数',
   'settings.rsColUpdated':'更新时间','settings.liveJsonTitle':'sing-box 配置 JSON','settings.copyJsonBtn':'复制 JSON','settings.backupJsonTitle':'配置备份 (JSON)','settings.importRestoreBtn':'导入恢复','settings.exportBackupBtn':'导出备份',
@@ -152,7 +153,7 @@ export const zhCN = {
   'settings.sendTestBtn':'发送测试','settings.saveNotifyBtn':'保存通知配置','settings.auditColTime':'时间','settings.auditColActor':'操作人 / IP','settings.auditColAction':'动作','settings.auditColTarget':'对象',
   'settings.auditColResult':'结果','settings.auditOk':'成功','settings.auditDenied':'拦截','settings.auditEmpty':'暂无审计记录','settings.certModalTitle':'申请 / 导入 TLS 证书','settings.certSubmitAcme':'发起 ACME 签发',
   'settings.certSubmitManual':'导入证书','settings.certSubmitSelf':'生成自签证书','settings.certModeAcme':'ACME 自动签发','settings.certModeManual':'手动 PEM 导入','settings.certModeSelf':'一键自签证书','settings.certDomainLabel':'域名 *',
-  'settings.certDomainPh':'例如 *.openmili.net 或 node1.example.com','settings.certKeyType':'密钥算法','settings.certKeyEc':'EC-256','settings.certCaLabel':'证书颁发机构 (CA)','settings.certChallengeLabel':'验证方式','settings.certChallengeDns':'DNS-01 API',
+  'settings.certDomainPh':'例如 *.example.com 或 node1.example.com','settings.certKeyType':'密钥算法','settings.certKeyEc':'EC-256','settings.certCaLabel':'证书颁发机构 (CA)','settings.certChallengeLabel':'验证方式','settings.certChallengeDns':'DNS-01 API',
   'settings.certChallengeHttp':'HTTP-01','settings.certDnsProvider':'DNS 服务商','settings.certPathTitle':'证书路径 · {domain}','settings.totpModalTitle':'绑定 TOTP 两步验证 (2FA)','settings.doneBtn':'完成','settings.dnsModalTitle':'添加上游 DNS',
   'settings.apiKeyModalTitle':'新建 Admin API Key','settings.apiKeyOnceWarn':'仅显示一次：','settings.apiKeyCopyClose':'复制并关闭','settings.apiKeyGenBtn':'生成 Key','settings.apiKeyNamePh':'用途名称 (如 独角数卡发货)','settings.apiKeysTitle':'API 密钥',
   'settings.apiKeyWriteDesc':"读写",'settings.apiKeyReadDesc':"只读",'settings.dnsProviderAli':'阿里云 DNS','settings.dnsProviderDnspod':'腾讯云 DNSPod','settings.autoSuspendAria':'超量自动停机保护','settings.rsModalTitle':'添加远程 Rule-Set (.srs)',

@@ -40,7 +40,7 @@ const licenses = await Promise.all(
 const html = [
   '<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">',
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-  '<title>OpenMili VPN · Atlas 交互设计稿</title><link rel="icon" href="data:,">',
+  '<title>Mili-UI · 米粒 sing-box 面板 · Atlas 交互设计稿</title><link rel="icon" href="data:,">',
   '<style>',
   css,
   '</style></head><body><div id="root"></div>',

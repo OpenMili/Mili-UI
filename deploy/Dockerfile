@@ -14,7 +14,7 @@ RUN go mod download
 COPY . ./
 COPY --from=web-builder /src/web/dist ./web/dist
 ARG PANEL_VERSION=dev
-ARG PANEL_REPO=Hmily-01/OpenMili-VPN
+ARG PANEL_REPO=Hmily-01/Mili-sing-box-ui
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$PANEL_VERSION -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$PANEL_REPO" -o /out/openmili-panel ./cmd/openmili-panel && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/openmili-partner-hub ./cmd/openmili-partner-hub
 

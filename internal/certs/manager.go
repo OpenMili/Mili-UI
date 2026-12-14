@@ -231,7 +231,7 @@ func generateSelfSignedPEM(domain, keyType string, validDays int) (certPEM, keyP
 		SerialNumber: serial,
 		Subject: pkix.Name{
 			CommonName:   domain,
-			Organization: []string{"OpenMili-VPN"},
+			Organization: []string{"Mili-sing-box-ui"},
 		},
 		DNSNames:              []string{domain},
 		NotBefore:             now.Add(-5 * time.Minute),

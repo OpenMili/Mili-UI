@@ -1,4 +1,4 @@
-# OpenMili runtime data. Keep web/src/data and internal/certs in Git.
+# Mili-UI runtime data. Keep web/src/data and internal/certs in Git.
 /data/
 /partner-data/
 /cmd/openmili-panel/data/
@@ -67,6 +67,10 @@ config.preview.json
 
 # Panel exports, CLI backups, subscription profiles and QR codes
 /backup.json
+Mili-UI-backup*.json
+Mili-UI-auto-*.json
+Mili-UI-audit*.csv
+# Keep excluding backups made before the rename.
 openmili-backup.json
 openmili-backup-*.json
 openmili-auto-*.json
@@ -77,6 +81,8 @@ sing-box-config-*.json
 /profile.json
 /profile.yaml
 /profile.yml
+/profile.txt
+/Mili-UI-*.png
 /OpenMili-*.png
 
 # Executables, local Go workspace and release bundles

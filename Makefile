@@ -1,7 +1,7 @@
 .PHONY: web-dev web-build test-go build-linux build-windows build-all
 
 VERSION ?= $(shell git describe --tags --exact-match 2>/dev/null || echo dev)
-PANEL_REPO ?= Hmily-01/OpenMili-VPN
+PANEL_REPO ?= Hmily-01/Mili-sing-box-ui
 LDFLAGS := -s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$(VERSION) -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$(PANEL_REPO)
 
 web-dev:

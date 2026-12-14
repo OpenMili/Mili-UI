@@ -17,7 +17,8 @@ import (
 )
 
 const menuPath = "/usr/local/bin/mili"
-const menuSignature = "# OpenMili-VPN management menu"
+const menuSignature = "# Mili-UI management menu"
+const legacyMenuSignature = "# OpenMili-VPN management menu"
 
 func Register(config, dataDir, service string) error {
 	if service != "systemd" && service != "openrc" && service != "standalone" {
@@ -295,7 +296,7 @@ func removeMenu() error {
 		if err != nil {
 			return errors.Join(errors.Join(errs...), err)
 		}
-		if bytes.Contains(header, []byte(menuSignature)) {
+		if bytes.Contains(header, []byte(menuSignature)) || bytes.Contains(header, []byte(legacyMenuSignature)) {
 			errs = append(errs, removeFile(menuPath))
 		}
 	}

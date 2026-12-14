@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenMili-VPN Commercial Residential IP Partner Hub
+Description=Mili-UI Partner Hub
 After=network-online.target
 Wants=network-online.target
 

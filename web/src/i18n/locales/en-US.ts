@@ -1,3 +1,4 @@
+import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const enUS: Record<TranslationKey, string> = {
   'ux.offline': "Panel unavailable. Check the connection or service.",
@@ -77,7 +78,7 @@ export const enUS: Record<TranslationKey, string> = {
   'control.clear': "Clear",
   'control.pickDate': "Select date",
   'control.invalidDate': "Enter a valid date, e.g. 2026-12-13",
-  'app.title':'OpenMili VPN','common.cancel':'Cancel','common.save':'Save','common.close':'Close','common.add':'Add','common.delete':'Delete',
+  'app.title':FULL_NAME,'common.cancel':'Cancel','common.save':'Save','common.close':'Close','common.add':'Add','common.delete':'Delete',
   'common.confirmDelete':'Delete','common.edit':'Edit','common.copy':'Copy','common.copied':'Copied','common.copyFailed':'Copy failed','common.enable':'Enable',
   'common.disabled':'Off','common.actions':'Actions','common.timeout':'Timeout','common.unlimited':'Unlimited','common.none':'None','common.days':'d',
   'common.reset':'Reset','common.import':'Import','common.export':'Export','common.all':'All','common.random':'Random','common.refresh':'Refresh',
@@ -144,7 +145,7 @@ export const enUS: Record<TranslationKey, string> = {
   'settings.dnsColStrategy':'Strategy','settings.dnsColDetour':'Detour','settings.hostsTitle':'Hosts','settings.hostsDomainPh':'Domain (e.g. api.openai.com)','settings.hostsIpPh':'IPv4 or IPv6','settings.adminUser':'Admin Username',
   'settings.newPassword':'New Password','settings.newPasswordPh':'Min 8 chars','settings.webPath':'Stealth WebPath','settings.webPathErr':'Must start with / (min 3 chars)','settings.listenPort':'Panel Port','settings.ipWhitelist':'IP Whitelist',
   'settings.ipWhitelistPh':'e.g. 112.96.0.0/16, 240e:390::/32','settings.f2bThreshold':'Fail2ban Retries','settings.f2bMinutes':'Ban Duration (min)','settings.totpTitle':'TOTP 2FA','settings.totpQrLink':'Bind QR','settings.forceHttpsAccess':'Force HTTPS Redirect',
-  'settings.uninstallTitle':'Uninstall OpenMili-VPN','settings.uninstallDescription':'Stop the panel and its proxy service. Data and backups are kept by default.','settings.uninstallPassword':'Current administrator password','settings.uninstallPurge':'Also delete panel data and backups','settings.uninstallScheduled':'Uninstall is scheduled. The panel will close shortly.','settings.uninstallPasswordError':'The administrator password is incorrect or your session expired.','settings.uninstallFailed':'Could not schedule the uninstall.',
+  'settings.uninstallTitle':`Uninstall ${SHORT_NAME}`,'settings.uninstallDescription':'Stop the panel and its proxy service. Data and backups are kept by default.','settings.uninstallPassword':'Current administrator password','settings.uninstallPurge':'Also delete panel data and backups','settings.uninstallScheduled':'Uninstall is scheduled. The panel will close shortly.','settings.uninstallPasswordError':'The administrator password is incorrect or your session expired.','settings.uninstallFailed':'Could not schedule the uninstall.',
   'settings.saveSecurityBtn':'Save Security','settings.newApiKeyBtn':'New Key','settings.apiKeyName':'Name','settings.apiKeyPrefix':'Key Prefix','settings.apiKeyScope':'Scope','settings.apiKeyLastUsed':'Last Used',
   'settings.revokeBtn':'Revoke','settings.addRuleSetBtn':'Add Rule-Set','settings.updateGeoBtn':'Sync All Rules','settings.updatingGeoBtn':'Syncing...','settings.rsColUrl':'Remote URL (.srs)','settings.rsColCount':'Rules',
   'settings.rsColUpdated':'Updated','settings.liveJsonTitle':'sing-box JSON','settings.copyJsonBtn':'Copy JSON','settings.backupJsonTitle':'Backup (JSON)','settings.importRestoreBtn':'Import JSON','settings.exportBackupBtn':'Export JSON',
@@ -153,7 +154,7 @@ export const enUS: Record<TranslationKey, string> = {
   'settings.sendTestBtn':'Send Test','settings.saveNotifyBtn':'Save Alerts','settings.auditColTime':'Time','settings.auditColActor':'Actor / IP','settings.auditColAction':'Action','settings.auditColTarget':'Target',
   'settings.auditColResult':'Result','settings.auditOk':'OK','settings.auditDenied':'Denied','settings.auditEmpty':'No audit logs','settings.certModalTitle':'Issue / Import TLS Certificate','settings.certSubmitAcme':'Issue via ACME',
   'settings.certSubmitManual':'Import PEM','settings.certSubmitSelf':'Generate Self-Signed','settings.certModeAcme':'ACME Auto','settings.certModeManual':'Manual PEM','settings.certModeSelf':'Self-Signed','settings.certDomainLabel':'Domain *',
-  'settings.certDomainPh':'e.g. *.openmili.net or node1.example.com','settings.certKeyType':'Key Algorithm','settings.certKeyEc':'EC-256','settings.certCaLabel':'Certificate Authority','settings.certChallengeLabel':'Challenge Type','settings.certChallengeDns':'DNS-01 API',
+  'settings.certDomainPh':'e.g. *.example.com or node1.example.com','settings.certKeyType':'Key Algorithm','settings.certKeyEc':'EC-256','settings.certCaLabel':'Certificate Authority','settings.certChallengeLabel':'Challenge Type','settings.certChallengeDns':'DNS-01 API',
   'settings.certChallengeHttp':'HTTP-01','settings.certDnsProvider':'DNS Provider','settings.certPathTitle':'Cert Paths · {domain}','settings.totpModalTitle':'Bind TOTP Two-Factor Auth','settings.doneBtn':'Done','settings.dnsModalTitle':'Add Upstream DNS',
   'settings.apiKeyModalTitle':'Create Admin API Key','settings.apiKeyOnceWarn':'Shown once:','settings.apiKeyCopyClose':'Copy & Close','settings.apiKeyGenBtn':'Generate Key','settings.apiKeyNamePh':'Label (e.g. Billing Webhook)','settings.apiKeysTitle':'API Keys',
   'settings.apiKeyWriteDesc':"Read & write",'settings.apiKeyReadDesc':"Read only",'settings.dnsProviderAli':'Aliyun DNS','settings.dnsProviderDnspod':'Tencent DNSPod','settings.autoSuspendAria':'Auto-suspend on quota limit','settings.rsModalTitle':'Add Remote Rule-Set (.srs)',

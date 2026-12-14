@@ -39,8 +39,7 @@ export function Mark() {
           strokeLinecap="round"
         />
       </svg>
-      <span>OpenMili</span>
-      <small>VPN</small>
+      <span>Mili-UI</span>
     </span>
   );
 }

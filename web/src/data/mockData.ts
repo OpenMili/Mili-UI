@@ -6,7 +6,7 @@ export const BUILTIN_SNI_DOMAINS = [
 ];
 
 export const initialHostStatus: HostStatus = {
-  hostname: 'openmili-node', publicIPv4: '127.0.0.1', publicIPv6: '', ipv6Available: false,
+  hostname: 'mili-node', publicIPv4: '127.0.0.1', publicIPv6: '', ipv6Available: false,
   ipv6Subnet: '', os: 'linux/amd64', kernel: 'bbr2', coreName: 'sing-box', coreVersion: '',
   uptimeText: '1m', cpuPercent: 0, memUsedMB: 0, memTotalMB: 1024, diskUsedGB: 0, diskTotalGB: 20,
   usedUpMonthGB: 0, usedDownMonthGB: 0, activeConnections: 0, hostUnlocks: [],

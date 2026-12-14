@@ -871,7 +871,7 @@ func (m *Manager) schedulerLoop(ctx context.Context) {
 					if raw, bErr := m.store.ExportBackupJSON(); bErr == nil {
 						bkDir := filepath.Join(m.store.DataDir(), "backups")
 						_ = os.MkdirAll(bkDir, 0o700)
-						fname := "openmili-auto-" + bkKey + ".json"
+						fname := "Mili-UI-auto-" + bkKey + ".json"
 						if os.WriteFile(filepath.Join(bkDir, fname), raw, 0o600) == nil {
 							lastBackupKey = bkKey
 							if m.notifier != nil && settings.AutoBackupToTg {

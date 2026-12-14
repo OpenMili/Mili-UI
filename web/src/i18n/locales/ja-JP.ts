@@ -1,3 +1,4 @@
+import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const jaJP: Record<TranslationKey, string> = {
   'ux.offline': "パネルに接続できません。ネットワークまたはサービスを確認してください。",
@@ -77,7 +78,7 @@ export const jaJP: Record<TranslationKey, string> = {
   'control.clear': "クリア",
   'control.pickDate': "日付を選択",
   'control.invalidDate': "有効な日付を入力してください（例 2026-12-13）",
-  'app.title':'OpenMili VPN','common.cancel':'キャンセル','common.save':'保存','common.close':'閉じる','common.add':'追加','common.delete':'削除',
+  'app.title':FULL_NAME,'common.cancel':'キャンセル','common.save':'保存','common.close':'閉じる','common.add':'追加','common.delete':'削除',
   'common.confirmDelete':'削除確定','common.edit':'編集','common.copy':'コピー','common.copied':'コピー済み','common.copyFailed':'コピー失敗','common.enable':'有効',
   'common.disabled':'停止','common.actions':'操作','common.timeout':'タイムアウト','common.unlimited':'無制限','common.none':'なし','common.days':'日',
   'common.reset':'リセット','common.import':'インポート','common.export':'エクスポート','common.all':'すべて','common.random':'ランダム','common.refresh':'更新',
@@ -144,7 +145,7 @@ export const jaJP: Record<TranslationKey, string> = {
   'settings.dnsColStrategy':'戦略','settings.dnsColDetour':'出口 Detour','settings.hostsTitle':'Hosts マップ','settings.hostsDomainPh':'ドメイン (例 api.openai.com)','settings.hostsIpPh':'IPv4 または IPv6','settings.adminUser':'管理者 ID',
   'settings.newPassword':'新パスワード','settings.newPasswordPh':'8文字以上','settings.webPath':'偽装ログインパス','settings.webPathErr':'/ から始まる3文字以上','settings.listenPort':'パネルポート','settings.ipWhitelist':'IP 許可リスト',
   'settings.ipWhitelistPh':'例 112.96.0.0/16, 240e:390::/32','settings.f2bThreshold':'Fail2ban 試行回数','settings.f2bMinutes':'ブロック時間 (分)','settings.totpTitle':'TOTP 二段階認証 (2FA)','settings.totpQrLink':'QR バインド','settings.forceHttpsAccess':'HTTPS 強制リダイレクト',
-  'settings.uninstallTitle':'OpenMili-VPN をアンインストール','settings.uninstallDescription':'パネルとプロキシサービスを停止します。既定ではデータとバックアップを保持します。','settings.uninstallPassword':'現在の管理者パスワード','settings.uninstallPurge':'パネルのデータとバックアップも削除する','settings.uninstallScheduled':'アンインストールを予約しました。まもなくパネルが停止します。','settings.uninstallPasswordError':'管理者パスワードが正しくないか、セッションの有効期限が切れています。','settings.uninstallFailed':'アンインストールを予約できませんでした。',
+  'settings.uninstallTitle':`${SHORT_NAME} をアンインストール`,'settings.uninstallDescription':'パネルとプロキシサービスを停止します。既定ではデータとバックアップを保持します。','settings.uninstallPassword':'現在の管理者パスワード','settings.uninstallPurge':'パネルのデータとバックアップも削除する','settings.uninstallScheduled':'アンインストールを予約しました。まもなくパネルが停止します。','settings.uninstallPasswordError':'管理者パスワードが正しくないか、セッションの有効期限が切れています。','settings.uninstallFailed':'アンインストールを予約できませんでした。',
   'settings.saveSecurityBtn':'セキュリティ保存','settings.newApiKeyBtn':'Key 発行','settings.apiKeyName':'名称','settings.apiKeyPrefix':'プレフィックス','settings.apiKeyScope':'権限','settings.apiKeyLastUsed':'最終利用',
   'settings.revokeBtn':'失効','settings.addRuleSetBtn':'Rule-Set 追加','settings.updateGeoBtn':'全ルール更新','settings.updatingGeoBtn':'更新中...','settings.rsColUrl':'取得元 URL (.srs)','settings.rsColCount':'件数',
   'settings.rsColUpdated':'更新日時','settings.liveJsonTitle':'sing-box JSON','settings.copyJsonBtn':'JSON コピー','settings.backupJsonTitle':'バックアップ (JSON)','settings.importRestoreBtn':'インポート復元','settings.exportBackupBtn':'バックアップ出力',
@@ -153,7 +154,7 @@ export const jaJP: Record<TranslationKey, string> = {
   'settings.sendTestBtn':'テスト送信','settings.saveNotifyBtn':'通知設定保存','settings.auditColTime':'時刻','settings.auditColActor':'実行者 / IP','settings.auditColAction':'操作','settings.auditColTarget':'対象',
   'settings.auditColResult':'結果','settings.auditOk':'成功','settings.auditDenied':'拒否','settings.auditEmpty':'監査ログはありません','settings.certModalTitle':'TLS 証明書の発行 / インポート','settings.certSubmitAcme':'ACME 発行開始',
   'settings.certSubmitManual':'PEM インポート','settings.certSubmitSelf':'自己署名生成','settings.certModeAcme':'ACME 自動発行','settings.certModeManual':'手動 PEM','settings.certModeSelf':'自己署名','settings.certDomainLabel':'ドメイン *',
-  'settings.certDomainPh':'例 *.openmili.net または node1.example.com','settings.certKeyType':'鍵アルゴリズム','settings.certKeyEc':'EC-256','settings.certCaLabel':'認証局 (CA)','settings.certChallengeLabel':'検証方式','settings.certChallengeDns':'DNS-01 API',
+  'settings.certDomainPh':'例 *.example.com または node1.example.com','settings.certKeyType':'鍵アルゴリズム','settings.certKeyEc':'EC-256','settings.certCaLabel':'認証局 (CA)','settings.certChallengeLabel':'検証方式','settings.certChallengeDns':'DNS-01 API',
   'settings.certChallengeHttp':'HTTP-01','settings.certDnsProvider':'DNS プロバイダ','settings.certPathTitle':'証明書パス · {domain}','settings.totpModalTitle':'TOTP 二段階認証 (2FA)','settings.doneBtn':'完了','settings.dnsModalTitle':'上流 DNS 追加',
   'settings.apiKeyModalTitle':'Admin API Key 作成','settings.apiKeyOnceWarn':'一度のみ表示：','settings.apiKeyCopyClose':'コピーして閉じる','settings.apiKeyGenBtn':'Key 生成','settings.apiKeyNamePh':'用途名 (例 決済連携)','settings.apiKeysTitle':'API キー',
   'settings.apiKeyWriteDesc':"読み書き",'settings.apiKeyReadDesc':"読み取り専用",'settings.dnsProviderAli':'Alibaba Cloud DNS','settings.dnsProviderDnspod':'Tencent DNSPod','settings.autoSuspendAria':'超過時自動停止保護','settings.rsModalTitle':'リモート Rule-Set (.srs) 追加',

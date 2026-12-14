@@ -80,7 +80,7 @@ func Load(args []string) (Config, error) {
 	dataDir := fs.String("data-dir", "", "Directory for SQLite database, certs, and sing-box configs")
 	sbBin := fs.String("singbox-bin", "", "Path to sing-box binary")
 	clashPort := fs.Int("clash-port", 0, "Local Clash API port for sing-box telemetry")
-	partnerURL := fs.String("partner-hub", "", "OpenMili Partner Hub base URL")
+	partnerURL := fs.String("partner-hub", "", "Mili-UI Partner Hub base URL")
 	devNoAuth := fs.Bool("dev-no-auth", false, "Disable authentication gate (local development only)")
 	resetAdmin := fs.Bool("reset-admin", false, "Reset admin credentials to a freshly generated random password")
 	fs.BoolVar(&cfg.CheckUpdates, "check-updates", false, "Query stable panel and sing-box releases without installing them")

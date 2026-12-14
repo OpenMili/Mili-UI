@@ -1,3 +1,4 @@
+import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const ruRU: Record<TranslationKey, string> = {
   'ux.offline': "Нет связи с панелью. Проверьте сеть или службу.",
@@ -77,7 +78,7 @@ export const ruRU: Record<TranslationKey, string> = {
   'control.clear': "Очистить",
   'control.pickDate': "Выберите дату",
   'control.invalidDate': "Введите дату, например 2026-12-13",
-  'app.title':'OpenMili VPN','common.cancel':'Отмена','common.save':'Сохранить','common.close':'Закрыть','common.add':'Добавить','common.delete':'Удалить',
+  'app.title':FULL_NAME,'common.cancel':'Отмена','common.save':'Сохранить','common.close':'Закрыть','common.add':'Добавить','common.delete':'Удалить',
   'common.confirmDelete':'Удалить','common.edit':'Изменить','common.copy':'Копировать','common.copied':'Скопировано','common.copyFailed':'Ошибка копирования','common.enable':'Вкл',
   'common.disabled':'Выкл','common.actions':'Действия','common.timeout':'Таймаут','common.unlimited':'Безлимит','common.none':'Нет','common.days':'д',
   'common.reset':'Сброс','common.import':'Импорт','common.export':'Экспорт','common.all':'Все','common.random':'Случ.','common.refresh':'Обновить',
@@ -144,7 +145,7 @@ export const ruRU: Record<TranslationKey, string> = {
   'settings.dnsColStrategy':'Стратегия','settings.dnsColDetour':'Выход','settings.hostsTitle':'Hosts','settings.hostsDomainPh':'Домен (api.openai.com)','settings.hostsIpPh':'IPv4 или IPv6','settings.adminUser':'Логин админа',
   'settings.newPassword':'Новый пароль','settings.newPasswordPh':'Мин. 8 симв.','settings.webPath':'Скрытый WebPath','settings.webPathErr':'С «/», мин. 3 символа','settings.listenPort':'Порт панели','settings.ipWhitelist':'Белый список IP',
   'settings.ipWhitelistPh':'112.96.0.0/16, 240e:390::/32','settings.f2bThreshold':'Попытки Fail2ban','settings.f2bMinutes':'Бан (мин)','settings.totpTitle':'Двухфакторка (2FA)','settings.totpQrLink':'QR привязки','settings.forceHttpsAccess':'Принудительный редирект HTTPS',
-  'settings.uninstallTitle':'Удалить OpenMili-VPN','settings.uninstallDescription':'Панель и прокси-служба будут остановлены. Данные и копии по умолчанию сохраняются.','settings.uninstallPassword':'Текущий пароль администратора','settings.uninstallPurge':'Также удалить данные панели и резервные копии','settings.uninstallScheduled':'Удаление запланировано. Панель скоро закроется.','settings.uninstallPasswordError':'Неверный пароль администратора или истёк срок сеанса.','settings.uninstallFailed':'Не удалось запланировать удаление.',
+  'settings.uninstallTitle':`Удалить ${SHORT_NAME}`,'settings.uninstallDescription':'Панель и прокси-служба будут остановлены. Данные и копии по умолчанию сохраняются.','settings.uninstallPassword':'Текущий пароль администратора','settings.uninstallPurge':'Также удалить данные панели и резервные копии','settings.uninstallScheduled':'Удаление запланировано. Панель скоро закроется.','settings.uninstallPasswordError':'Неверный пароль администратора или истёк срок сеанса.','settings.uninstallFailed':'Не удалось запланировать удаление.',
   'settings.saveSecurityBtn':'Сохранить','settings.newApiKeyBtn':'Новый ключ','settings.apiKeyName':'Имя','settings.apiKeyPrefix':'Префикс','settings.apiKeyScope':'Права','settings.apiKeyLastUsed':'Активность',
   'settings.revokeBtn':'Отозвать','settings.addRuleSetBtn':'Rule-Set','settings.updateGeoBtn':'Обновить базы','settings.updatingGeoBtn':'Обновл...','settings.rsColUrl':'URL (.srs)','settings.rsColCount':'Записей',
   'settings.rsColUpdated':'Обновлено','settings.liveJsonTitle':'sing-box JSON','settings.copyJsonBtn':'Копировать','settings.backupJsonTitle':'Бэкап (JSON)','settings.importRestoreBtn':'Импорт JSON','settings.exportBackupBtn':'Скачать бэкап',
@@ -153,7 +154,7 @@ export const ruRU: Record<TranslationKey, string> = {
   'settings.sendTestBtn':'Тест','settings.saveNotifyBtn':'Сохранить','settings.auditColTime':'Время','settings.auditColActor':'Оператор / IP','settings.auditColAction':'Действие','settings.auditColTarget':'Объект',
   'settings.auditColResult':'Статус','settings.auditOk':'Успех','settings.auditDenied':'Блок','settings.auditEmpty':'Журнал пуст','settings.certModalTitle':'Выпуск / Импорт TLS','settings.certSubmitAcme':'Выпустить ACME',
   'settings.certSubmitManual':'Импорт PEM','settings.certSubmitSelf':'Самоподписанный','settings.certModeAcme':'ACME Авто','settings.certModeManual':'Вручную PEM','settings.certModeSelf':'Самоподпись','settings.certDomainLabel':'Домен *',
-  'settings.certDomainPh':'*.openmili.net или node1.example.com','settings.certKeyType':'Ключ','settings.certKeyEc':'EC-256','settings.certCaLabel':'УЦ (CA)','settings.certChallengeLabel':'Проверка','settings.certChallengeDns':'DNS-01 API',
+  'settings.certDomainPh':'*.example.com или node1.example.com','settings.certKeyType':'Ключ','settings.certKeyEc':'EC-256','settings.certCaLabel':'УЦ (CA)','settings.certChallengeLabel':'Проверка','settings.certChallengeDns':'DNS-01 API',
   'settings.certChallengeHttp':'HTTP-01','settings.certDnsProvider':'DNS Провайдер','settings.certPathTitle':'Пути · {domain}','settings.totpModalTitle':'Привязка TOTP 2FA','settings.doneBtn':'Готово','settings.dnsModalTitle':'Добавить DNS',
   'settings.apiKeyModalTitle':'Создать API Key','settings.apiKeyOnceWarn':'Показан один раз:','settings.apiKeyCopyClose':'Копировать и закрыть','settings.apiKeyGenBtn':'Создать ключ','settings.apiKeyNamePh':'Назначение ключа','settings.apiKeysTitle':'API-ключи',
   'settings.apiKeyWriteDesc':"Чтение и запись",'settings.apiKeyReadDesc':"Только чтение",'settings.dnsProviderAli':'Aliyun DNS','settings.dnsProviderDnspod':'Tencent DNSPod','settings.autoSuspendAria':'Автоостановка при лимите','settings.rsModalTitle':'Добавить Rule-Set (.srs)',

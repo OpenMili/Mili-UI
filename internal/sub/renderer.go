@@ -124,10 +124,11 @@ func Render(sub model.Subscription, allNodes []model.ProxyNode, host model.HostS
 			}
 			proxies = append(proxies, p)
 		}
+		const groupName = "Mili-UI Auto"
 		body, _ := yaml.Marshal(map[string]any{
 			"mixed-port": 7890, "allow-lan": false, "mode": "rule", "proxies": proxies,
-			"proxy-groups": []map[string]any{{"name": "OpenMili Auto", "type": "select", "proxies": append([]string{"DIRECT"}, names...)}},
-			"rules":        []string{"MATCH,OpenMili Auto"},
+			"proxy-groups": []map[string]any{{"name": groupName, "type": "select", "proxies": append([]string{"DIRECT"}, names...)}},
+			"rules":        []string{"MATCH," + groupName},
 		})
 		return RenderResult{"text/yaml; charset=utf-8", userinfo, sub.Name, body}
 

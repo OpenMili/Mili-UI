@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { CURRENCY_OPTIONS, calcVpsEconomics, formatCostPerGB, usePanel } from '@/context/PanelContext';
 import type { TranslationKey } from '@/i18n';
+import { SHORT_NAME } from '@/lib/brand';
 import { ApiError, apiClient } from '@/lib/apiClient';
 import { Badge, Button, Card, ConfirmDialog, Field, NativeModal, Switch } from '@/components/ui/primitives';
 import { cn, copyText, formatGB, randomHex } from '@/lib/utils';
@@ -230,7 +231,7 @@ export function SettingsPage() {
   }), [settings, quotaGB, resetDay, vpsPrice, vpsCycle, vpsExpires]);
 
   const displayJson = liveJson ?? '';
-  const totpUri = `otpauth://totp/OpenMili-VPN:${encodeURIComponent(settings.adminUsername + '@' + host.hostname)}?secret=${settings.twoFactorSecret}&issuer=OpenMili-VPN`;
+  const totpUri = `otpauth://totp/${SHORT_NAME}:${encodeURIComponent(settings.adminUsername + '@' + host.hostname)}?secret=${settings.twoFactorSecret}&issuer=${SHORT_NAME}`;
 
   const sections: Record<SettingsTab, { label: string; dirty?: boolean }> = {
     security: { label: t('settings.navSecurity'), dirty: isSecurityDirty },
@@ -270,7 +271,7 @@ export function SettingsPage() {
             <Button variant="secondary" size="sm" disabled={!auditLogs.length} onClick={() => {
               const cell = (v: string) => '"' + String(v ?? '').replace(/^(?=\s*[=+@-])/, "'").replace(/"/g, '""') + '"';
               const rows = auditLogs.map((l) => [l.time, l.actor, l.ip, l.action, l.target, l.result].map(cell).join(','));
-              downloadBlob('\uFEFF' + ['time,actor,ip,action,target,result', ...rows].join('\r\n'), 'text/csv;charset=utf-8', 'openmili-audit.csv');
+              downloadBlob('\uFEFF' + ['time,actor,ip,action,target,result', ...rows].join('\r\n'), 'text/csv;charset=utf-8', `${SHORT_NAME}-audit.csv`);
               pushToast({ tone: 'success', title: t('toast.auditCsvExported') });
             }}><DownloadSimple size={14} aria-hidden="true" />{t('settings.exportCsvBtn')}</Button>
             <Button variant="ghost" size="sm" disabled={!auditLogs.length} onClick={() => setClearAuditOpen(true)}>{t('settings.clearAuditBtn')}</Button>
@@ -872,7 +873,7 @@ export function SettingsPage() {
                   <Button variant="primary" size="sm" disabled={!backendConnected} onClick={async () => {
                     try {
                       const snapshot = await apiClient.exportBackup();
-                      const file = `openmili-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                      const file = `${SHORT_NAME}-backup-${new Date().toISOString().slice(0, 10)}.json`;
                       downloadBlob(JSON.stringify(snapshot, null, 2), 'application/json;charset=utf-8', file);
                       pushToast({ tone: 'success', title: t('toast.backupExported', { file }) });
                     } catch (error) {

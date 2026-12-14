@@ -180,4 +180,4 @@ export const records = [
   ['18:38:06', '服务', 'sing-box 启动完成'],
 ];
 export const sampleLink = (id: string) =>
-  'https://openmili.example.invalid/preview/' + encodeURIComponent(id);
+  'https://mili-ui.example.invalid/preview/' + encodeURIComponent(id);

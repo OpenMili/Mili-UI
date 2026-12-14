@@ -1,4 +1,4 @@
-# OpenMili Provider OpenAPI 接入规范
+# Mili-UI Provider OpenAPI 接入规范
 
 面板通过供应商创建待付款订单。用户在供应商收银台完成付款后，面板根据签名事件拉取已分配的代理，并提交订单状态和出站配置。Partner Hub 可以转发供应商接口并保存结算事件。
 

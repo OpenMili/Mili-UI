@@ -1,5 +1,7 @@
 #!/bin/sh
+# Mili-UI management menu
 # OpenMili-VPN management menu
+# Keep the legacy marker above so older installations can still remove this menu.
 set -u
 
 SINGBOX_VERSION="${SINGBOX_VERSION:-}"
@@ -117,12 +119,12 @@ save_lang() {
 load_i18n() {
   case "$1" in
     zh-CN)
-      T_TITLE="OpenMili-VPN 终端控制中心"
+      T_TITLE="米粒 sing-box 面板 · 终端管理"
       T_PANEL="面板状态"; T_CORE="内核状态"; T_NODES="节点数量"; T_SUBS="订阅"; T_RUN="运行中"; T_STOP="已停止"; T_MISS="未安装"
       T_SEC_SVC="服务管理"; T_SEC_SEC="面板与安全"; T_SEC_SYS="系统与运维"
       T_M1="启动面板"; T_M2="停止面板"; T_M3="重启面板"; T_M4="查看状态与日志"; T_M5="校验并重载 sing-box 内核"
       T_M6="查看面板访问信息"; T_M7="重置管理员随机密码"; T_M8="自定义管理员账号/密码"; T_M9="修改监听端口 / 面板路径"; T_M10="应急解锁 (关闭 2FA / 清空 IP 白名单)"
-      T_M11="备份 / 恢复面板数据 (JSON)"; T_M12="开启 TCP BBR 加速"; T_M13="防火墙端口管理"; T_M14="更新面板 / 选择 sing-box 版本"; T_M15="卸载 OpenMili-VPN"; T_M16="切换语言 / Language"; T_M0="退出菜单"
+      T_M11="备份 / 恢复面板数据 (JSON)"; T_M12="开启 TCP BBR 加速"; T_M13="防火墙端口管理"; T_M14="更新面板 / 选择 sing-box 版本"; T_M15="卸载 Mili-UI"; T_M16="切换语言 / Language"; T_M0="退出菜单"
       T_PROMPT="请输入选项"; T_PAUSE="按回车键返回菜单..."; T_INVALID="无效选项，请重新输入"
       T_NEED_ROOT="需要 root 权限执行此操作 (请使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失败"; T_CANCEL="已取消"
@@ -132,18 +134,18 @@ load_i18n() {
       T_BK_Q="1) 导出 JSON 备份  2) 从 JSON 恢复  0) 返回"; T_BK_FILE="备份文件路径"
       T_FW_Q="1) 放行端口  2) 移除端口  3) 查看规则  0) 返回"; T_FW_PORT="端口号 (例如 443 或 13758/udp)"
       T_MIRROR_IN="GitHub 加速镜像前缀 (留空直连，如 https://ghfast.top/)"
-      T_UNINST_WARN="确认彻底卸载 OpenMili-VPN？输入 yes 确认"; T_UNINST_DATA="是否同时删除数据目录与数据库？[y/N]"
-      T_LANG_TITLE="选择终端语言"; T_BYE="已退出 OpenMili-VPN 终端控制中心"
+      T_UNINST_WARN="确认彻底卸载 Mili-UI？输入 yes 确认"; T_UNINST_DATA="是否同时删除数据目录与数据库？[y/N]"
+      T_LANG_TITLE="选择终端语言"; T_BYE="已退出 米粒 sing-box 面板 · 终端管理"
       ;;
     zh-TW)
-      T_TITLE="OpenMili-VPN 終端控制中心"
+      T_TITLE="米粒 sing-box 面板 · 終端管理"
       T_PANEL="面板狀態"; T_CORE="核心狀態"; T_NODES="節點數量"; T_SUBS="訂閱"; T_RUN="執行中"; T_STOP="已停止"; T_MISS="未安裝"
       T_SEC_SVC="服務管理"; T_SEC_SEC="面板與安全"; T_SEC_SYS="系統與維運"
       T_M1="啟動面板"; T_M2="停止面板"; T_M3="重啟面板"; T_M4="檢視狀態與日誌"; T_M5="驗證並重載 sing-box 核心"
       T_M6="檢視面板存取資訊"; T_M7="重設管理員隨機密碼"; T_M8="自訂管理員帳號/密碼"; T_M9="修改監聽連接埠 / 面板路徑"; T_M10="應急解鎖 (關閉 2FA / 清空 IP 白名單)"
-      T_M11="備份 / 還原面板資料 (JSON)"; T_M12="啟用 TCP BBR 加速"; T_M13="防火牆連接埠管理"; T_M14="更新面板 / 選擇 sing-box 版本"; T_M15="移除 OpenMili-VPN"; T_M16="切換語言 / Language"; T_M0="離開選單"
+      T_M11="備份 / 還原面板資料 (JSON)"; T_M12="啟用 TCP BBR 加速"; T_M13="防火牆連接埠管理"; T_M14="更新面板 / 選擇 sing-box 版本"; T_M15="移除 Mili-UI"; T_M16="切換語言 / Language"; T_M0="離開選單"
       T_PROMPT="請輸入選項"; T_PAUSE="按 Enter 返回選單..."; T_INVALID="無效選項，請重新輸入"
-      T_NEED_ROOT="需要 root 權限執行此操作 (請使用 sudo openmili)"
+      T_NEED_ROOT="需要 root 權限執行此操作 (請使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失敗"; T_CANCEL="已取消"
       T_CONTAINER_HINT="目前為容器環境，請在主機執行 docker restart openmili-vpn"
       T_USER_IN="新使用者名稱 (預設 admin)"; T_PASS_IN="新密碼 (至少 6 位元)"; T_PORT_IN="新監聽連接埠 (1-65535，Enter 略過)"; T_PATH_IN="新面板路徑 (如 /openmili，Enter 略過)"
@@ -151,18 +153,18 @@ load_i18n() {
       T_BK_Q="1) 匯出 JSON 備份  2) 從 JSON 還原  0) 返回"; T_BK_FILE="備份檔案路徑"
       T_FW_Q="1) 放行連接埠  2) 移除連接埠  3) 檢視規則  0) 返回"; T_FW_PORT="連接埠號 (如 443 或 13758/udp)"
       T_MIRROR_IN="GitHub 代理前綴 (留空直連，如 https://ghfast.top/)"
-      T_UNINST_WARN="確定徹底移除 OpenMili-VPN？請輸入 yes 確認"; T_UNINST_DATA="是否同時刪除資料目錄與資料庫？[y/N]"
-      T_LANG_TITLE="選擇終端語言"; T_BYE="已離開 OpenMili-VPN 終端控制中心"
+      T_UNINST_WARN="確定徹底移除 Mili-UI？請輸入 yes 確認"; T_UNINST_DATA="是否同時刪除資料目錄與資料庫？[y/N]"
+      T_LANG_TITLE="選擇終端語言"; T_BYE="已離開 米粒 sing-box 面板 · 終端管理"
       ;;
     ja-JP)
-      T_TITLE="OpenMili-VPN ターミナル管理センター"
+      T_TITLE="Mili-UI ターミナル管理センター"
       T_PANEL="パネル"; T_CORE="コア"; T_NODES="ノード"; T_SUBS="購読"; T_RUN="稼働中"; T_STOP="停止中"; T_MISS="未導入"
       T_SEC_SVC="サービス管理"; T_SEC_SEC="パネルとセキュリティ"; T_SEC_SYS="システム保守"
       T_M1="パネルを起動"; T_M2="パネルを停止"; T_M3="パネルを再起動"; T_M4="ステータスとログ表示"; T_M5="sing-box 設定検証・再読込"
       T_M6="パネル接続情報を表示"; T_M7="管理者パスワードをランダム初期化"; T_M8="管理者ユーザー/パスワード設定"; T_M9="待受ポート / パネルパス変更"; T_M10="緊急解除 (2FA無効化 / IP許可リスト初期化)"
-      T_M11="データ バックアップ / 復元 (JSON)"; T_M12="TCP BBR 最適化を有効化"; T_M13="ファイアウォール ポート管理"; T_M14="パネル更新 / sing-box バージョン選択"; T_M15="OpenMili-VPN をアンインストール"; T_M16="言語切替 / Language"; T_M0="終了"
+      T_M11="データ バックアップ / 復元 (JSON)"; T_M12="TCP BBR 最適化を有効化"; T_M13="ファイアウォール ポート管理"; T_M14="パネル更新 / sing-box バージョン選択"; T_M15="Mili-UI をアンインストール"; T_M16="言語切替 / Language"; T_M0="終了"
       T_PROMPT="番号を入力"; T_PAUSE="Enter キーでメニューへ戻る..."; T_INVALID="無効な選択です"
-      T_NEED_ROOT="root 権限が必要です (sudo openmili を使用)"
+      T_NEED_ROOT="root 権限が必要です (sudo mili を使用)"
       T_OK="完了しました"; T_FAIL="失敗しました"; T_CANCEL="キャンセルしました"
       T_CONTAINER_HINT="コンテナ環境のためホスト側で docker restart openmili-vpn を実行してください"
       T_USER_IN="新ユーザー名 (既定 admin)"; T_PASS_IN="新パスワード (6文字以上)"; T_PORT_IN="新ポート (1-65535、空でスキップ)"; T_PATH_IN="新パス (例 /openmili、空でスキップ)"
@@ -170,18 +172,18 @@ load_i18n() {
       T_BK_Q="1) JSON バックアップ出力  2) JSON から復元  0) 戻る"; T_BK_FILE="ファイルパス"
       T_FW_Q="1) ポート許可  2) ポート削除  3) ルール表示  0) 戻る"; T_FW_PORT="ポート (例 443 または 13758/udp)"
       T_MIRROR_IN="GitHub ミラー接頭辞 (空で直接接続)"
-      T_UNINST_WARN="OpenMili-VPN を完全に削除しますか？ yes を入力"; T_UNINST_DATA="データディレクトリも削除しますか？[y/N]"
+      T_UNINST_WARN="Mili-UI を完全に削除しますか？ yes を入力"; T_UNINST_DATA="データディレクトリも削除しますか？[y/N]"
       T_LANG_TITLE="表示言語を選択"; T_BYE="終了しました"
       ;;
     ko-KR)
-      T_TITLE="OpenMili-VPN 터미널 제어 센터"
+      T_TITLE="Mili-UI 터미널 제어 센터"
       T_PANEL="패널"; T_CORE="코어"; T_NODES="노드"; T_SUBS="구독"; T_RUN="실행 중"; T_STOP="중지됨"; T_MISS="미설치"
       T_SEC_SVC="서비스 관리"; T_SEC_SEC="패널 및 보안"; T_SEC_SYS="시스템 유지보수"
       T_M1="패널 시작"; T_M2="패널 중지"; T_M3="패널 재시작"; T_M4="상태 및 실시간 로그"; T_M5="sing-box 설정 검증 및 리로드"
       T_M6="패널 접속 정보 보기"; T_M7="관리자 비밀번호 무작위 초기화"; T_M8="관리자 계정/비밀번호 설정"; T_M9="리스닝 포트 / 웹 경로 변경"; T_M10="긴급 잠금 해제 (2FA 끄기 / IP 화이트리스트 초기화)"
-      T_M11="데이터 백업 / 복원 (JSON)"; T_M12="TCP BBR 가속 활성화"; T_M13="방화벽 포트 관리"; T_M14="패널 업데이트 / sing-box 버전 선택"; T_M15="OpenMili-VPN 제거"; T_M16="언어 변경 / Language"; T_M0="종료"
+      T_M11="데이터 백업 / 복원 (JSON)"; T_M12="TCP BBR 가속 활성화"; T_M13="방화벽 포트 관리"; T_M14="패널 업데이트 / sing-box 버전 선택"; T_M15="Mili-UI 제거"; T_M16="언어 변경 / Language"; T_M0="종료"
       T_PROMPT="번호 선택"; T_PAUSE="Enter 키를 눌러 메뉴로 돌아가기..."; T_INVALID="잘못된 선택입니다"
-      T_NEED_ROOT="root 권한이 필요합니다 (sudo openmili 사용)"
+      T_NEED_ROOT="root 권한이 필요합니다 (sudo mili 사용)"
       T_OK="성공했습니다"; T_FAIL="실패했습니다"; T_CANCEL="취소되었습니다"
       T_CONTAINER_HINT="컨테이너 환경입니다. 호스트에서 docker restart openmili-vpn 을 실행하세요"
       T_USER_IN="새 사용자명 (기본 admin)"; T_PASS_IN="새 비밀번호 (6자 이상)"; T_PORT_IN="새 포트 (1-65535, Enter 건너뛰기)"; T_PATH_IN="새 경로 (예 /openmili, Enter 건너뛰기)"
@@ -189,18 +191,18 @@ load_i18n() {
       T_BK_Q="1) JSON 백업 내보내기  2) JSON 복원  0) 뒤로"; T_BK_FILE="백업 파일 경로"
       T_FW_Q="1) 포트 허용  2) 포트 차단  3) 규칙 보기  0) 뒤로"; T_FW_PORT="포트 번호 (예 443 또는 13758/udp)"
       T_MIRROR_IN="GitHub 미러 접두사 (비워두면 직접 연결)"
-      T_UNINST_WARN="OpenMili-VPN 을 완전히 제거할까요? yes 입력"; T_UNINST_DATA="데이터 디렉터리도 삭제할까요? [y/N]"
+      T_UNINST_WARN="Mili-UI를 완전히 제거할까요? yes 입력"; T_UNINST_DATA="데이터 디렉터리도 삭제할까요? [y/N]"
       T_LANG_TITLE="터미널 언어 선택"; T_BYE="종료되었습니다"
       ;;
     ru-RU)
-      T_TITLE="OpenMili-VPN Консоль управления"
+      T_TITLE="Mili-UI Консоль управления"
       T_PANEL="Панель"; T_CORE="Ядро"; T_NODES="Узлы"; T_SUBS="Подписки"; T_RUN="Работает"; T_STOP="Остановлен"; T_MISS="Нет"
       T_SEC_SVC="Управление службой"; T_SEC_SEC="Панель и безопасность"; T_SEC_SYS="Система и обслуживание"
       T_M1="Запустить панель"; T_M2="Остановить панель"; T_M3="Перезапустить панель"; T_M4="Статус и журнал логов"; T_M5="Проверить и перезагрузить sing-box"
       T_M6="Показать данные доступа"; T_M7="Сбросить пароль администратора"; T_M8="Задать логин и пароль"; T_M9="Изменить порт / Web Path"; T_M10="Сброс защиты (откл. 2FA / очистить IP-фильтр)"
-      T_M11="Резервная копия / Восстановление (JSON)"; T_M12="Включить TCP BBR"; T_M13="Управление портами брандмауэра"; T_M14="Обновить панель / выбрать версию sing-box"; T_M15="Удалить OpenMili-VPN"; T_M16="Сменить язык / Language"; T_M0="Выход"
+      T_M11="Резервная копия / Восстановление (JSON)"; T_M12="Включить TCP BBR"; T_M13="Управление портами брандмауэра"; T_M14="Обновить панель / выбрать версию sing-box"; T_M15="Удалить Mili-UI"; T_M16="Сменить язык / Language"; T_M0="Выход"
       T_PROMPT="Выберите пункт"; T_PAUSE="Нажмите Enter для возврата..."; T_INVALID="Неверный выбор"
-      T_NEED_ROOT="Требуются права root (используйте sudo openmili)"
+      T_NEED_ROOT="Требуются права root (используйте sudo mili)"
       T_OK="Успешно выполнено"; T_FAIL="Ошибка выполнения"; T_CANCEL="Отменено"
       T_CONTAINER_HINT="Запущено в контейнере: используйте docker restart openmili-vpn на хосте"
       T_USER_IN="Новый логин (по умолч. admin)"; T_PASS_IN="Новый пароль (мин. 6 симв.)"; T_PORT_IN="Новый порт (1-65535, Enter пропустить)"; T_PATH_IN="Новый путь (напр. /openmili, Enter пропустить)"
@@ -208,18 +210,18 @@ load_i18n() {
       T_BK_Q="1) Экспорт JSON  2) Восстановить из JSON  0) Назад"; T_BK_FILE="Путь к файлу"
       T_FW_Q="1) Открыть порт  2) Закрыть порт  3) Показать правила  0) Назад"; T_FW_PORT="Порт (напр. 443 или 13758/udp)"
       T_MIRROR_IN="Зеркало GitHub (оставьте пустым для прямого доступа)"
-      T_UNINST_WARN="Удалить OpenMili-VPN полностью? Введите yes"; T_UNINST_DATA="Удалить каталог данных и БД? [y/N]"
-      T_LANG_TITLE="Выберите язык интерфейса"; T_BYE="Выход из OpenMili-VPN CLI"
+      T_UNINST_WARN="Удалить Mili-UI полностью? Введите yes"; T_UNINST_DATA="Удалить каталог данных и БД? [y/N]"
+      T_LANG_TITLE="Выберите язык интерфейса"; T_BYE="Выход из Mili-UI CLI"
       ;;
     es-ES)
-      T_TITLE="OpenMili-VPN Centro de Control"
+      T_TITLE="Mili-UI Centro de Control"
       T_PANEL="Panel"; T_CORE="Núcleo"; T_NODES="Nodos"; T_SUBS="Suscrip."; T_RUN="Activo"; T_STOP="Detenido"; T_MISS="No inst."
       T_SEC_SVC="Gestión del servicio"; T_SEC_SEC="Panel y seguridad"; T_SEC_SYS="Sistema y mantenimiento"
       T_M1="Iniciar panel"; T_M2="Detener panel"; T_M3="Reiniciar panel"; T_M4="Estado y registros"; T_M5="Validar y recargar sing-box"
       T_M6="Mostrar acceso y URLs"; T_M7="Restablecer contraseña aleatoria"; T_M8="Definir usuario y contraseña"; T_M9="Cambiar puerto / ruta web"; T_M10="Desbloqueo de emergencia (2FA / lista IP)"
-      T_M11="Copia de seguridad / Restaurar (JSON)"; T_M12="Activar aceleración TCP BBR"; T_M13="Gestión de puertos del firewall"; T_M14="Actualizar panel / elegir versión de sing-box"; T_M15="Desinstalar OpenMili-VPN"; T_M16="Cambiar idioma / Language"; T_M0="Salir"
+      T_M11="Copia de seguridad / Restaurar (JSON)"; T_M12="Activar aceleración TCP BBR"; T_M13="Gestión de puertos del firewall"; T_M14="Actualizar panel / elegir versión de sing-box"; T_M15="Desinstalar Mili-UI"; T_M16="Cambiar idioma / Language"; T_M0="Salir"
       T_PROMPT="Elige una opción"; T_PAUSE="Pulsa Enter para volver..."; T_INVALID="Opción no válida"
-      T_NEED_ROOT="Se requieren permisos de root (usa sudo openmili)"
+      T_NEED_ROOT="Se requieren permisos de root (usa sudo mili)"
       T_OK="Operación completada"; T_FAIL="Operación fallida"; T_CANCEL="Cancelado"
       T_CONTAINER_HINT="Entorno contenedor: usa docker restart openmili-vpn en el host"
       T_USER_IN="Nuevo usuario (defecto admin)"; T_PASS_IN="Nueva contraseña (mín. 6)"; T_PORT_IN="Nuevo puerto (1-65535, Enter omitir)"; T_PATH_IN="Nueva ruta (ej. /openmili, Enter omitir)"
@@ -227,18 +229,18 @@ load_i18n() {
       T_BK_Q="1) Exportar JSON  2) Restaurar JSON  0) Volver"; T_BK_FILE="Ruta del archivo"
       T_FW_Q="1) Abrir puerto  2) Cerrar puerto  3) Ver reglas  0) Volver"; T_FW_PORT="Puerto (ej. 443 o 13758/udp)"
       T_MIRROR_IN="Prefijo mirror GitHub (vacío para directo)"
-      T_UNINST_WARN="¿Desinstalar OpenMili-VPN completamente? Escribe yes"; T_UNINST_DATA="¿Eliminar también los datos y la BD? [y/N]"
-      T_LANG_TITLE="Seleccionar idioma"; T_BYE="Saliendo de OpenMili-VPN CLI"
+      T_UNINST_WARN="¿Desinstalar Mili-UI completamente? Escribe yes"; T_UNINST_DATA="¿Eliminar también los datos y la BD? [y/N]"
+      T_LANG_TITLE="Seleccionar idioma"; T_BYE="Saliendo de Mili-UI CLI"
       ;;
     *)
-      T_TITLE="OpenMili-VPN Terminal Control Center"
+      T_TITLE="Mili-UI Terminal Control Center"
       T_PANEL="Panel"; T_CORE="Core"; T_NODES="Nodes"; T_SUBS="Subs"; T_RUN="Running"; T_STOP="Stopped"; T_MISS="Missing"
       T_SEC_SVC="Service Control"; T_SEC_SEC="Panel & Security"; T_SEC_SYS="System & Maintenance"
       T_M1="Start Panel"; T_M2="Stop Panel"; T_M3="Restart Panel"; T_M4="Service Status & Logs"; T_M5="Validate & Reload sing-box Core"
       T_M6="Show Panel Access Info & URLs"; T_M7="Reset Admin Password (Random)"; T_M8="Set Custom Username / Password"; T_M9="Change Listen Port / Web Path"; T_M10="Emergency Unlock (Disable 2FA / Clear IP Whitelist)"
-      T_M11="Backup / Restore Panel Data (JSON)"; T_M12="Enable TCP BBR Optimization"; T_M13="Firewall Port Management"; T_M14="Update panel / choose sing-box version"; T_M15="Uninstall OpenMili-VPN"; T_M16="Switch Language"; T_M0="Exit"
+      T_M11="Backup / Restore Panel Data (JSON)"; T_M12="Enable TCP BBR Optimization"; T_M13="Firewall Port Management"; T_M14="Update panel / choose sing-box version"; T_M15="Uninstall Mili-UI"; T_M16="Switch Language"; T_M0="Exit"
       T_PROMPT="Select an option"; T_PAUSE="Press Enter to return..."; T_INVALID="Invalid selection"
-      T_NEED_ROOT="Root privileges required (run with sudo openmili)"
+      T_NEED_ROOT="Root privileges required (run with sudo mili)"
       T_OK="Success"; T_FAIL="Failed"; T_CANCEL="Cancelled"
       T_CONTAINER_HINT="Running inside a container; manage main process via docker restart openmili-vpn"
       T_USER_IN="New username (default admin)"; T_PASS_IN="New password (min 6 chars)"; T_PORT_IN="New listen port (1-65535, Enter to skip)"; T_PATH_IN="New web path (e.g. /openmili, Enter to skip)"
@@ -246,8 +248,8 @@ load_i18n() {
       T_BK_Q="1) Export JSON Backup  2) Restore from JSON  0) Back"; T_BK_FILE="Backup file path"
       T_FW_Q="1) Allow Port  2) Remove Port  3) List Rules  0) Back"; T_FW_PORT="Port (e.g. 443 or 13758/udp)"
       T_MIRROR_IN="GitHub mirror prefix (blank for direct)"
-      T_UNINST_WARN="Uninstall OpenMili-VPN completely? Type yes to confirm"; T_UNINST_DATA="Also delete data directory and database? [y/N]"
-      T_LANG_TITLE="Select Terminal Language"; T_BYE="Exited OpenMili-VPN Control Center"
+      T_UNINST_WARN="Uninstall Mili-UI completely? Type yes to confirm"; T_UNINST_DATA="Also delete data directory and database? [y/N]"
+      T_LANG_TITLE="Select Terminal Language"; T_BYE="Exited Mili-UI Control Center"
       ;;
   esac
 }
@@ -644,7 +646,7 @@ action_backup_restore() {
   read -r SUB
   case "$SUB" in
     1)
-      DEF_FILE="${DATA_DIR}/backups/openmili-$(date +%Y%m%d-%H%M%S).json"
+      DEF_FILE="${DATA_DIR}/backups/Mili-UI-backup-$(date +%Y%m%d-%H%M%S).json"
       printf "%s [%s]: " "$T_BK_FILE" "$DEF_FILE"
       read -r FPATH
       [ -z "$FPATH" ] && FPATH="$DEF_FILE"
@@ -819,7 +821,7 @@ show_update_status() {
     state="$(release_field "${component}_STATE")"
     latest="$(release_field "${component}_LATEST")"
     current="$(release_field "${component}_CURRENT")"
-    if [ "$component" = PANEL ]; then name=OpenMili; else name=sing-box; fi
+    if [ "$component" = PANEL ]; then name=Mili-UI; else name=sing-box; fi
     case "$state" in
       available) message="$(mili_text '有新版本' 'Update available')" ;;
       current) message="$(mili_text '已是最新' 'Up to date')" ;;
@@ -922,7 +924,7 @@ action_update() (
     msg_ok "$(mili_text '没有需要安装的新版本。' 'No newer version to install.')";return 0
   fi
   if [ "$core" = 1 ]; then printf '  sing-box  %s → v%s\n' "$current" "$version"; fi
-  if [ "$panel" = 1 ]; then printf '  OpenMili  %s → %s\n' "$(release_field PANEL_CURRENT)" "$(release_field PANEL_LATEST)"; fi
+  if [ "$panel" = 1 ]; then printf '  Mili-UI   %s → %s\n' "$(release_field PANEL_CURRENT)" "$(release_field PANEL_LATEST)"; fi
   if [ -t 0 ]; then
     printf '%s [y/N] ' "$(mili_text '升级将重启面板，是否继续？' 'Install updates and restart the panel?')"
     IFS= read -r reply || return 1
@@ -1010,7 +1012,7 @@ action_uninstall() {
     *) mode=keep ;;
   esac
   panel_cli --remove-managed-install "$mode" || return 1
-  msg_ok "$(mili_text 'OpenMili-VPN 已卸载' 'OpenMili-VPN has been removed')"
+  msg_ok "$(mili_text 'Mili-UI 已卸载' 'Mili-UI has been removed')"
   exit 0
 }
 
@@ -1106,7 +1108,7 @@ interactive_loop() {
 }
 
 show_help() {
-  printf "OpenMili-VPN CLI (%s)\n" "$UI_LANG"
+  printf "Mili-sing-box-ui (Mili-UI) CLI (%s)\n" "$UI_LANG"
   printf "Usage: mili [--lang zh-CN|zh-TW|en-US|ja-JP|ko-KR|ru-RU|es-ES] [command]\n"
   printf "Commands:\n"
   printf "  (empty)              Interactive terminal control menu\n"
@@ -1125,7 +1127,7 @@ show_help() {
   printf "  check-updates        Check stable panel and sing-box releases only\n"
   printf "  versions             List recent stable sing-box releases for this server\n"
   printf "  update [panel|core|all] [version|latest|keep]  Update components, optionally choose sing-box\n"
-  printf "  uninstall            Uninstall OpenMili-VPN\n"
+  printf "  uninstall            Uninstall Mili-UI\n"
   printf "  lang [code]          Switch CLI language\n"
 }
 
@@ -1167,7 +1169,7 @@ main() {
     disable-2fa) panel_cli --disable-2fa && msg_ok "$T_OK" ;;
     clear-whitelist) panel_cli --clear-whitelist && msg_ok "$T_OK" ;;
     backup)
-      OUT_F="${1:-${DATA_DIR}/backups/openmili-$(date +%Y%m%d-%H%M%S).json}"
+      OUT_F="${1:-${DATA_DIR}/backups/Mili-UI-backup-$(date +%Y%m%d-%H%M%S).json}"
       panel_cli --backup "$OUT_F" && msg_ok "$OUT_F"
       ;;
     restore)

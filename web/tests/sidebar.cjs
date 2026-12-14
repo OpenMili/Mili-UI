@@ -37,6 +37,20 @@ async function check(browser, origin, password) {
     p.on('pageerror', (e) => errors.push(e.message));
     p.setDefaultTimeout(6000);
     await p.addInitScript(() => localStorage.setItem('openmili-locale', 'zh-CN'));
+    // Keep local machine names and IP addresses out of documentation screenshots.
+    if (out) {
+      await p.routeWebSocket('**/api/v1/telemetry', () => {});
+      await p.route('**/api/v1/bootstrap', async (route) => {
+        const response = await route.fetch();
+        if (!response.ok()) return route.fulfill({ response });
+        const json = await response.json();
+        Object.assign(json.host, {
+          hostname: 'Demo-PC', publicIPv4: '192.0.2.10', publicIPv6: '2001:db8::10',
+          cpuPercent: 16, memUsedMB: 2048, memTotalMB: 8192, diskUsedGB: 25, diskTotalGB: 100,
+        });
+        return route.fulfill({ response, json });
+      });
+    }
     const open = async () => {
       if (mobile) await p.locator('header .om-menu').click();
       await p.locator('.om-side-footer:visible').waitFor();
@@ -45,11 +59,20 @@ async function check(browser, origin, password) {
       const status = await (await p.request.get(origin + '/api/v1/auth/status')).json();
       assert(status.authRequired && !status.authenticated);
       await p.goto(origin + status.webPath);
+      const brand = p.locator('.om-login .om-wordmark:visible');
+      await brand.waitFor();
+      assert.equal(await brand.locator('.om-brand-name').innerText(), 'Mili-UI');
+      assert.equal(await brand.locator('small').innerText(), '米粒 sing-box 面板');
+      assert.equal(await p.title(), 'Mili-UI · 米粒 sing-box 面板');
+      if (out) await p.screenshot({ path: path.join(out, 'login-' + width + '.png'), animations: 'disabled' });
       await p.fill('#login-user', 'admin');
       await p.fill('#login-pass', password);
       await p.locator('.om-login-form button[type=submit]').click();
       await p.locator('main .om-tab').first().waitFor();
       await open();
+      const wordmark = p.locator('.om-sidebar-brand .om-wordmark:visible');
+      assert.equal(await wordmark.innerText(), 'Mili-UI');
+      assert.equal(await wordmark.getAttribute('title'), 'Mili-sing-box-ui');
       const card = p.locator('.om-side-footer:visible');
       assert.equal(await p.locator('.om-sidebar-content .om-host-button').count(), 1);
       assert.equal(await p.locator('.om-sidebar-content > .om-host-button').count(), 0);
@@ -83,6 +106,7 @@ async function check(browser, origin, password) {
       assert(position.top > position.nav, 'account card covers navigation');
       if (height >= 600) assert(position.bottom >= 0 && position.bottom <= 26, JSON.stringify(position));
       if (out) {
+        assert((await card.innerText()).includes('Demo-PC'), 'screenshots require a sample hostname');
         if (width === 1088)
           await card
             .locator('.om-mini-row')

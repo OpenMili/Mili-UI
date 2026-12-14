@@ -539,8 +539,7 @@ function App() {
         return (
           <>
             <p>
-              这是 OpenMili VPN
-              的交互设计稿。地图、流量和设备使用示例数据。修改仅保留到本页刷新，复制的链接和二维码不会连接服务器。
+              这是米粒 sing-box 面板的交互设计稿。地图、流量和设备使用示例数据。修改仅保留到本页刷新，复制的链接和二维码不会连接服务器。
             </p>
             <div className="form-actions">
               <button className="btn plain" onClick={() => setModal('restore')}>

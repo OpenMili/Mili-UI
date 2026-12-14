@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenMili-VPN Multi-Protocol Proxy & Outbound Panel
+Description=Mili-sing-box-ui (Mili-UI)
 After=network-online.target nss-lookup.target
 Wants=network-online.target
 

@@ -78,6 +78,10 @@ func TestSubscriptionAdaptiveRenderFormats(t *testing.T) {
 		t.Fatalf("unexpected clash YAML:\n%s", string(resClash.Body))
 	}
 
+	if !strings.Contains(string(resClash.Body), "name: Mili-UI Auto") || !strings.Contains(string(resClash.Body), "MATCH,Mili-UI Auto") {
+		t.Fatal("Clash group and final rule must use the same Mili-UI name")
+	}
+
 	resSB := Render(sub, nodes, host, settings, DetectFormat("", "sing-box 1.11.0"), "auto")
 	var sbDoc map[string]any
 	if err := json.Unmarshal(resSB.Body, &sbDoc); err != nil {

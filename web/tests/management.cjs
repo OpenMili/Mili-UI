@@ -41,6 +41,8 @@ async function check(browser, origin) {
   const shared = await browser.newPage({ viewport: { width: 390, height: 820 }, colorScheme: 'dark' });
   await shared.goto(href);
   assert.equal(await shared.locator('h1').innerText(), 'Guest-existing');
+  assert.equal(await shared.title(), 'Guest-existing · Mili-UI');
+  assert.equal(await shared.locator('header span').innerText(), 'Mili-UI');
   assert((await shared.locator('body').innerText()).includes(start));
   await page.keyboard.press('Escape');
   await click('#sub-filter-group');

@@ -29,7 +29,7 @@ func (n *Notifier) SendAlert(settings model.PanelSettings, title, body string) e
 		endpoint := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", strings.TrimSpace(settings.TelegramBotToken))
 		payload, _ := json.Marshal(map[string]any{
 			"chat_id":    strings.TrimSpace(settings.TelegramChatID),
-			"text":       fmt.Sprintf("*[OpenMili-VPN] %s*\n%s", title, body),
+			"text":       fmt.Sprintf("*[Mili-UI] %s*\n%s", title, body),
 			"parse_mode": "Markdown",
 		})
 		resp, err := n.client.Post(endpoint, "application/json", bytes.NewReader(payload))
@@ -71,7 +71,7 @@ func (n *Notifier) SendBackupDocument(settings model.PanelSettings, filename str
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
 	_ = mw.WriteField("chat_id", settings.TelegramChatID)
-	_ = mw.WriteField("caption", "OpenMili-VPN scheduled backup: "+filename)
+	_ = mw.WriteField("caption", "Mili-UI scheduled backup: "+filename)
 	part, err := mw.CreateFormFile("document", filename)
 	if err != nil {
 		return err

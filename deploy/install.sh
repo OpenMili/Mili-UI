@@ -9,7 +9,7 @@ INSTALL_DIR="${INSTALL_DIR:-/opt/openmili-vpn}"
 DATA_DIR="${DATA_DIR:-/var/lib/openmili-vpn}"
 CONFIG_DIR="${CONFIG_DIR:-/etc/openmili-vpn}"
 SINGBOX_VERSION="${SINGBOX_VERSION:-latest}"
-OPENMILI_REPO="${OPENMILI_REPO:-Hmily-01/OpenMili-VPN}"
+OPENMILI_REPO="${OPENMILI_REPO:-Hmily-01/Mili-sing-box-ui}"
 PANEL_VERSION="${PANEL_VERSION:-latest}"
 USE_LOCAL=0
 RELEASE_OVERRIDE="${OPENMILI_RELEASE_BASE:-}"
@@ -50,116 +50,116 @@ normalize_lang() {
 load_i18n() {
   case "$1" in
     zh-CN)
-      T_BANNER="OpenMili-VPN 一键安装程序"
+      T_BANNER="米粒 sing-box 面板 · 一键安装"
       T_ROOT="请使用 root 权限运行 (sudo sh install.sh)"
       T_ARCH="检测到系统架构"
       T_DEPS="正在安装基础依赖..."
       T_DL_SB="正在安装 sing-box"
       T_DL_PANEL="正在安装 openmili-panel"
-      T_DL_CLI="正在安装终端控制菜单 (openmili / om)"
+      T_DL_CLI="正在安装终端控制菜单 (mili)"
       T_SVC_START="正在配置并启动系统服务..."
       T_Q_PORT="面板监听端口"; T_Q_PATH="面板访问路径"; T_Q_MIRROR="GitHub 加速镜像前缀 (回车直连)"
-      T_DONE="OpenMili-VPN 安装完成！"
-      T_MENU_HINT="随时输入 openmili 或 om 打开多语言终端控制菜单"
+      T_DONE="米粒 sing-box 面板安装完成！"
+      T_MENU_HINT="输入 mili 打开管理菜单"
       T_NO_INIT="未检测到 systemd/OpenRC，可手动启动"
-      T_UNINST="OpenMili-VPN 已卸载完成"
+      T_UNINST="Mili-UI 已卸载完成"
       ;;
     zh-TW)
-      T_BANNER="OpenMili-VPN 一鍵安裝程式"
+      T_BANNER="米粒 sing-box 面板 · 一鍵安裝"
       T_ROOT="請使用 root 權限執行 (sudo sh install.sh)"
       T_ARCH="偵測到系統架構"
       T_DEPS="正在安裝基礎相依套件..."
       T_DL_SB="正在安裝 sing-box"
       T_DL_PANEL="正在安裝 openmili-panel"
-      T_DL_CLI="正在安裝終端控制選單 (openmili / om)"
+      T_DL_CLI="正在安裝終端控制選單 (mili)"
       T_SVC_START="正在設定並啟動系統服務..."
       T_Q_PORT="面板監聽連接埠"; T_Q_PATH="面板存取路徑"; T_Q_MIRROR="GitHub 代理前綴 (Enter 直連)"
-      T_DONE="OpenMili-VPN 安裝完成！"
-      T_MENU_HINT="隨時輸入 openmili 或 om 開啟多語言終端控制選單"
+      T_DONE="米粒 sing-box 面板安裝完成！"
+      T_MENU_HINT="輸入 mili 開啟管理選單"
       T_NO_INIT="未偵測到 systemd/OpenRC，可手動啟動"
-      T_UNINST="OpenMili-VPN 已移除完成"
+      T_UNINST="Mili-UI 已移除完成"
       ;;
     ja-JP)
-      T_BANNER="OpenMili-VPN ワンクリックインストーラー"
+      T_BANNER="Mili-UI ワンクリックインストーラー"
       T_ROOT="root 権限で実行してください (sudo sh install.sh)"
       T_ARCH="検出されたアーキテクチャ"
       T_DEPS="依存パッケージをインストール中..."
       T_DL_SB="sing-box をインストール中"
       T_DL_PANEL="openmili-panel をインストール中"
-      T_DL_CLI="ターミナル管理メニュー (openmili / om) を導入中"
+      T_DL_CLI="ターミナル管理メニュー (mili) を導入中"
       T_SVC_START="システムサービスを設定・起動中..."
       T_Q_PORT="待受ポート"; T_Q_PATH="パネルパス"; T_Q_MIRROR="GitHub ミラー接頭辞 (空で直接接続)"
-      T_DONE="OpenMili-VPN のインストールが完了しました！"
-      T_MENU_HINT="openmili または om でターミナル管理メニューを起動できます"
+      T_DONE="Mili-UI のインストールが完了しました！"
+      T_MENU_HINT="mili でターミナル管理メニューを起動できます"
       T_NO_INIT="systemd/OpenRC が見つかりません。手動起動してください"
-      T_UNINST="OpenMili-VPN をアンインストールしました"
+      T_UNINST="Mili-UI をアンインストールしました"
       ;;
     ko-KR)
-      T_BANNER="OpenMili-VPN 원클릭 설치 스크립트"
+      T_BANNER="Mili-UI 원클릭 설치 스크립트"
       T_ROOT="root 권한으로 실행하세요 (sudo sh install.sh)"
       T_ARCH="감지된 아키텍처"
       T_DEPS="필수 패키지 설치 중..."
       T_DL_SB="sing-box 설치 중"
       T_DL_PANEL="openmili-panel 설치 중"
-      T_DL_CLI="터미널 제어 메뉴 (openmili / om) 설치 중"
+      T_DL_CLI="터미널 제어 메뉴 (mili) 설치 중"
       T_SVC_START="시스템 서비스 설정 및 시작 중..."
       T_Q_PORT="패널 포트"; T_Q_PATH="패널 경로"; T_Q_MIRROR="GitHub 미러 접두사 (비워두면 직접)"
-      T_DONE="OpenMili-VPN 설치가 완료되었습니다!"
-      T_MENU_HINT="언제든 openmili 또는 om 을 입력해 터미널 제어 메뉴를 여세요"
+      T_DONE="Mili-UI 설치가 완료되었습니다!"
+      T_MENU_HINT="언제든 mili를 입력해 터미널 제어 메뉴를 여세요"
       T_NO_INIT="systemd/OpenRC 없음, 수동 실행 필요"
-      T_UNINST="OpenMili-VPN 제거 완료"
+      T_UNINST="Mili-UI 제거 완료"
       ;;
     ru-RU)
-      T_BANNER="Установщик OpenMili-VPN в один клик"
+      T_BANNER="Установщик Mili-UI в один клик"
       T_ROOT="Запустите от имени root (sudo sh install.sh)"
       T_ARCH="Архитектура системы"
       T_DEPS="Установка зависимостей..."
       T_DL_SB="Установка sing-box"
       T_DL_PANEL="Установка openmili-panel"
-      T_DL_CLI="Установка терминального меню (openmili / om)"
+      T_DL_CLI="Установка терминального меню (mili)"
       T_SVC_START="Настройка и запуск службы..."
       T_Q_PORT="Порт панели"; T_Q_PATH="Web Path панели"; T_Q_MIRROR="Зеркало GitHub (Enter — напрямую)"
-      T_DONE="Установка OpenMili-VPN завершена!"
-      T_MENU_HINT="Введите openmili или om для открытия меню управления"
+      T_DONE="Установка Mili-UI завершена!"
+      T_MENU_HINT="Введите mili для открытия меню управления"
       T_NO_INIT="systemd/OpenRC не найден, запустите вручную"
-      T_UNINST="OpenMili-VPN удалён"
+      T_UNINST="Mili-UI удалён"
       ;;
     es-ES)
-      T_BANNER="Instalador en un clic de OpenMili-VPN"
+      T_BANNER="Instalador en un clic de Mili-UI"
       T_ROOT="Ejecuta como root (sudo sh install.sh)"
       T_ARCH="Arquitectura detectada"
       T_DEPS="Instalando dependencias..."
       T_DL_SB="Instalando sing-box"
       T_DL_PANEL="Instalando openmili-panel"
-      T_DL_CLI="Instalando menú de terminal (openmili / om)"
+      T_DL_CLI="Instalando menú de terminal (mili)"
       T_SVC_START="Configurando e iniciando el servicio..."
       T_Q_PORT="Puerto del panel"; T_Q_PATH="Ruta web"; T_Q_MIRROR="Mirror de GitHub (Enter directo)"
-      T_DONE="¡Instalación de OpenMili-VPN completada!"
-      T_MENU_HINT="Ejecuta openmili u om en cualquier momento para abrir el menú"
+      T_DONE="¡Instalación de Mili-UI completada!"
+      T_MENU_HINT="Ejecuta mili en cualquier momento para abrir el menú"
       T_NO_INIT="systemd/OpenRC no detectado; inicia manualmente"
-      T_UNINST="OpenMili-VPN desinstalado"
+      T_UNINST="Mili-UI desinstalado"
       ;;
     *)
-      T_BANNER="OpenMili-VPN One-Click Installer"
+      T_BANNER="Mili-UI One-Click Installer"
       T_ROOT="Please run as root (sudo sh install.sh)"
       T_ARCH="Detected Linux architecture"
       T_DEPS="Installing base dependencies..."
       T_DL_SB="Installing sing-box"
       T_DL_PANEL="Installing openmili-panel"
-      T_DL_CLI="Installing terminal control menu (openmili / om)"
+      T_DL_CLI="Installing terminal control menu (mili)"
       T_SVC_START="Configuring and starting service..."
       T_Q_PORT="Panel listen port"; T_Q_PATH="Panel web path"; T_Q_MIRROR="GitHub mirror prefix (Enter for direct)"
-      T_DONE="OpenMili-VPN installation complete!"
-      T_MENU_HINT="Run openmili or om anytime to open the terminal control menu"
+      T_DONE="Mili-UI installation complete!"
+      T_MENU_HINT="Run mili to open the management menu"
       T_NO_INIT="No systemd/OpenRC detected; start binary manually"
-      T_UNINST="OpenMili-VPN uninstalled"
+      T_UNINST="Mili-UI uninstalled"
       ;;
   esac
 }
 
 show_help() {
   cat <<'EOF'
-OpenMili-VPN One-Click Installer
+Mili-sing-box-ui One-Click Installer
 Usage: sh install.sh [options]
   --lang <code>            zh-CN | zh-TW | en-US | ja-JP | ko-KR | ru-RU | es-ES
   --port <port>            Panel listen port (default: 8080)
@@ -170,9 +170,9 @@ Usage: sh install.sh [options]
   --release-base <url>    Download assets from this release directory
   --singbox-version <ver>  sing-box stable version (default: latest)
   --mirror <prefix>        Optional GitHub proxy prefix (e.g. https://ghfast.top/)
-  --repo <owner/repo>      GitHub repository (default: Hmily-01/OpenMili-VPN)
+  --repo <owner/repo>      GitHub repository (default: Hmily-01/Mili-sing-box-ui)
   -y, --non-interactive    Skip interactive prompts
-  --uninstall              Uninstall OpenMili-VPN
+  --uninstall              Uninstall Mili-UI
   -h, --help               Show this help
 EOF
 }
@@ -188,7 +188,7 @@ while [ "$#" -gt 0 ]; do
     --release-base) RELEASE_OVERRIDE="${2:?missing release base URL}"; shift 2 ;;
     --singbox-version) SINGBOX_VERSION="${2:-latest}"; shift 2 ;;
     --mirror) MIRROR="${2:-}"; shift 2 ;;
-    --repo) OPENMILI_REPO="${2:-Hmily-01/OpenMili-VPN}"; shift 2 ;;
+    --repo) OPENMILI_REPO="${2:-Hmily-01/Mili-sing-box-ui}"; shift 2 ;;
     -y|--non-interactive) NON_INTERACTIVE=1; shift ;;
     --uninstall) DO_UNINSTALL=1; shift ;;
     -h|--help) show_help; exit 0 ;;
@@ -200,7 +200,7 @@ if [ -z "$UI_LANG" ]; then
   DEF_LANG="$(normalize_lang "${LC_ALL:-${LANG:-en_US}}")"
   [ -z "$DEF_LANG" ] && DEF_LANG="en-US"
   if [ "$NON_INTERACTIVE" -eq 0 ] && [ -t 0 ]; then
-    printf "%bOpenMili-VPN Language / 选择语言:%b\n" "$C_CYAN" "$C_RESET"
+    printf "%bMili-UI Language / 选择语言:%b\n" "$C_CYAN" "$C_RESET"
     printf "  1) 简体中文  2) 繁體中文  3) English  4) 日本語  5) 한국어  6) Русский  7) Español\n"
     printf "Select [1-7, default %s]: " "$DEF_LANG"
     read -r L_PICK || L_PICK=""
@@ -459,7 +459,7 @@ printf "%b[5/5]%b %s\n" "$C_CYAN" "$C_RESET" "$T_SVC_START"
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   cat > /etc/systemd/system/openmili-panel.service <<EOF
 [Unit]
-Description=OpenMili-VPN Multi-Protocol Proxy & Outbound Panel
+Description=Mili-sing-box-ui (Mili-UI)
 After=network-online.target nss-lookup.target
 Wants=network-online.target
 
