@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/openmili/openmili-vpn/internal/model"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/openmili/openmili-vpn/internal/edition"
+	"github.com/openmili/openmili-vpn/internal/model"
 )
 
 // Only query the authenticated local runtime using an existing tag. The probe destination is fixed.
@@ -47,7 +49,7 @@ func (m *Manager) ProbeOutbounds(ctx context.Context, items []model.OutboundItem
 		return nil, errors.New("sing-box is not running with the current configuration")
 	}
 	var wait sync.WaitGroup
-	slots := make(chan struct{}, 6)
+	slots := make(chan struct{}, edition.ProbeParallelism)
 	for i := range items {
 		if items[i].Kind == "block" {
 			continue

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/openmili/openmili-vpn/internal/certs"
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/inbound"
 	"github.com/openmili/openmili-vpn/internal/model"
 	"github.com/openmili/openmili-vpn/internal/store"
@@ -69,6 +70,7 @@ func DetectVersion(bin string) (string, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, "version")
+	edition.ConfigureCore(cmd)
 	cmd.WaitDelay = time.Second
 	if out, err := cmd.Output(); err == nil {
 		first, _, _ := strings.Cut(string(out), "\n")
@@ -245,6 +247,7 @@ func (m *Manager) checkConfig(path string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, m.singboxBin, "check", "-c", path)
+	edition.ConfigureCore(cmd)
 	cmd.WaitDelay = 2 * time.Second
 	if out, err := cmd.CombinedOutput(); err != nil {
 		if ctx.Err() != nil {
@@ -366,6 +369,7 @@ func (m *Manager) restoreIfStopped(cause error) error {
 
 func (m *Manager) startCore(path, token string) error {
 	cmd := exec.Command(m.singboxBin, "run", "-c", path)
+	edition.ConfigureCore(cmd)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
@@ -459,10 +463,11 @@ func (m *Manager) AppendLog(level, module, message string) {
 	entry := model.CoreLogEntry{ID: "log-" + inbound.RandomHex(4), Time: time.Now().Format("15:04:05"), Level: level, Module: module, Message: message}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.logs = append([]model.CoreLogEntry{entry}, m.logs...)
-	if len(m.logs) > 200 {
-		m.logs = m.logs[:200]
+	if len(m.logs) < edition.LogLimit {
+		m.logs = append(m.logs, model.CoreLogEntry{})
 	}
+	copy(m.logs[1:], m.logs)
+	m.logs[0] = entry
 }
 
 func (m *Manager) ListLogs() []model.CoreLogEntry {

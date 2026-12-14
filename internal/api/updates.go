@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/updates"
 )
 
@@ -37,10 +38,11 @@ func (s *Server) handleUpdates(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, struct {
 		updates.Report
+		Edition    string `json:"edition"`
 		Managed    bool   `json:"managed"`
 		Bundled    bool   `json:"bundledCore"`
 		CoreTarget string `json:"coreTarget"`
-	}{report, managed, bundled, target})
+	}{report, edition.Name, managed, bundled, target})
 }
 
 func (s *Server) handleUpdateDownloads(w http.ResponseWriter, r *http.Request) {

@@ -162,7 +162,7 @@ func TestReleaseFiltersAndDigest(t *testing.T) {
 			t.Fatal(tc, problem)
 		}
 	}
-	body := fmt.Sprintf(`{"tag_name":"v1.16.0","assets":[{"name":"sing-box-1.16.0-linux-amd64.tar.gz","digest":"sha256:%s"}]}`, hash)
+	body := fmt.Sprintf(`{"tag_name":"v1.16.0","assets":[{"name":"sing-box-1.16.0-linux-amd64%s.tar.gz","digest":"sha256:%s"}]}`, linuxSuffix(), hash)
 	c.HTTP.Transport = testTransport(func(r *http.Request) (*http.Response, error) { return reply(200, body) })
 	version, digest, err := c.ResolveCore(context.Background(), "latest", "amd64", "")
 	if err != nil || version != "1.16.0" || digest != hash {

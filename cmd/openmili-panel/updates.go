@@ -8,6 +8,7 @@ import (
 
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/core"
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/updates"
 )
 
@@ -54,6 +55,7 @@ func runVersionCommand(cfg config.Config) (bool, error) {
 	} else {
 		report = checker.Check(context.Background(), true)
 	}
+	fmt.Printf("PANEL_EDITION=%s\n", edition.Name)
 	for _, part := range []struct {
 		key       string
 		component updates.Component

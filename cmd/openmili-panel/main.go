@@ -21,6 +21,7 @@ import (
 	"github.com/openmili/openmili-vpn/internal/certs"
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/core"
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/freenodes/ovpnbridge"
 	"github.com/openmili/openmili-vpn/internal/store"
 	"github.com/openmili/openmili-vpn/internal/tgbot"
@@ -29,12 +30,17 @@ import (
 )
 
 func main() {
+	edition.Apply()
 	cfg, err := config.Load(os.Args[1:])
 	if err != nil {
 		log.Fatalf("config error: %v", err)
 	}
+	if cfg.ShowEdition {
+		fmt.Println(edition.Name)
+		return
+	}
 	if cfg.ShowVersion {
-		fmt.Printf("Mili-UI %s\n", config.Version)
+		fmt.Printf("Mili-UI %s %s\n", config.Version, edition.Name)
 		return
 	}
 
@@ -261,6 +267,7 @@ func runCLIAction(cfg config.Config, st *store.Store) bool {
 		return true
 	}
 	if cfg.ShowInfo {
+		fmt.Printf("EDITION=%s\n", edition.Name)
 		s, _ := st.GetSettings()
 		tlsDomain := ""
 		if s.PanelCertID != nil && cfg.TLSListen != "" {

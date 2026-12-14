@@ -11,7 +11,7 @@ import (
 )
 
 func catalogRelease(version, arch string) string {
-	return fmt.Sprintf(`{"tag_name":"v%s","assets":[{"name":"sing-box-%s-linux-%s.tar.gz","digest":"sha256:%s"}]}`, version, version, arch, strings.Repeat("7", 64))
+	return fmt.Sprintf(`{"tag_name":"v%s","assets":[{"name":"sing-box-%s-linux-%s.tar.gz","digest":"sha256:%s"}]}`, version, version, arch+linuxSuffix(), strings.Repeat("7", 64))
 }
 
 func TestCoreVersionsFiltersCacheAndExactTag(t *testing.T) {

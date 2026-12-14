@@ -31,6 +31,7 @@ export interface DownloadList {
   problem?: ReleaseInfo['problem'];
 }
 export interface UpdateReport {
+  edition?: 'full' | 'lite';
   coreTarget?: string;
   panel: ReleaseInfo;
   core: ReleaseInfo;

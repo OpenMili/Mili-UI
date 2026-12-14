@@ -26,7 +26,7 @@ detect_arch() {
   case "$(uname -m 2>/dev/null || echo unknown)" in
     x86_64|amd64) echo "amd64" ;;
     aarch64|arm64) echo "arm64" ;;
-    i386|i686) echo "386" ;;
+    i[3-6]86|x86) echo "386" ;;
     armv7l|armv7*) echo "armv7" ;;
     *) echo "unknown" ;;
   esac
@@ -78,7 +78,9 @@ detect_paths() {
 }
 
 detect_init() {
-  if [ -f "/.dockerenv" ] || [ -n "${container:-}" ]; then echo "docker"
+  if [ "${MILI_CONTAINER:-}" = 1 ]; then echo "docker"
+  elif [ -f "$CONFIG_DIR/mili-install.json" ] && grep -Eq '"service"[[:space:]]*:[[:space:]]*"standalone"' "$CONFIG_DIR/mili-install.json"; then echo "standalone"
+  elif [ -f "/.dockerenv" ] || [ -n "${container:-}" ]; then echo "docker"
   elif command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then echo "systemd"
   elif command -v rc-service >/dev/null 2>&1 && [ -f "/etc/init.d/${SERVICE_NAME}" ]; then echo "openrc"
   else echo "standalone"; fi
@@ -128,7 +130,7 @@ load_i18n() {
       T_PROMPT="请输入选项"; T_PAUSE="按回车键返回菜单..."; T_INVALID="无效选项，请重新输入"
       T_NEED_ROOT="需要 root 权限执行此操作 (请使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失败"; T_CANCEL="已取消"
-      T_CONTAINER_HINT="当前处于容器环境，请使用宿主机 docker restart openmili-vpn 管理主进程"
+      T_CONTAINER_HINT="当前处于容器环境，请使用宿主机 docker restart mili-ui 管理主进程"
       T_USER_IN="新用户名 (默认 admin)"; T_PASS_IN="新密码 (至少 6 位)"; T_PORT_IN="新监听端口 (1-65535，回车跳过)"; T_PATH_IN="新面板路径 (如 /openmili，回车跳过)"
       T_UNLOCK_Q="1) 关闭 2FA  2) 清空 IP 白名单  3) 全部重置  0) 返回"
       T_BK_Q="1) 导出 JSON 备份  2) 从 JSON 恢复  0) 返回"; T_BK_FILE="备份文件路径"
@@ -147,7 +149,7 @@ load_i18n() {
       T_PROMPT="請輸入選項"; T_PAUSE="按 Enter 返回選單..."; T_INVALID="無效選項，請重新輸入"
       T_NEED_ROOT="需要 root 權限執行此操作 (請使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失敗"; T_CANCEL="已取消"
-      T_CONTAINER_HINT="目前為容器環境，請在主機執行 docker restart openmili-vpn"
+      T_CONTAINER_HINT="目前為容器環境，請在主機執行 docker restart mili-ui"
       T_USER_IN="新使用者名稱 (預設 admin)"; T_PASS_IN="新密碼 (至少 6 位元)"; T_PORT_IN="新監聽連接埠 (1-65535，Enter 略過)"; T_PATH_IN="新面板路徑 (如 /openmili，Enter 略過)"
       T_UNLOCK_Q="1) 關閉 2FA  2) 清空 IP 白名單  3) 全部重設  0) 返回"
       T_BK_Q="1) 匯出 JSON 備份  2) 從 JSON 還原  0) 返回"; T_BK_FILE="備份檔案路徑"
@@ -166,7 +168,7 @@ load_i18n() {
       T_PROMPT="番号を入力"; T_PAUSE="Enter キーでメニューへ戻る..."; T_INVALID="無効な選択です"
       T_NEED_ROOT="root 権限が必要です (sudo mili を使用)"
       T_OK="完了しました"; T_FAIL="失敗しました"; T_CANCEL="キャンセルしました"
-      T_CONTAINER_HINT="コンテナ環境のためホスト側で docker restart openmili-vpn を実行してください"
+      T_CONTAINER_HINT="コンテナ環境のためホスト側で docker restart mili-ui を実行してください"
       T_USER_IN="新ユーザー名 (既定 admin)"; T_PASS_IN="新パスワード (6文字以上)"; T_PORT_IN="新ポート (1-65535、空でスキップ)"; T_PATH_IN="新パス (例 /openmili、空でスキップ)"
       T_UNLOCK_Q="1) 2FA無効化  2) IP許可リスト消去  3) 両方実行  0) 戻る"
       T_BK_Q="1) JSON バックアップ出力  2) JSON から復元  0) 戻る"; T_BK_FILE="ファイルパス"
@@ -185,7 +187,7 @@ load_i18n() {
       T_PROMPT="번호 선택"; T_PAUSE="Enter 키를 눌러 메뉴로 돌아가기..."; T_INVALID="잘못된 선택입니다"
       T_NEED_ROOT="root 권한이 필요합니다 (sudo mili 사용)"
       T_OK="성공했습니다"; T_FAIL="실패했습니다"; T_CANCEL="취소되었습니다"
-      T_CONTAINER_HINT="컨테이너 환경입니다. 호스트에서 docker restart openmili-vpn 을 실행하세요"
+      T_CONTAINER_HINT="컨테이너 환경입니다. 호스트에서 docker restart mili-ui 을 실행하세요"
       T_USER_IN="새 사용자명 (기본 admin)"; T_PASS_IN="새 비밀번호 (6자 이상)"; T_PORT_IN="새 포트 (1-65535, Enter 건너뛰기)"; T_PATH_IN="새 경로 (예 /openmili, Enter 건너뛰기)"
       T_UNLOCK_Q="1) 2FA 비활성화  2) IP 화이트리스트 삭제  3) 모두 초기화  0) 뒤로"
       T_BK_Q="1) JSON 백업 내보내기  2) JSON 복원  0) 뒤로"; T_BK_FILE="백업 파일 경로"
@@ -204,7 +206,7 @@ load_i18n() {
       T_PROMPT="Выберите пункт"; T_PAUSE="Нажмите Enter для возврата..."; T_INVALID="Неверный выбор"
       T_NEED_ROOT="Требуются права root (используйте sudo mili)"
       T_OK="Успешно выполнено"; T_FAIL="Ошибка выполнения"; T_CANCEL="Отменено"
-      T_CONTAINER_HINT="Запущено в контейнере: используйте docker restart openmili-vpn на хосте"
+      T_CONTAINER_HINT="Запущено в контейнере: используйте docker restart mili-ui на хосте"
       T_USER_IN="Новый логин (по умолч. admin)"; T_PASS_IN="Новый пароль (мин. 6 симв.)"; T_PORT_IN="Новый порт (1-65535, Enter пропустить)"; T_PATH_IN="Новый путь (напр. /openmili, Enter пропустить)"
       T_UNLOCK_Q="1) Отключить 2FA  2) Очистить IP-список  3) Сбросить всё  0) Назад"
       T_BK_Q="1) Экспорт JSON  2) Восстановить из JSON  0) Назад"; T_BK_FILE="Путь к файлу"
@@ -223,7 +225,7 @@ load_i18n() {
       T_PROMPT="Elige una opción"; T_PAUSE="Pulsa Enter para volver..."; T_INVALID="Opción no válida"
       T_NEED_ROOT="Se requieren permisos de root (usa sudo mili)"
       T_OK="Operación completada"; T_FAIL="Operación fallida"; T_CANCEL="Cancelado"
-      T_CONTAINER_HINT="Entorno contenedor: usa docker restart openmili-vpn en el host"
+      T_CONTAINER_HINT="Entorno contenedor: usa docker restart mili-ui en el host"
       T_USER_IN="Nuevo usuario (defecto admin)"; T_PASS_IN="Nueva contraseña (mín. 6)"; T_PORT_IN="Nuevo puerto (1-65535, Enter omitir)"; T_PATH_IN="Nueva ruta (ej. /openmili, Enter omitir)"
       T_UNLOCK_Q="1) Desactivar 2FA  2) Limpiar lista IP  3) Todo  0) Volver"
       T_BK_Q="1) Exportar JSON  2) Restaurar JSON  0) Volver"; T_BK_FILE="Ruta del archivo"
@@ -242,7 +244,7 @@ load_i18n() {
       T_PROMPT="Select an option"; T_PAUSE="Press Enter to return..."; T_INVALID="Invalid selection"
       T_NEED_ROOT="Root privileges required (run with sudo mili)"
       T_OK="Success"; T_FAIL="Failed"; T_CANCEL="Cancelled"
-      T_CONTAINER_HINT="Running inside a container; manage main process via docker restart openmili-vpn"
+      T_CONTAINER_HINT="Running inside a container; manage main process via docker restart mili-ui"
       T_USER_IN="New username (default admin)"; T_PASS_IN="New password (min 6 chars)"; T_PORT_IN="New listen port (1-65535, Enter to skip)"; T_PATH_IN="New web path (e.g. /openmili, Enter to skip)"
       T_UNLOCK_Q="1) Disable 2FA  2) Clear IP Whitelist  3) Reset Both  0) Back"
       T_BK_Q="1) Export JSON Backup  2) Restore from JSON  0) Back"; T_BK_FILE="Backup file path"
@@ -288,7 +290,7 @@ is_proc_running() {
 panel_pid() {
   candidate="$(cat "$DATA_DIR/openmili-panel.pid" 2>/dev/null)" || return 1
   case "$candidate" in ''|*[!0-9]*) return 1 ;; esac
-  [ "$candidate" -gt 1 ] || return 1
+  [ "$candidate" -gt 1 ] || { [ "$candidate" = 1 ] && [ "${MILI_CONTAINER:-}" = 1 ]; } || return 1
   running_bin="$(readlink "/proc/$candidate/exe" 2>/dev/null)" || return 1
   actual_bin="$(readlink -f "$PANEL_BIN" 2>/dev/null)" || return 1
   [ "${running_bin% (deleted)}" = "$actual_bin" ] || return 1
@@ -319,10 +321,11 @@ detect_ips() {
 }
 
 read_panel_meta() {
-  META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="admin" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
+  META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="admin" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
   if [ -n "$PANEL_BIN" ] && [ -x "$PANEL_BIN" ]; then
     OUT="$(panel_cli --show-info 2>/dev/null || true)"
     if [ -n "$OUT" ]; then
+      META_EDITION="$(printf '%s\n' "$OUT" | sed -n 's/^EDITION=//p' | head -n 1)"
       META_VER="$(printf '%s\n' "$OUT" | sed -n 's/^VERSION=//p' | head -n 1)"
       META_PORT="$(printf '%s\n' "$OUT" | sed -n 's/^LISTEN_PORT=//p' | head -n 1)"
       META_PATH="$(printf '%s\n' "$OUT" | sed -n 's/^WEB_PATH=//p' | head -n 1)"
@@ -420,12 +423,7 @@ svc_status_logs() {
 }
 
 action_reload_core() {
-  PID_FILE="${DATA_DIR}/openmili-panel.pid"
-  P_PID=""
-  if [ -f "$PID_FILE" ]; then
-    CAND="$(cat "$PID_FILE" 2>/dev/null | tr -cd '0-9')"
-    [ -n "$CAND" ] && kill -0 "$CAND" 2>/dev/null && P_PID="$CAND"
-  fi
+  P_PID="$(panel_pid || true)"
   if [ -n "$P_PID" ]; then
     if panel_cli --check-core && kill -HUP "$P_PID" 2>/dev/null; then
       msg_ok "$T_M5 (SIGHUP -> PID $P_PID)"
@@ -449,7 +447,7 @@ action_show_info() {
   read_panel_meta
   detect_ips
   printf "\n%b======================================================%b\n" "$C_CYAN" "$C_RESET"
-  printf "  %b%s%b (%s)\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$META_VER"
+  printf "  %b%s%b (%s)\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$META_VER · ${META_EDITION:-full}"
   printf "%b------------------------------------------------------%b\n" "$C_DIM" "$C_RESET"
   print_panel_urls
   printf "  Username         : %s\n" "$META_USER"
@@ -850,7 +848,7 @@ check_updates() {
 action_update() (
   require_root || return 1
   local arch mirror release_base asset staging target install_root init_mode mode panel core
-  local version digest core_path candidate current expected actual result menu_path
+  local version digest core_path core_arch candidate current expected actual result menu_path edition
   local requested reply
   mode="${1:-all}"
   if [ "$#" -gt 2 ] || { [ "$#" = 2 ] && { [ "$mode" = panel ] || [ -z "$2" ]; }; }; then msg_err 'mili update [panel|core|all] [version|latest|keep]';return 1; fi
@@ -860,6 +858,8 @@ action_update() (
   if [ "$init_mode" = docker ]; then msg_warn "$T_CONTAINER_HINT"; return 1; fi
   arch="$(detect_arch)"
   [ "$arch" != unknown ] || { msg_err 'Unsupported architecture'; return 1; }
+  core_arch="$arch"
+  [ ! -f /etc/alpine-release ] || core_arch="$arch-musl"
   target="$PANEL_BIN"
   [ -x "$target" ] || { msg_err 'openmili-panel binary not found'; return 1; }
   install_root="$(dirname "$target")"
@@ -930,7 +930,7 @@ action_update() (
     IFS= read -r reply || return 1
     case "$reply" in y|Y|yes|YES) ;; *) msg_warn "$T_CANCEL";return 0 ;; esac
   fi
-  staging="$(mktemp -d)" || return 1
+  staging="$(mktemp -d "$install_root/.mili-update.XXXXXX")" || return 1
   trap 'rm -rf -- "$staging"' EXIT
   candidate="$target"
   core_path="$SINGBOX_BIN"
@@ -941,21 +941,28 @@ action_update() (
       https://*) ;;
       *) msg_err 'Invalid panel release source'; return 1 ;;
     esac
-    asset="openmili-panel-linux-$arch"
+    edition="$(release_field PANEL_EDITION)"
+    # Reports from installations predating Lite have no edition field.
+    case "${edition:-full}" in
+      full) edition=full; asset="openmili-panel-linux-$arch" ;;
+      lite) asset="openmili-panel-lite-linux-$arch" ;;
+      *) msg_err 'Unknown panel edition'; return 1 ;;
+    esac
     if ! verified_release_asset "${release_base%/}" "$staging" "$asset" ||
        ! verified_release_asset "${release_base%/}" "$staging" openmili.sh; then
       msg_err "$(mili_text '下载失败或发行文件校验未通过' 'Release download or integrity check failed')";return 1
     fi
     candidate="$staging/$asset"
     chmod 0755 "$candidate" || return 1
+    [ "$("$candidate" --edition 2>/dev/null)" = "$edition" ] || { msg_err 'Panel edition mismatch'; return 1; }
     actual="$("$candidate" --version | awk 'NR==1 {print $2}')"
     expected="$(release_field PANEL_LATEST)"
     [ "${actual#v}" = "${expected#v}" ] || { msg_err 'Panel version mismatch';return 1; }
     sh -n "$staging/openmili.sh" || return 1
   fi
   if [ "$core" = 1 ]; then
-    verified_singbox "$version" "$arch" "$staging" "$mirror" "$digest" || { msg_err "$(mili_text '内核下载或校验未通过' 'Core download or integrity check failed')";return 1; }
-    core_path="$staging/sing-box-$version-linux-$arch/sing-box"
+    verified_singbox "$version" "$core_arch" "$staging" "$mirror" "$digest" || { msg_err "$(mili_text '内核下载或校验未通过' 'Core download or integrity check failed')";return 1; }
+    core_path="$staging/sing-box-$version-linux-$core_arch/sing-box"
   fi
   if [ -n "$core_path" ]; then
     if [ -n "$CONFIG_FILE" ]; then
@@ -981,7 +988,12 @@ action_update() (
       replace_asset "$candidate" "$target" && replace_asset "$staging/openmili.sh" "$menu_path" || return 1
       if [ -n "$CONFIG_FILE" ]; then panel_cli --register-install "$init_mode" || return 1; fi
     fi
-    svc_restart && wait_for_panel
+    svc_restart && wait_for_panel || return 1
+    # A responding HTTP port alone does not prove the upgraded core started.
+    if [ -n "$core_path" ]; then
+      curl -fsS --max-time 3 "http://127.0.0.1:$META_PORT/api/v1/health" | grep -Fq '"core":"applied"' || return 1
+    fi
+    return 0
   }
   if ! apply_update; then
     msg_err "$(mili_text '升级未成功，正在恢复原程序。' 'Update failed. Restoring previous files.')"
@@ -1041,7 +1053,7 @@ render_menu() {
 
   [ -t 1 ] && clear 2>/dev/null || true
   printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
-  printf "  %b%s%b  %b%s%b\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$C_DIM" "$META_VER" "$C_RESET"
+  printf "  %b%s%b  %b%s%b\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$C_DIM" "$META_VER · ${META_EDITION:-full}" "$C_RESET"
   printf "%b──────────────────────────────────────────────────────────────%b\n" "$C_DIM" "$C_RESET"
   printf "  %s : %b  %b(:%s · %s)%b\n" "$T_PANEL" "$P_ST" "$C_DIM" "$META_PORT" "$META_PATH" "$C_RESET"
   printf "  %s : %b\n" "$T_CORE" "$C_ST"

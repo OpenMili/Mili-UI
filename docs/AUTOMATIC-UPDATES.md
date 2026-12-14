@@ -53,7 +53,7 @@
 
 官方发布工作流为标签构建注入仓库名和版本。请发布可公开读取的 GitHub 正式 Release，使用 `v主版本.次版本.修订号` 格式。草稿和预发布版会被忽略。若使用自建 HTTPS 发行目录，应通过 `release_base` 或 `OPENMILI_RELEASE_BASE` 指定，目录下放置单行稳定版本号 `version.txt`、`checksums.txt`、`openmili.sh` 和对应架构的面板程序。
 
-新安装默认从 `Hmily-01/Mili-sing-box-ui` 检查面板更新。仓库尚未发布正式版本或无法公开读取时，面板会提示未找到发行版。sing-box 仍可独立检查更新。
+新安装默认从 `OpenMili/Mili-UI` 检查面板更新。仓库尚未发布正式版本或无法公开读取时，面板会提示未找到发行版。sing-box 仍可独立检查更新。
 
 ## 本轮验证
 

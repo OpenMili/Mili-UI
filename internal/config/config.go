@@ -38,6 +38,7 @@ type Config struct {
 	TrustedProxies      []netip.Prefix `yaml:"trusted_proxies"`
 	DevNoAuth           bool           `yaml:"dev_no_auth"`
 	ResetAdmin          bool           `yaml:"-"`
+	ShowEdition         bool           `yaml:"-"`
 	ShowVersion         bool           `yaml:"-"`
 	ShowInfo            bool           `yaml:"-"`
 	SetAdmin            string         `yaml:"-"`
@@ -89,6 +90,7 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&cfg.ShowCoreTarget, "core-update-target", false, "Print the saved sing-box release preference")
 	fs.StringVar(&cfg.ResolveSingBox, "resolve-singbox", "", "Resolve the Linux archive version and SHA-256 for latest or an explicit version")
 	fs.StringVar(&cfg.CompareRelease, "compare-release", "", "Compare installed,candidate semantic versions")
+	showEdition := fs.Bool("edition", false, "Print full or lite and exit")
 	showVer := fs.Bool("version", false, "Print version and exit")
 	showInfo := fs.Bool("show-info", false, "Print panel configuration summary and exit")
 	setAdmin := fs.String("set-admin", "", "Set admin credentials as username:password")
@@ -195,6 +197,7 @@ func Load(args []string) (Config, error) {
 	cfg.SetAdminStdin, cfg.VerifyAdminPassword, cfg.CheckPort = *setAdminStdin, *verifyPassword, *checkPort
 	cfg.IssuePanelCert, cfg.ACMEWebroot, cfg.HTTPSPort = *issuePanelCert, *acmeWebroot, *httpsPort
 	cfg.RegisterInstall, cfg.RemoveInstall, cfg.UninstallWait = *registerInstall, *removeInstall, *uninstallWait
+	cfg.ShowEdition = *showEdition
 	cfg.ResetAdmin, cfg.ShowVersion, cfg.ShowInfo = *resetAdmin, *showVer, *showInfo
 	cfg.SetAdmin, cfg.SetPort, cfg.SetPath = *setAdmin, *setPort, *setPath
 	cfg.Disable2FA, cfg.ClearWhitelist = *disable2FA, *clearWl

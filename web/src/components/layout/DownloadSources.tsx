@@ -23,7 +23,7 @@ function platformName(value: string) {
 
 // Mounted on demand. Programs use the saved target. Rule lists open directly
 // in the browser, without sending their URLs or credentials to a mirror.
-export function DownloadSources() {
+export function DownloadSources({ edition }: { edition?: 'full' | 'lite' }) {
   const { t, ruleSets, pushToast } = usePanel();
   const [list, setList] = useState<DownloadList>();
   const [item, setItem] = useState('');
@@ -55,8 +55,8 @@ export function DownloadSources() {
   );
   const sources = ruleSets.filter((rule) => rule.enabled && publicLink(rule.url));
   const options = ['core', 'panel'].flatMap((id) => {
-    const name = id === 'core' ? 'sing-box' : SHORT_NAME;
     const group = files.filter((f) => f.component === id);
+    const name = id === 'core' ? 'sing-box' : edition === 'lite' ? `${SHORT_NAME} Lite` : SHORT_NAME;
     if (!group.length) return [];
     const version = group[0].version;
     return [

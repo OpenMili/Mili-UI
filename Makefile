@@ -1,7 +1,7 @@
-.PHONY: web-dev web-build test-go build-linux build-windows build-all
+.PHONY: web-dev web-build test-go build-linux release-linux build-windows build-all
 
 VERSION ?= $(shell git describe --tags --exact-match 2>/dev/null || echo dev)
-PANEL_REPO ?= Hmily-01/Mili-sing-box-ui
+PANEL_REPO ?= OpenMili/Mili-UI
 LDFLAGS := -s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$(VERSION) -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$(PANEL_REPO)
 
 web-dev:
@@ -14,13 +14,12 @@ test-go: web-build
 	CGO_ENABLED=0 go test -v ./...
 
 build-linux: web-build
-	mkdir -p bin
-	set -e; for target in amd64 arm64 386 armv7; do \
-		arch=$$target; if [ "$$target" = armv7 ]; then arch=arm; fi; \
-		for app in openmili-panel openmili-partner-hub; do \
-			CGO_ENABLED=0 GOOS=linux GOARCH=$$arch GOARM=7 go build -trimpath -ldflags="$(LDFLAGS)" -o bin/$$app-linux-$$target ./cmd/$$app; \
-		done; \
-	done
+	VERSION="$(VERSION)" PANEL_REPO="$(PANEL_REPO)" sh deploy/build-linux.sh bin
+
+release-linux: web-build
+	VERSION="$(VERSION)" PANEL_REPO="$(PANEL_REPO)" sh deploy/build-linux.sh dist/mili-release
+	python3 deploy/package-linux.py dist/mili-release dist/mili-release --edition both
+	cd dist/mili-release && sha256sum mili-*.tar.gz >> checksums.txt && sha256sum -c checksums.txt
 
 build-windows: web-build
 	mkdir -p bin

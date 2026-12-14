@@ -6,6 +6,9 @@ const origin = new URL(process.argv[2] || 'http://127.0.0.1:8080');
 assert(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname));
 const out = process.argv[3];
 async function verify(browser, width, locale, theme) {
+  const lite = width === 390;
+  const panelName = lite ? 'Mili-UI Lite' : 'Mili-UI';
+  const binary = lite ? 'openmili-panel-lite-linux-amd64' : 'openmili-panel-linux-amd64';
   const page = await browser.newPage({
     viewport: { width, height: 820 },
     isMobile: width < 600,
@@ -54,7 +57,7 @@ async function verify(browser, width, locale, theme) {
               component: 'panel',
               version: 'v1.10.0',
               platform: 'linux-amd64',
-              url: 'https://github.com/Example/Panel/releases/download/v1.10.0/openmili-panel-linux-amd64',
+              url: 'https://github.com/Example/Panel/releases/download/v1.10.0/' + binary,
               sha256: 'b'.repeat(64),
             },
             {
@@ -108,6 +111,7 @@ async function verify(browser, width, locale, theme) {
           coreTarget: target,
           checkedAt: '2026-12-13T04:30:00Z',
           repository: 'Example/Panel',
+          edition: lite ? 'lite' : 'full',
           managed: true,
           bundledCore: mode !== 'external',
         },
@@ -148,7 +152,7 @@ async function verify(browser, width, locale, theme) {
     await box.waitFor();
     const localizedTitle = locale.startsWith('zh') ? '米粒 sing-box 面板' : 'Mili-sing-box-ui';
     await page.waitForFunction((title) => document.title === title, 'Mili-UI · ' + localizedTitle);
-    assert.equal(await box.locator('.om-release-product strong').first().innerText(), 'Mili-UI');
+    assert.equal(await box.locator('.om-release-product strong').first().innerText(), panelName);
     assert.equal(await box.locator('[data-state=available]').count(), 2);
     assert.equal(await box.locator('code').innerText(), 'mili update');
     assert.equal(await page.locator('.om-topbar .om-release-mark,.om-status').count(), 0);
@@ -195,8 +199,8 @@ async function verify(browser, width, locale, theme) {
     assert.match(await download.getAttribute('href'), /archive\/refs\/tags\/v1.10.0.zip$/);
     assert.equal(await box.locator('#download-platform').count(), 0);
     await selectDownload('#download-artifact', 2);
-    assert.match(await box.locator('#download-artifact').innerText(), /Mili-UI/);
-    assert.match(await download.getAttribute('href'), /openmili-panel-linux-amd64$/);
+    assert.ok((await box.locator('#download-artifact').innerText()).includes(panelName));
+    assert.ok((await download.getAttribute('href')).endsWith('/' + binary));
     await box.locator('#download-artifact').click();
     assert.equal(await page.getByRole('option').count(), 4);
     await page.getByRole('option').last().click();

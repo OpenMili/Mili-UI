@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/openmili/openmili-vpn/internal/auth"
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/model"
 	_ "modernc.org/sqlite"
 )
@@ -77,7 +78,11 @@ func openDatabase(dataDir, file string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	for _, p := range []string{"PRAGMA busy_timeout=5000;", "PRAGMA journal_mode=WAL;", "PRAGMA foreign_keys=ON;", "PRAGMA synchronous=NORMAL;"} {
+	pragmas := []string{"PRAGMA busy_timeout=5000;", "PRAGMA journal_mode=WAL;", "PRAGMA foreign_keys=ON;", "PRAGMA synchronous=NORMAL;"}
+	if edition.Lite {
+		pragmas = append(pragmas, "PRAGMA cache_size=-512;", "PRAGMA mmap_size=0;", "PRAGMA wal_autocheckpoint=128;")
+	}
+	for _, p := range pragmas {
 		if _, err := db.Exec(p); err != nil {
 			_ = db.Close()
 			return nil, fmt.Errorf("sqlite pragma %s: %w", p, err)

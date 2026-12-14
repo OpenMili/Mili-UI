@@ -13,7 +13,7 @@ import (
 const orderedRoutes = "ordered-v1"
 
 func defaultRoute() model.RoutingRule {
-	return model.RoutingRule{ID: "rule-global-ads", Name: "Block Ads", Enabled: true, Priority: 1, Tier: "global", TargetIds: []string{}, MatchType: "geosite", MatchValues: []string{"category-ads-all"}, OutboundTag: "block"}
+	return model.RoutingRule{ID: "rule-global-ads", Name: "Block Ads", Enabled: true, Priority: 1, Tier: "global", TargetIds: []string{}, MatchType: "domain_suffix", MatchValues: []string{"doubleclick.net", "googleadservices.com", "googlesyndication.com", "adservice.google.com"}, OutboundTag: "block"}
 }
 
 // Preserve the order in which earlier versions actually evaluated rules, including

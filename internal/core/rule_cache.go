@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/openmili/openmili-vpn/internal/model"
 	"io"
 	"net"
 	"net/http"
@@ -17,9 +16,25 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/openmili/openmili-vpn/internal/edition"
+	"github.com/openmili/openmili-vpn/internal/model"
 )
 
 const maxRuleBytes = 32 << 20
+
+// Hash while writing. A failed or oversized response never replaces the active rule set.
+func streamRule(dst io.Writer, src io.Reader, limit int64) (string, error) {
+	hash := sha256.New()
+	n, err := io.Copy(io.MultiWriter(dst, hash), io.LimitReader(src, limit+1))
+	if err != nil {
+		return "", err
+	}
+	if n == 0 || n > limit {
+		return "", errors.New("invalid rule file size")
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
+}
 
 func (m *Manager) ruleFile(hash string) string {
 	return filepath.Join(m.store.DataDir(), "rules", hash+".data")
@@ -128,14 +143,7 @@ func (m *Manager) prepareRuleFile(ctx context.Context, rs model.RuleSetItem) (mo
 	if resp.StatusCode != 200 {
 		return rs, fmt.Errorf("rule download HTTP %d", resp.StatusCode)
 	}
-	data, e := io.ReadAll(io.LimitReader(resp.Body, maxRuleBytes+1))
-	if e != nil || len(data) == 0 || len(data) > maxRuleBytes {
-		return rs, errors.New("invalid rule file size")
-	}
-	sum := sha256.Sum256(data)
-	rs.Digest = hex.EncodeToString(sum[:])
-	file := m.ruleFile(rs.Digest)
-	dir := filepath.Dir(file)
+	dir := filepath.Join(m.store.DataDir(), "rules")
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return rs, e
 	}
@@ -144,10 +152,12 @@ func (m *Manager) prepareRuleFile(ctx context.Context, rs model.RuleSetItem) (mo
 		return rs, e
 	}
 	defer os.Remove(tmp.Name())
-	_, e = tmp.Write(data)
-	if e = errors.Join(e, tmp.Close()); e != nil {
+	digest, writeErr := streamRule(tmp, resp.Body, maxRuleBytes)
+	if e = errors.Join(writeErr, tmp.Close()); e != nil {
 		return rs, e
 	}
+	rs.Digest = digest
+	file := m.ruleFile(digest)
 	rs.LocalPath = tmp.Name()
 	if _, ok := m.MatchSet(ctx, rs, "validation.invalid"); !ok {
 		return rs, errors.New("sing-box rejected the downloaded rule set")
@@ -170,6 +180,7 @@ func (m *Manager) MatchSet(ctx context.Context, rs model.RuleSetItem, host strin
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, m.singboxBin, "rule-set", "match", "--format", rs.Format, "--", rs.LocalPath, host)
+	edition.ConfigureCore(cmd)
 	cmd.WaitDelay = time.Second
 	out, e := cmd.CombinedOutput()
 	return strings.Contains(string(out), "match rules.["), e == nil

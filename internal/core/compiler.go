@@ -205,18 +205,15 @@ func CompileConfig(p CompileParams) ([]byte, error) {
 	}
 
 	sbRuleSets := make([]map[string]any, 0, len(p.RuleSets))
-	knownRuleSets := make(map[string]bool, len(p.RuleSets))
+	// Installed sets are a catalog. Only load those actually used by a compiled rule.
+	// An unrelated remote download must not prevent a fresh core from starting.
+	availableSets := make(map[string]model.RuleSetItem, len(p.RuleSets))
 	for _, rs := range p.RuleSets {
-		if !rs.Enabled {
-			continue
+		if rs.Enabled {
+			availableSets[rs.Tag] = rs
 		}
-		knownRuleSets[rs.Tag] = true
-		if rs.LocalPath != "" {
-			sbRuleSets = append(sbRuleSets, map[string]any{"tag": rs.Tag, "type": "local", "format": rs.Format, "path": rs.LocalPath})
-			continue
-		}
-		sbRuleSets = append(sbRuleSets, map[string]any{"tag": rs.Tag, "type": "remote", "format": orDefault(rs.Format, "binary"), "url": rs.URL, "download_detour": "direct"})
 	}
+	knownRuleSets := make(map[string]bool)
 	ensureRuleSet := func(r model.RoutingRule) {
 		if r.MatchType != "geosite" && r.MatchType != "geoip" {
 			return
@@ -227,6 +224,14 @@ func CompileConfig(p CompileParams) ([]byte, error) {
 				continue
 			}
 			knownRuleSets[tag] = true
+			if rs, ok := availableSets[tag]; ok {
+				if rs.LocalPath != "" {
+					sbRuleSets = append(sbRuleSets, map[string]any{"tag": tag, "type": "local", "format": rs.Format, "path": rs.LocalPath})
+				} else {
+					sbRuleSets = append(sbRuleSets, map[string]any{"tag": tag, "type": "remote", "format": orDefault(rs.Format, "binary"), "url": rs.URL, "download_detour": "direct"})
+				}
+				continue
+			}
 			repo := "sing-geosite"
 			if r.MatchType == "geoip" {
 				repo = "sing-geoip"
@@ -263,6 +268,7 @@ func CompileConfig(p CompileParams) ([]byte, error) {
 		if len(r.OutboundTags) > 0 && r.OutboundTag != "block" {
 			fields["outbound"] = r.OutboundTag
 		}
+		ensureRuleSet(r)
 		applyRuleMatcher(fields, r)
 		sbRules = append(sbRules, fields)
 	}
@@ -289,7 +295,6 @@ func CompileConfig(p CompileParams) ([]byte, error) {
 				sbOutbounds = append(sbOutbounds, urlTestGroup(r.OutboundTag, members))
 			}
 		}
-		ensureRuleSet(r)
 		switch r.Tier {
 		case "subscription":
 			for _, id := range r.TargetIds {

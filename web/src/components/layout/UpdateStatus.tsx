@@ -160,7 +160,7 @@ export function UpdateDialog({ value, onClose }: { value: UpdateStatusValue; onC
         <div aria-live="polite">
           {report && (
             <>
-              <ReleaseRow data={report.panel} name={SHORT_NAME} />
+              <ReleaseRow data={report.panel} name={report.edition === 'lite' ? `${SHORT_NAME} Lite` : SHORT_NAME} />
               <ReleaseRow core data={report.core} name="sing-box" />
             </>
           )}
@@ -223,6 +223,7 @@ export function UpdateDialog({ value, onClose }: { value: UpdateStatusValue; onC
             </div>
             {section === 'files' && (
               <DownloadSources
+                edition={report?.edition}
                 key={[report?.coreTarget, report?.checkedAt, report?.core.current].join(':')}
               />
             )}

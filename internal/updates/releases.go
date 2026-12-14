@@ -20,7 +20,7 @@ import (
 )
 
 // Tagged builds embed their own repository, including forks and renamed projects.
-var DefaultRepo = "Hmily-01/Mili-sing-box-ui"
+var DefaultRepo = "OpenMili/Mili-UI"
 
 const CoreRepo = "SagerNet/sing-box"
 const githubAPI = "https://api.github.com/repos/"
@@ -189,8 +189,18 @@ func Architecture() string {
 	}
 	return runtime.GOARCH
 }
+
+// Official linux-ARCH binaries can require glibc. Alpine needs the musl archive.
+func linuxSuffix() string {
+	if runtime.GOOS == "linux" {
+		if _, err := os.Stat("/etc/alpine-release"); err == nil {
+			return "-musl"
+		}
+	}
+	return ""
+}
 func (r Release) Digest(arch string) string {
-	return r.assetDigest("sing-box-" + strings.TrimPrefix(r.Tag, "v") + "-linux-" + arch + ".tar.gz")
+	return r.assetDigest("sing-box-" + strings.TrimPrefix(r.Tag, "v") + "-linux-" + arch + linuxSuffix() + ".tar.gz")
 }
 
 func (r Release) assetDigest(name string) string {

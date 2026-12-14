@@ -37,6 +37,7 @@ done
 (
   set -u
   SINGBOX_VERSION=latest
+  META_PORT=8080
   saved_mirror=''
   CONFIG_FILE=''
   DATA_DIR="$fixture/data"
@@ -75,6 +76,7 @@ done
   }
   curl(){
     local asset_name output
+    case "$*" in *api/v1/health*) echo '{"core":"applied"}';return 0 ;; esac
     while [ "$#" -gt 0 ]; do
       case "$1" in https://*) asset_name="${1##*/}" ;; -o) shift;output="$1" ;; esac
       shift
@@ -83,7 +85,7 @@ done
   }
   cat > "$fixture/old-panel" <<'CLI'
 #!/bin/sh
-case "$*" in *--check-core*) [ "${FAIL_CONFIG:-0}" = 0 ] && echo 'OK SINGBOX_CHECK' ;; *) echo 'openmili-panel v1.9.0' ;; esac
+case "$*" in *--edition*) echo full ;; *--check-core*) [ "${FAIL_CONFIG:-0}" = 0 ] && echo 'OK SINGBOX_CHECK' ;; *) echo 'openmili-panel v1.9.0' ;; esac
 CLI
   sed 's/v1.9.0/v1.10.0/' "$fixture/old-panel" > "$fixture/source/openmili-panel-linux-amd64"
   chmod 0755 "$fixture/old-panel"
@@ -122,6 +124,16 @@ EOF
   action_update panel </dev/null
   cmp "$fixture/source/openmili-panel-linux-amd64" "$PANEL_BIN"
   grep -qx old-core "$SINGBOX_BIN"
+  # A Lite update must not accept a full binary, even if its hash matches.
+  echo PANEL_EDITION=lite >> "$fixture/state"
+  cp "$fixture/source/openmili-panel-linux-amd64" "$fixture/source/openmili-panel-lite-linux-amd64"
+  (cd "$fixture/source" && sha256sum openmili-panel-lite-linux-amd64 >>checksums.txt)
+  if action_update panel </dev/null; then exit 1; fi
+  cmp "$fixture/source/openmili-panel-linux-amd64" "$PANEL_BIN"
+  sed -i 's/echo full/echo lite/' "$fixture/source/openmili-panel-lite-linux-amd64"
+  (cd "$fixture/source" && sed -i '/openmili-panel-lite-/d' checksums.txt && sha256sum openmili-panel-lite-linux-amd64 >>checksums.txt)
+  action_update panel </dev/null
+  cmp "$fixture/source/openmili-panel-lite-linux-amd64" "$PANEL_BIN"
   sed -i 's/PANEL_STATE=available/PANEL_STATE=error/' "$fixture/state"
   action_update core </dev/null
   cmp "$fixture/source/$folder/sing-box" "$SINGBOX_BIN"

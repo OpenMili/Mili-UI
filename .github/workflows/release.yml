@@ -1,11 +1,17 @@
-name: Release & Test
+name: Mili-UI Linux and Docker
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ['v*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '留空仅构建。填写新版本号（如 v1.0.0）从 main 发布'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -13,14 +19,39 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      image: ${{ steps.meta.outputs.image }}
+    env:
+      PANEL_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Resolve version and repository
+        id: meta
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          version=dev
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
+            version="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$REQUESTED" ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+            version="$REQUESTED"
+          fi
+          [[ "$version" == dev || "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "MILI_IMAGE_REPO=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 12.10.1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "22"
+          node-version: '22'
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - name: Build and audit frontend
@@ -29,67 +60,142 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
           pnpm audit --audit-level high
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: "1.27.5"
-      - name: Install and verify the latest stable sing-box
+          go-version: '1.27.5'
+      - name: Verify the latest stable core and pin it for this build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/SagerNet/sing-box/releases/latest > "$RUNNER_TEMP/sing-box.json"
-          tag=$(jq -er 'select(.prerelease == false and .draft == false) | .tag_name | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))' "$RUNNER_TEMP/sing-box.json")
-          folder="sing-box-${tag#v}-linux-amd64"
-          asset="$folder.tar.gz"
-          digest=$(jq -er --arg asset "$asset" '[.assets[] | select(.name == $asset)] | select(length == 1) | .[0].digest | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/sing-box.json")
-          curl -fLsS --retry 3 "https://github.com/SagerNet/sing-box/releases/download/$tag/$asset" -o "$RUNNER_TEMP/$asset"
-          (cd "$RUNNER_TEMP" && printf '%s  %s\n' "${digest#sha256:}" "$asset" | sha256sum -c -)
-          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP" "$folder/sing-box"
-          echo "OPENMILI_TEST_SINGBOX=$RUNNER_TEMP/$folder/sing-box" >> "$GITHUB_ENV"
-      - name: Run tests, race detector, and vulnerability scan
+          export MILI_CORE_METADATA="$RUNNER_TEMP/sing-box.json"
+          gh api repos/SagerNet/sing-box/releases/latest > "$MILI_CORE_METADATA"
+          sh deploy/fetch-core.sh "$RUNNER_TEMP/linux" amd64
+          echo "MILI_CORE_METADATA=$MILI_CORE_METADATA" >> "$GITHUB_ENV"
+          echo "OPENMILI_TEST_SINGBOX=$RUNNER_TEMP/linux/sing-box" >> "$GITHUB_ENV"
+      - name: Test both profiles, upgrade safety and integrity checks
         run: |
           go vet ./...
+          go vet -tags lite ./...
           go test -race ./...
+          go test -tags lite ./...
           go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
-          sh -n deploy/install.sh
-          sh -n deploy/openmili.sh
+          for file in deploy/*.sh; do
+            case "$file" in *test-release-checks.sh) bash -n "$file" ;; *) sh -n "$file" ;; esac
+          done
           bash deploy/test-release-checks.sh
-      - name: Build release assets
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          VERSION: ${{ github.ref_name }}
-          PANEL_REPO: ${{ github.repository }}
+      - name: Build Linux binaries and portable installers
         run: |
-          mkdir -p dist
-          for target in amd64 arm64 386 armv7; do
-            arch=$target
-            if [ "$target" = armv7 ]; then arch=arm; fi
-            for app in openmili-panel openmili-partner-hub; do
-              CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOARM=7 go build -trimpath -ldflags="-s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$VERSION -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$PANEL_REPO" -o "dist/$app-linux-$target" "./cmd/$app"
+          sh deploy/build-linux.sh dist/mili-release
+          python3 deploy/package-linux.py dist/mili-release dist/mili-release --edition both
+          cd dist/mili-release
+          sha256sum mili-*.tar.gz >> checksums.txt
+          sha256sum -c checksums.txt
+          test "$(./openmili-panel-linux-amd64 --edition)" = full
+          test "$(./openmili-panel-lite-linux-amd64 --edition)" = lite
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Prepare four full images from the checked release
+        run: sh deploy/prepare-docker.sh
+      - name: Install and test Lite at 256 MiB on Debian and Alpine
+        run: |
+          docker buildx build --load -t mili-qa:debian - <<'EOF'
+          FROM debian:bookworm-slim
+          RUN apt-get update -qq && apt-get install --no-install-recommends -y -qq curl ca-certificates iproute2
+          EOF
+          docker buildx build --load -t mili-qa:alpine - <<'EOF'
+          FROM alpine:3.22
+          RUN apk add --no-cache curl ca-certificates iproute2
+          EOF
+          for distro in debian alpine; do
+            core="$OPENMILI_TEST_SINGBOX"
+            if [[ "$distro" == alpine ]]; then core="$PWD/docker-context/amd64/sing-box"; fi
+            for edition in lite full; do
+              docker run --rm --network none --memory 256m --memory-swap 256m --cpus 1 -e MILI_SMOKE=1 \
+                -v "$PWD/dist/mili-release:/release:ro" -v "$core:/usr/local/bin/sing-box:ro" \
+                -v "$PWD/deploy/test-linux-install.sh:/test.sh:ro" "mili-qa:$distro" sh /test.sh "$edition"
             done
           done
-          cp deploy/openmili.sh deploy/install.sh dist/
-          printf '%s\n' "$VERSION" > dist/version.txt
-          (cd dist && sha256sum openmili-*-linux-* openmili.sh install.sh version.txt > checksums.txt && sha256sum -c checksums.txt)
-      - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Package and smoke-test the full Docker image
+        run: |
+          sh deploy/package-docker.sh
+          sh deploy/test-docker.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name != 'pull_request'
         with:
-          name: release
-          path: dist/*
+          name: mili-release
+          path: dist/mili-release/*
+          compression-level: 0
+          retention-days: 7
           if-no-files-found: error
 
-  publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+  release:
     needs: verify
+    if: needs.verify.outputs.version != 'dev' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: mili-stable-release
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: release
-          path: dist
-      - run: cd dist && sha256sum -c checksums.txt
-      - uses: softprops/action-gh-release@v2
+          name: mili-release
+          path: release
+      - name: Publish the verified binaries, installers and Docker archives
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          sha256sum -c checksums.txt
+          test "$(cat version.txt)" = "$VERSION"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if gh api "repos/$GH_REPO/git/ref/tags/$VERSION" >/dev/null 2>&1; then
+              echo 'Choose a new version. This tag already exists.' >&2
+              exit 1
+            fi
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          gh release create "$VERSION" --verify-tag --title "Mili-UI $VERSION" --generate-notes ./*
+
+  packages:
+    needs: [verify, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: mili-ghcr
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          files: dist/*
-          fail_on_unmatched_files: true
+          name: mili-release
+          path: release
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push exact tested archives and multi-architecture index
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.verify.outputs.image }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          sha256sum -c checksums.txt
+          refs=()
+          for arch in amd64 arm64 386 armv7; do
+            docker load -i "mili-docker-linux-$arch.tar.gz"
+            ref="$IMAGE:$VERSION-$arch"
+            docker push "$ref"
+            refs+=("$ref")
+          done
+          tags=(-t "$IMAGE:$VERSION")
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" == "$VERSION" ]]; then
+            tags+=(-t "$IMAGE:latest")
+          fi
+          docker buildx imagetools create "${tags[@]}" "${refs[@]}"
+          docker buildx imagetools inspect "$IMAGE:$VERSION" --raw | jq -e '
+            [.manifests[].platform | select(.os=="linux") | .architecture] | sort == ["386","amd64","arm","arm64"]'

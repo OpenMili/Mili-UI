@@ -9,8 +9,9 @@ INSTALL_DIR="${INSTALL_DIR:-/opt/openmili-vpn}"
 DATA_DIR="${DATA_DIR:-/var/lib/openmili-vpn}"
 CONFIG_DIR="${CONFIG_DIR:-/etc/openmili-vpn}"
 SINGBOX_VERSION="${SINGBOX_VERSION:-latest}"
-OPENMILI_REPO="${OPENMILI_REPO:-Hmily-01/Mili-sing-box-ui}"
+OPENMILI_REPO="${OPENMILI_REPO:-OpenMili/Mili-UI}"
 PANEL_VERSION="${PANEL_VERSION:-latest}"
+EDITION="${MILI_EDITION:-}"
 USE_LOCAL=0
 RELEASE_OVERRIDE="${OPENMILI_RELEASE_BASE:-}"
 LISTEN_PORT="${LISTEN_PORT:-8080}"
@@ -59,7 +60,7 @@ load_i18n() {
       T_DL_CLI="正在安装终端控制菜单 (mili)"
       T_SVC_START="正在配置并启动系统服务..."
       T_Q_PORT="面板监听端口"; T_Q_PATH="面板访问路径"; T_Q_MIRROR="GitHub 加速镜像前缀 (回车直连)"
-      T_DONE="米粒 sing-box 面板安装完成！"
+      T_DONE="米粒 sing-box 面板已安装"
       T_MENU_HINT="输入 mili 打开管理菜单"
       T_NO_INIT="未检测到 systemd/OpenRC，可手动启动"
       T_UNINST="Mili-UI 已卸载完成"
@@ -166,11 +167,13 @@ Usage: sh install.sh [options]
   --web-path </path>       Panel secret web path (default: /openmili)
   --data-dir <dir>         Data directory (default: /var/lib/openmili-vpn)
   --version <tag>          Panel release tag or "latest"
-  --local                  Use an explicitly selected local checkout
+  --edition full|lite     Full (default) or Lite for small servers (256 MiB)
+  --lite                  Same as --edition lite
+  --local                 Use a downloaded bundle or local build
   --release-base <url>    Download assets from this release directory
   --singbox-version <ver>  sing-box stable version (default: latest)
   --mirror <prefix>        Optional GitHub proxy prefix (e.g. https://ghfast.top/)
-  --repo <owner/repo>      GitHub repository (default: Hmily-01/Mili-sing-box-ui)
+  --repo <owner/repo>      GitHub repository (default: OpenMili/Mili-UI)
   -y, --non-interactive    Skip interactive prompts
   --uninstall              Uninstall Mili-UI
   -h, --help               Show this help
@@ -184,11 +187,14 @@ while [ "$#" -gt 0 ]; do
     --web-path) WEB_PATH="${2:-/openmili}"; PATH_EXPLICIT=1; shift 2 ;;
     --data-dir) DATA_DIR="${2:-/var/lib/openmili-vpn}"; shift 2 ;;
     --version) PANEL_VERSION="${2:-latest}"; shift 2 ;;
+    --lite) EDITION=lite; shift ;;
+    --full) EDITION=full; shift ;;
+    --edition) EDITION="${2:?missing edition}"; shift 2 ;;
     --local) USE_LOCAL=1; shift ;;
     --release-base) RELEASE_OVERRIDE="${2:?missing release base URL}"; shift 2 ;;
     --singbox-version) SINGBOX_VERSION="${2:-latest}"; shift 2 ;;
     --mirror) MIRROR="${2:-}"; shift 2 ;;
-    --repo) OPENMILI_REPO="${2:-Hmily-01/Mili-sing-box-ui}"; shift 2 ;;
+    --repo) OPENMILI_REPO="${2:-OpenMili/Mili-UI}"; shift 2 ;;
     -y|--non-interactive) NON_INTERACTIVE=1; shift ;;
     --uninstall) DO_UNINSTALL=1; shift ;;
     -h|--help) show_help; exit 0 ;;
@@ -196,6 +202,18 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+case "$EDITION" in ''|full|lite) ;; *) echo 'Expected --edition full or lite' >&2; exit 1 ;; esac
+if [ "$DO_UNINSTALL" -eq 0 ]; then
+  printf '%s\n' "$OPENMILI_REPO" | grep -Eq '^[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+$' || { echo 'Expected --repo owner/repository' >&2; exit 1; }
+  printf '%s\n' "$PANEL_VERSION" | grep -Eq '^(latest|v?[0-9]+\.[0-9]+\.[0-9]+)$' || { echo 'Expected --version latest or vX.Y.Z' >&2; exit 1; }
+  for source in "$MIRROR" "$RELEASE_OVERRIDE"; do
+    case "$source" in ''|https://?*) ;; *) echo 'Download sources must use HTTPS.' >&2; exit 1 ;; esac
+  done
+  if printf '%s' "$OPENMILI_REPO$PANEL_VERSION$MIRROR$RELEASE_OVERRIDE" | LC_ALL=C grep -q '[[:space:][:cntrl:]]' ||
+     [ "$(printf '%s' "$OPENMILI_REPO$PANEL_VERSION$MIRROR$RELEASE_OVERRIDE" | wc -l)" -ne 0 ]; then
+    echo 'Invalid source or version.' >&2; exit 1
+  fi
+fi
 if [ -z "$UI_LANG" ]; then
   DEF_LANG="$(normalize_lang "${LC_ALL:-${LANG:-en_US}}")"
   [ -z "$DEF_LANG" ] && DEF_LANG="en-US"
@@ -229,14 +247,30 @@ printf "\n%b━━━━━━━━━━━━━━━━━━━━━━�
 printf "  %b%s%b  (%s)\n" "$C_BOLD" "$T_BANNER" "$C_RESET" "$UI_LANG"
 printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
 
+[ "$(uname -s)" = Linux ] || { echo 'Linux is required.' >&2; exit 1; }
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)"
+if [ -z "$EDITION" ] && [ "$USE_LOCAL" -eq 1 ] && [ -f "$SCRIPT_DIR/edition.txt" ]; then
+  EDITION="$(cat "$SCRIPT_DIR/edition.txt")"
+elif [ -z "$EDITION" ] && [ -x "$INSTALL_DIR/openmili-panel" ]; then
+  EDITION="$("$INSTALL_DIR/openmili-panel" --edition 2>/dev/null || echo full)"
+fi
+EDITION="${EDITION:-full}"
+case "$EDITION" in
+  full) PANEL_PREFIX=openmili-panel ;;
+  lite) PANEL_PREFIX=openmili-panel-lite ;;
+  *) echo 'Unknown edition' >&2; exit 1 ;;
+esac
+printf '  Mili-UI · %s\n' "$EDITION"
 ARCH_RAW="$(uname -m)"
 case "$ARCH_RAW" in
   x86_64|amd64) ARCH="amd64" ;;
   aarch64|arm64) ARCH="arm64" ;;
-  i386|i686) ARCH="386" ;;
+  i[3-6]86|x86) ARCH="386" ;;
   armv7l|armv7*) ARCH="armv7" ;;
   *) printf "%b[ERR]%b Unsupported architecture: %s\n" "$C_RED" "$C_RESET" "$ARCH_RAW" >&2; exit 1 ;;
 esac
+CORE_ARCH="$ARCH"
+[ ! -f /etc/alpine-release ] || CORE_ARCH="$ARCH-musl"
 printf "%b[INFO]%b %s: linux/%s\n" "$C_CYAN" "$C_RESET" "$T_ARCH" "$ARCH"
 
 case "$LISTEN_PORT" in ''|*[!0-9]*) printf '%s\n' 'Port must be 1–65535.' >&2; exit 1 ;; esac
@@ -256,23 +290,29 @@ printf '%s\n' "$UI_LANG" > "${CONFIG_DIR}/cli.lang"
 
 printf "%b[1/5]%b %s\n" "$C_CYAN" "$C_RESET" "$T_DEPS"
 need_deps=0
-for required in curl tar gzip ip sha256sum; do
+for required in curl tar gzip ip sha256sum install; do
   command -v "$required" >/dev/null 2>&1 || need_deps=1
 done
 if [ "$need_deps" -eq 1 ]; then
   if command -v apt-get >/dev/null 2>&1; then
-    DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1 || true
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl tar gzip ca-certificates iproute2 >/dev/null 2>&1 || true
+    DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends curl tar gzip ca-certificates iproute2 coreutils
   elif command -v apk >/dev/null 2>&1; then
-    apk add --no-cache curl tar gzip ca-certificates iproute2 >/dev/null 2>&1 || true
+    apk add --no-cache curl tar gzip ca-certificates iproute2 coreutils
   elif command -v dnf >/dev/null 2>&1; then
-    dnf install -y -q curl tar gzip ca-certificates iproute >/dev/null 2>&1 || true
+    dnf install -y -q curl tar gzip ca-certificates iproute coreutils
   elif command -v yum >/dev/null 2>&1; then
-    yum install -y -q curl tar gzip ca-certificates iproute >/dev/null 2>&1 || true
+    yum install -y -q curl tar gzip ca-certificates iproute coreutils
   elif command -v pacman >/dev/null 2>&1; then
-    pacman -Sy --noconfirm --needed curl tar gzip ca-certificates iproute2 >/dev/null 2>&1 || true
+    pacman -S --noconfirm --needed curl tar gzip ca-certificates iproute2 coreutils
+  elif command -v zypper >/dev/null 2>&1; then
+    zypper --non-interactive install curl tar gzip ca-certificates iproute2 coreutils
   fi
 fi
+
+for required in curl tar gzip ip sha256sum install awk sed grep mktemp; do
+  command -v "$required" >/dev/null 2>&1 || { echo "Missing required command: $required" >&2; exit 1; }
+done
 
 verified_release_asset() {
   local release_base="$1" staging="$2" asset="$3" expected
@@ -296,17 +336,18 @@ verified_singbox() {
   curl -fsSL --connect-timeout 12 --max-time 300 --retry 2 "${mirror}https://github.com/SagerNet/sing-box/releases/download/v$version/$asset" -o "$staging/$asset" || return 1
   (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c -) || return 1
   tar -xzf "$staging/$asset" -C "$staging" "$folder/sing-box" || return 1
+  rm -f "$staging/$asset"
   [ -f "$staging/$folder/sing-box" ] && [ ! -L "$staging/$folder/sing-box" ] || return 1
   chmod 0755 "$staging/$folder/sing-box" || return 1
   actual="$("$staging/$folder/sing-box" version 2>/dev/null | awk 'NR==1 {print $3}')"
   [ "${actual#v}" = "$version" ]
 }
 
-TMP_DL="$(mktemp -d)"
+# Stage on the installation filesystem: /tmp may be tmpfs or mounted noexec.
+TMP_DL="$(mktemp -d "$INSTALL_DIR/.mili-install.XXXXXX")"
 trap 'rm -rf "$TMP_DL"' EXIT
 
 printf "%b[2/5]%b %s (%s)...\n" "$C_CYAN" "$C_RESET" "$T_DL_PANEL" "$ARCH"
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)"
 if [ -n "$RELEASE_OVERRIDE" ]; then
   RELEASE_BASE="${RELEASE_OVERRIDE%/}"
 elif [ "$PANEL_VERSION" = "latest" ]; then
@@ -314,10 +355,10 @@ elif [ "$PANEL_VERSION" = "latest" ]; then
 else
   RELEASE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/download/${PANEL_VERSION}"
 fi
-PANEL_ASSET="openmili-panel-linux-$ARCH"
+PANEL_ASSET="$PANEL_PREFIX-linux-$ARCH"
 if [ "$USE_LOCAL" -eq 1 ]; then
   LOCAL_BIN="$SCRIPT_DIR/../bin/$PANEL_ASSET"
-  if [ ! -f "$LOCAL_BIN" ] && [ -f "$SCRIPT_DIR/checksums.txt" ]; then
+  if [ -f "$SCRIPT_DIR/checksums.txt" ]; then
     LOCAL_BIN="$SCRIPT_DIR/$PANEL_ASSET"
     LOCAL_BUNDLE=1
   else
@@ -338,7 +379,11 @@ else
   mv "$TMP_DL/$PANEL_ASSET" "$TMP_DL/openmili-panel"
 fi
 chmod 0755 "$TMP_DL/openmili-panel"
-"$TMP_DL/openmili-panel" --version >/dev/null 2>&1
+[ "$("$TMP_DL/openmili-panel" --edition)" = "$EDITION" ] || { echo 'Panel edition mismatch' >&2; exit 1; }
+if [ "$PANEL_VERSION" != latest ]; then
+  actual="$("$TMP_DL/openmili-panel" --version | awk 'NR==1 {print $2}')"
+  [ "${actual#v}" = "${PANEL_VERSION#v}" ] || { echo 'Panel version mismatch' >&2; exit 1; }
+fi
 
 printf "%b[3/5]%b %s...\n" "$C_CYAN" "$C_RESET" "$T_DL_SB"
 SB_LOCAL=""
@@ -352,8 +397,8 @@ if [ ! -x "$CORE_BIN" ]; then
     SINGBOX_VERSION="${resolved%% *}"
     SB_DIGEST="${resolved#* }"
     printf '  sing-box v%s\n' "$SINGBOX_VERSION"
-    verified_singbox "$SINGBOX_VERSION" "$ARCH" "$TMP_DL" "$MIRROR" "$SB_DIGEST" || { printf '%s\n' 'sing-box download, checksum or version check failed.' >&2; exit 1; }
-    SB_LOCAL="$TMP_DL/sing-box-$SINGBOX_VERSION-linux-$ARCH/sing-box"
+    verified_singbox "$SINGBOX_VERSION" "$CORE_ARCH" "$TMP_DL" "$MIRROR" "$SB_DIGEST" || { printf '%s\n' 'sing-box download, checksum or version check failed.' >&2; exit 1; }
+    SB_LOCAL="$TMP_DL/sing-box-$SINGBOX_VERSION-linux-$CORE_ARCH/sing-box"
   fi
 fi
 
@@ -385,11 +430,12 @@ if [ ! -f "$CONFIG_DIR/config.yaml" ] && [ ! -f "$DATA_DIR/openmili.db" ]; then
 fi
 
 if [ -n "$SB_LOCAL" ]; then
-  install -m 0755 "$SB_LOCAL" "$CORE_BIN"
+  mv -f "$SB_LOCAL" "$CORE_BIN"
   install -m 0600 /dev/null "$INSTALL_DIR/.mili-bundled-core"
 fi
-install -m 0755 "$TMP_DL/openmili-panel" "$INSTALL_DIR/.openmili-panel-new"
-mv -f "$INSTALL_DIR/.openmili-panel-new" "$INSTALL_DIR/openmili-panel"
+# Staging and destination are on the same filesystem. Rename without copying the binaries again.
+mv -f "$TMP_DL/openmili-panel" "$INSTALL_DIR/openmili-panel"
+mkdir -p /usr/local/bin
 install -m 0755 "$TMP_DL/openmili.sh" /usr/local/bin/mili
 ln -sf /usr/local/bin/mili /usr/local/bin/openmili
 ln -sf /usr/local/bin/mili /usr/local/bin/om
@@ -497,12 +543,13 @@ EOF
   rc-service openmili-panel restart >/dev/null 2>&1 || rc-service openmili-panel start
 else
   panel --register-install standalone
-  menu start
+  menu restart
 fi
 
 ready=0
 for attempt in $(seq 1 20); do
-  if curl -fsS --max-time 2 "http://127.0.0.1:$LISTEN_PORT/api/v1/health" >/dev/null 2>&1; then
+  health="$(curl -fsS --max-time 2 "http://127.0.0.1:$LISTEN_PORT/api/v1/health" 2>/dev/null || true)"
+  if printf '%s' "$health" | grep -Fq "\"edition\":\"$EDITION\""; then
     ready=1
     break
   fi
@@ -537,3 +584,7 @@ if [ -n "$INIT_CREDS" ]; then
   printf '  %s  %b%s%b\n' "$(install_text '管理员密码' 'Password')" "$C_YELLOW" "$INIT_PASS" "$C_RESET"
 fi
 printf '  %s  %bmili%b\n\n' "$(install_text '管理菜单' 'Management menu')" "$C_CYAN" "$C_RESET"
+if ! printf '%s' "$health" | grep -Fq '"core":"applied"'; then
+  printf '%s\n' "$(install_text '面板已启动，但 sing-box 未就绪。请运行 mili status 检查端口和配置。' 'Panel started but sing-box is not ready. Check ports and configuration with mili status.')" >&2
+  exit 1
+fi

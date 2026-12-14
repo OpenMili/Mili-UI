@@ -10,6 +10,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/openmili/openmili-vpn/internal/auth"
 	"github.com/openmili/openmili-vpn/internal/config"
+	"github.com/openmili/openmili-vpn/internal/edition"
 	"github.com/openmili/openmili-vpn/internal/model"
 	"github.com/openmili/openmili-vpn/internal/probe"
 )
@@ -24,7 +25,11 @@ var wsUpgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool {
 }}
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": config.Version})
+	state := "unavailable"
+	if s.coreMgr != nil {
+		state = s.coreMgr.ApplyStatus()
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": config.Version, "edition": edition.Name, "core": state})
 }
 
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
@@ -244,7 +249,8 @@ func (s *Server) handleTelemetryWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	ticker := time.NewTicker(2 * time.Second)
+	interval := edition.PushInterval()
+	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	sequence := 0
 	send := func() error {
@@ -256,7 +262,7 @@ func (s *Server) handleTelemetryWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
 		frame := map[string]any{"host": s.coreMgr.CollectHostStatus(), "point": latest, "connections": s.coreMgr.ListConnections()}
 		// Send only volatile fields. Tokens and credentials never enter the telemetry feed.
-		if sequence%5 == 0 {
+		if sequence%int(10*time.Second/interval) == 0 {
 			if !s.cfg.DevNoAuth {
 				if _, ok := s.authenticateRequest(r, readAccess); !ok {
 					return http.ErrAbortHandler

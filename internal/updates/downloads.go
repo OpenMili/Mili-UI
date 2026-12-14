@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/openmili/openmili-vpn/internal/edition"
 )
 
 // Only offer named assets that have a single SHA-256 in release metadata.
@@ -52,11 +54,14 @@ func (r Release) downloads(src Source, core bool) []Download {
 	}
 	var items []Download
 	for _, platform := range []string{"linux-amd64", "linux-arm64", "linux-armv7", "linux-386", "windows-amd64", "windows-arm64", "windows-386", "darwin-arm64", "darwin-amd64"} {
-		name := "openmili-panel-" + platform
+		name := edition.PanelPrefix + platform
 		if core {
 			ext := ".tar.gz"
 			if strings.HasPrefix(platform, "windows-") {
 				ext = ".zip"
+			}
+			if strings.HasPrefix(platform, "linux-") {
+				ext = linuxSuffix() + ext
 			}
 			name = "sing-box-" + strings.TrimPrefix(r.Tag, "v") + "-" + platform + ext
 		} else if !strings.HasPrefix(platform, "linux-") {

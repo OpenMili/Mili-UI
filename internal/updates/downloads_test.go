@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/openmili/openmili-vpn/internal/edition"
 )
 
 func TestDownloadManifestUsesOnlyCurrentReleaseMetadata(t *testing.T) {
@@ -19,7 +21,7 @@ func TestDownloadManifestUsesOnlyCurrentReleaseMetadata(t *testing.T) {
 			return reply(503, "")
 		}
 		if strings.Contains(req.URL.Path, "Example/Panel") {
-			return reply(200, fmt.Sprintf(`{"tag_name":"v1.10.0","assets":[{"name":"openmili-panel-linux-amd64","digest":"sha256:%s","browser_download_url":"https://bad.example/redirect"}]}`, hash))
+			return reply(200, fmt.Sprintf(`{"tag_name":"v1.10.0","assets":[{"name":"openmili-panel-linux-amd64","digest":"sha256:%s","browser_download_url":"https://bad.example/redirect"},{"name":"openmili-panel-lite-linux-amd64","digest":"sha256:%s"}]}`, hash, hash))
 		}
 		if strings.HasSuffix(req.URL.Path, "/tags/v1.7.2") {
 			return reply(200, catalogRelease("1.7.2", "amd64"))
@@ -27,7 +29,7 @@ func TestDownloadManifestUsesOnlyCurrentReleaseMetadata(t *testing.T) {
 		if !strings.HasSuffix(req.URL.Path, "/latest") {
 			return reply(404, "")
 		}
-		return reply(200, fmt.Sprintf(`{"tag_name":"v1.12.9","assets":[{"name":"sing-box-1.12.9-windows-amd64.zip","digest":"sha256:%s"},{"name":"sing-box-1.12.9-linux-arm64.tar.gz","digest":"not-a-digest"},{"name":"sing-box-1.12.9-linux-amd64.tar.gz","digest":"sha256:%s"},{"name":"other.zip","digest":"sha256:%s"}]}`, hash, hash, hash))
+		return reply(200, fmt.Sprintf(`{"tag_name":"v1.12.9","assets":[{"name":"sing-box-1.12.9-windows-amd64.zip","digest":"sha256:%s"},{"name":"sing-box-1.12.9-linux-arm64.tar.gz","digest":"not-a-digest"},{"name":"sing-box-1.12.9-linux-amd64%s.tar.gz","digest":"sha256:%s"},{"name":"other.zip","digest":"sha256:%s"}]}`, hash, linuxSuffix(), hash, hash))
 	})
 	ctx := context.Background()
 	c.Check(ctx, false)
@@ -37,6 +39,9 @@ func TestDownloadManifestUsesOnlyCurrentReleaseMetadata(t *testing.T) {
 			t.Fatalf("bad manifest %+v", manifest)
 		}
 		for _, file := range manifest.Files {
+			if file.Component == "panel" && file.Platform != "" && !strings.HasSuffix(file.URL, "/"+edition.PanelPrefix+file.Platform) {
+				t.Fatal("wrong edition", file.URL)
+			}
 			if !strings.HasPrefix(file.URL, "https://github.com/") || strings.Contains(file.URL, "latest") || !strings.Contains(file.URL, file.Version) || file.Platform != "" && file.SHA256 != hash || file.Platform == "linux-arm64" {
 				t.Fatal(file)
 			}

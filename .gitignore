@@ -94,6 +94,10 @@ dist/
 /cmd/openmili-panel/openmili-panel
 /cmd/openmili-partner-hub/openmili-partner-hub
 /openmili-panel-linux-*
+/openmili-panel-lite-linux-*
+/mili-lite-linux-*.tar.gz
+/mili-docker-linux-*.tar.gz
+/docker-context/
 /openmili-partner-hub-linux-*
 /mili-release/
 /mili-linux-*.tar.gz

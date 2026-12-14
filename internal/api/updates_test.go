@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/openmili/openmili-vpn/internal/edition"
 )
 
 func TestCoreUpdatePreference(t *testing.T) {
@@ -14,8 +16,8 @@ func TestCoreUpdatePreference(t *testing.T) {
 	snapshot := func(want string) {
 		t.Helper()
 		w := requestConfig(t, h, "GET", base, nil, 200)
-		var info struct{ CoreTarget string }
-		if json.Unmarshal(w.Body.Bytes(), &info) != nil || info.CoreTarget != want {
+		var info struct{ CoreTarget, Edition string }
+		if json.Unmarshal(w.Body.Bytes(), &info) != nil || info.CoreTarget != want || info.Edition != edition.Name {
 			t.Fatalf("expected %s, got %s", want, w.Body.String())
 		}
 	}
