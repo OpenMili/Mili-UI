@@ -44,7 +44,7 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"authRequired": !s.cfg.DevNoAuth, "authenticated": authed, "username": actor,
-		"twoFactorEnabled": settings.TwoFactorEnabled, "webPath": settings.WebPath, "version": config.Version,
+		"twoFactorEnabled": settings.TwoFactorEnabled, "webPath": settings.WebPath, "version": config.Version, "language": settings.Language,
 	})
 }
 

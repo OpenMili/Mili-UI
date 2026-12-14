@@ -6,7 +6,7 @@
 
 ## 一键安装
 
-在服务器的 **Bash 终端**选一条运行。需要 `curl`，Linux 版需要 root 或 sudo 权限。首次安装后请保存面板地址和登录凭据。以后输入 `mili` 打开菜单。
+在服务器的 **Bash 终端**选一条运行。需要 `curl`，Linux 版需要 root 或 sudo 权限。首次安装可以一路按回车。安装完成后请保存终端里的网址、账号和密码。以后输入 `mili` 打开菜单。
 
 ### Linux 完整版
 
@@ -41,6 +41,15 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/inst
 
 </details>
 
+## 首次设置
+
+1. **选择语言**。回车使用简体中文。
+2. **输入域名或 IP**。回车自动识别。云服务器只识别到内网地址时，请把网址里的 IP 换成云控制台显示的公网 IP。
+3. **设置面板端口、网址后缀、管理员账号和密码**。每项都可以单独回车，自动选择空闲端口并随机生成后缀、账号和密码。手动输入密码时屏幕不显示字符，输完按回车确认。
+4. **申请 HTTPS 证书**。已有指向服务器的域名时输入 `y`。回车跳过。80 端口被占用或申请失败时继续安装，稍后可运行 `mili https` 重试。
+
+安装完成后，复制终端里的**完整面板地址**到浏览器。密码只在首次安装结果中显示一次。忘记网址运行 `mili info`，忘记密码运行 `mili passwd`。保留数据重装会沿用原账号和网址。
+
 ## 终端控制菜单
 
 ```sh
@@ -55,7 +64,9 @@ mili
 | 启动、停止、重启 | `mili start`、`mili stop`、`mili restart` |
 | 检查更新、执行升级 | `mili check-updates`、`mili update` |
 | 备份、恢复 | `mili backup`、`mili restore 文件路径` |
-| 验证管理员密码后卸载 | `mili uninstall` |
+| 确认卸载，默认保留数据 | `mili uninstall` |
+
+**卸载** 无需再输入面板密码。终端按回车取消，输入 `y` 确认。受管 Linux 面板也可在登录后进入「系统设置 → 账号安全」确认卸载。若要一并永久删除 Linux 面板数据和备份，须额外输入 `DELETE`。
 
 **Linux** 在菜单按 `M` 展开更多操作。`mili https` 申请证书，`mili update panel` 只更新面板，`mili update core` 选择 sing-box 版本。
 
@@ -85,7 +96,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/OpenMili/Mili-UI/main/instal
 ## 安装前确认
 
 - [安装入口](install.sh) 获取最新正式发行版，校验安装脚本的 SHA-256 后执行。已安装 Linux 版时，省略版本参数会保留现有类型。
-- 默认面板入口为 `http://服务器IP:8080/openmili`。请限制管理端口的访问来源，公网使用时启用 HTTPS。默认入站使用 `443`，内核本地接口使用 `9090`，请先检查端口占用。
+- 访问端口和后缀以安装结果为准。请在云防火墙或安全组中只允许自己的 IP 访问面板端口，公网登录前请启用 HTTPS。默认入站使用 `443`，首次安装时若已占用会另选端口。内核本地接口使用 `9090`。
 - Linux 和 Docker 提供 x86-64（amd64）、x86 32 位（386）、ARM64 和 ARMv7 包。安装脚本支持 Debian、Ubuntu、Alpine、Fedora、Rocky Linux、AlmaLinux、Arch Linux 和 openSUSE 等系统的依赖安装。
 
 [发行与测试说明](docs/RELEASE-PLAN.md) · [面板操作](docs/PANEL-FEEDBACK.md) · [开发文档](docs/DEVELOPMENT_DOC.md)

@@ -178,6 +178,11 @@ function usePanelState() {
       try {
         const st = await apiClient.getAuthStatus();
         if (!active) return;
+        if (isValidLocale(st.language)) {
+          const language = getStoredLocale(st.language);
+          setLocaleState(language);
+          setSettings((prev) => ({ ...prev, language }));
+        }
         const closed = !st.authRequired && previewClosed();
         setBackendConnected(true); setAuthRequired(st.authRequired); setAuthenticated(!closed && (st.authenticated || !st.authRequired)); setTwoFactorRequired(st.twoFactorEnabled);
         if (st.authRequired && !st.authenticated) setSettings((prev) => ({ ...prev, webPath: st.webPath }));

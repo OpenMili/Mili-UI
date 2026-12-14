@@ -15,8 +15,9 @@ EDITION="${MILI_EDITION:-}"
 USE_LOCAL=0
 MENU_ONLY=0
 RELEASE_OVERRIDE="${OPENMILI_RELEASE_BASE:-}"
-LISTEN_PORT="${LISTEN_PORT:-8080}"
-WEB_PATH="${WEB_PATH:-/openmili}"
+LISTEN_PORT="${LISTEN_PORT:-}"
+WEB_PATH="${WEB_PATH:-}"
+PANEL_HOST="${MILI_HOST:-}"
 MIRROR="${MIRROR:-}"
 NON_INTERACTIVE=0
 DO_UNINSTALL=0
@@ -26,14 +27,12 @@ PATH_EXPLICIT=0
 
 C_RESET='\033[0m'
 C_BOLD='\033[1m'
-C_DIM='\033[2m'
 C_RED='\033[31m'
 C_GREEN='\033[32m'
-C_YELLOW='\033[33m'
 C_CYAN='\033[36m'
 
 if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
-  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_CYAN=''
+  C_RESET='' C_BOLD='' C_RED='' C_GREEN='' C_CYAN=''
 fi
 
 normalize_lang() {
@@ -60,11 +59,7 @@ load_i18n() {
       T_DL_PANEL="正在安装 openmili-panel"
       T_DL_CLI="正在安装终端控制菜单 (mili)"
       T_SVC_START="正在配置并启动系统服务..."
-      T_Q_PORT="面板监听端口"; T_Q_PATH="面板访问路径"; T_Q_MIRROR="GitHub 加速镜像前缀 (回车直连)"
       T_DONE="米粒 sing-box 面板已安装"
-      T_MENU_HINT="输入 mili 打开管理菜单"
-      T_NO_INIT="未检测到 systemd/OpenRC，可手动启动"
-      T_UNINST="Mili-UI 已卸载完成"
       ;;
     zh-TW)
       T_BANNER="米粒 sing-box 面板 · 一鍵安裝"
@@ -75,11 +70,7 @@ load_i18n() {
       T_DL_PANEL="正在安裝 openmili-panel"
       T_DL_CLI="正在安裝終端控制選單 (mili)"
       T_SVC_START="正在設定並啟動系統服務..."
-      T_Q_PORT="面板監聽連接埠"; T_Q_PATH="面板存取路徑"; T_Q_MIRROR="GitHub 代理前綴 (Enter 直連)"
       T_DONE="米粒 sing-box 面板安裝完成！"
-      T_MENU_HINT="輸入 mili 開啟管理選單"
-      T_NO_INIT="未偵測到 systemd/OpenRC，可手動啟動"
-      T_UNINST="Mili-UI 已移除完成"
       ;;
     ja-JP)
       T_BANNER="Mili-UI ワンクリックインストーラー"
@@ -90,11 +81,7 @@ load_i18n() {
       T_DL_PANEL="openmili-panel をインストール中"
       T_DL_CLI="ターミナル管理メニュー (mili) を導入中"
       T_SVC_START="システムサービスを設定・起動中..."
-      T_Q_PORT="待受ポート"; T_Q_PATH="パネルパス"; T_Q_MIRROR="GitHub ミラー接頭辞 (空で直接接続)"
       T_DONE="Mili-UI のインストールが完了しました！"
-      T_MENU_HINT="mili でターミナル管理メニューを起動できます"
-      T_NO_INIT="systemd/OpenRC が見つかりません。手動起動してください"
-      T_UNINST="Mili-UI をアンインストールしました"
       ;;
     ko-KR)
       T_BANNER="Mili-UI 원클릭 설치 스크립트"
@@ -105,11 +92,7 @@ load_i18n() {
       T_DL_PANEL="openmili-panel 설치 중"
       T_DL_CLI="터미널 제어 메뉴 (mili) 설치 중"
       T_SVC_START="시스템 서비스 설정 및 시작 중..."
-      T_Q_PORT="패널 포트"; T_Q_PATH="패널 경로"; T_Q_MIRROR="GitHub 미러 접두사 (비워두면 직접)"
       T_DONE="Mili-UI 설치가 완료되었습니다!"
-      T_MENU_HINT="언제든 mili를 입력해 터미널 제어 메뉴를 여세요"
-      T_NO_INIT="systemd/OpenRC 없음, 수동 실행 필요"
-      T_UNINST="Mili-UI 제거 완료"
       ;;
     ru-RU)
       T_BANNER="Установщик Mili-UI в один клик"
@@ -120,11 +103,7 @@ load_i18n() {
       T_DL_PANEL="Установка openmili-panel"
       T_DL_CLI="Установка терминального меню (mili)"
       T_SVC_START="Настройка и запуск службы..."
-      T_Q_PORT="Порт панели"; T_Q_PATH="Web Path панели"; T_Q_MIRROR="Зеркало GitHub (Enter — напрямую)"
       T_DONE="Установка Mili-UI завершена!"
-      T_MENU_HINT="Введите mili для открытия меню управления"
-      T_NO_INIT="systemd/OpenRC не найден, запустите вручную"
-      T_UNINST="Mili-UI удалён"
       ;;
     es-ES)
       T_BANNER="Instalador en un clic de Mili-UI"
@@ -135,11 +114,7 @@ load_i18n() {
       T_DL_PANEL="Instalando openmili-panel"
       T_DL_CLI="Instalando menú de terminal (mili)"
       T_SVC_START="Configurando e iniciando el servicio..."
-      T_Q_PORT="Puerto del panel"; T_Q_PATH="Ruta web"; T_Q_MIRROR="Mirror de GitHub (Enter directo)"
       T_DONE="¡Instalación de Mili-UI completada!"
-      T_MENU_HINT="Ejecuta mili en cualquier momento para abrir el menú"
-      T_NO_INIT="systemd/OpenRC no detectado; inicia manualmente"
-      T_UNINST="Mili-UI desinstalado"
       ;;
     *)
       T_BANNER="Mili-UI One-Click Installer"
@@ -150,11 +125,7 @@ load_i18n() {
       T_DL_PANEL="Installing openmili-panel"
       T_DL_CLI="Installing terminal control menu (mili)"
       T_SVC_START="Configuring and starting service..."
-      T_Q_PORT="Panel listen port"; T_Q_PATH="Panel web path"; T_Q_MIRROR="GitHub mirror prefix (Enter for direct)"
       T_DONE="Mili-UI installation complete!"
-      T_MENU_HINT="Run mili to open the management menu"
-      T_NO_INIT="No systemd/OpenRC detected; start binary manually"
-      T_UNINST="Mili-UI uninstalled"
       ;;
   esac
 }
@@ -164,8 +135,9 @@ show_help() {
 Mili-sing-box-ui One-Click Installer
 Usage: sh install.sh [options]
   --lang <code>            zh-CN | zh-TW | en-US | ja-JP | ko-KR | ru-RU | es-ES
-  --port <port>            Panel listen port (default: 8080)
-  --web-path </path>       Panel secret web path (default: /openmili)
+  --host <IP or domain>    Host in the login URL (default: auto-detect)
+  --port <port>            Panel listen port (default: random free port)
+  --web-path </path>       Panel login path (default: random)
   --data-dir <dir>         Data directory (default: /var/lib/openmili-vpn)
   --version <tag>          Panel release tag or "latest"
   --edition full|lite     Full (default) or Lite for small servers (256 MiB)
@@ -185,8 +157,9 @@ EOF
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --lang|-l) UI_LANG="$(normalize_lang "${2:-}")"; shift 2 ;;
-    --port|-p) LISTEN_PORT="${2:-8080}"; PORT_EXPLICIT=1; shift 2 ;;
-    --web-path) WEB_PATH="${2:-/openmili}"; PATH_EXPLICIT=1; shift 2 ;;
+    --host) PANEL_HOST="${2:?missing host}"; shift 2 ;;
+    --port|-p) LISTEN_PORT="${2:?missing port}"; PORT_EXPLICIT=1; shift 2 ;;
+    --web-path) WEB_PATH="${2:?missing path}"; PATH_EXPLICIT=1; shift 2 ;;
     --data-dir) DATA_DIR="${2:-/var/lib/openmili-vpn}"; shift 2 ;;
     --version) PANEL_VERSION="${2:-latest}"; shift 2 ;;
     --lite) EDITION=lite; shift ;;
@@ -218,12 +191,15 @@ if [ "$DO_UNINSTALL" -eq 0 ]; then
   fi
 fi
 if [ -z "$UI_LANG" ]; then
-  DEF_LANG="$(normalize_lang "${LC_ALL:-${LANG:-en_US}}")"
-  [ -z "$DEF_LANG" ] && DEF_LANG="en-US"
-  if [ "$NON_INTERACTIVE" -eq 0 ] && [ -t 0 ]; then
+  DEF_LANG=zh-CN
+  if [ -r "$CONFIG_DIR/cli.lang" ]; then
+    DEF_LANG=$(normalize_lang "$(cat "$CONFIG_DIR/cli.lang")")
+    DEF_LANG=${DEF_LANG:-zh-CN}
+  fi
+  if [ "$NON_INTERACTIVE" = 0 ] && [ "$MENU_ONLY" = 0 ] && [ "$DO_UNINSTALL" = 0 ] && [ -t 0 ] && [ ! -f "$DATA_DIR/openmili.db" ]; then
     printf "%bMili-UI Language / 选择语言:%b\n" "$C_CYAN" "$C_RESET"
     printf "  1) 简体中文  2) 繁體中文  3) English  4) 日本語  5) 한국어  6) Русский  7) Español\n"
-    printf "Select [1-7, default %s]: " "$DEF_LANG"
+    printf "选择语言 / Language [1-7, Enter = %s]  " "$DEF_LANG"
     read -r L_PICK || L_PICK=""
     PICKED="$(normalize_lang "$L_PICK")"
     UI_LANG="${PICKED:-$DEF_LANG}"
@@ -296,15 +272,14 @@ CORE_ARCH="$ARCH"
 [ ! -f /etc/alpine-release ] || CORE_ARCH="$ARCH-musl"
 printf "%b[INFO]%b %s: linux/%s\n" "$C_CYAN" "$C_RESET" "$T_ARCH" "$ARCH"
 
-case "$LISTEN_PORT" in ''|*[!0-9]*) printf '%s\n' 'Port must be 1–65535.' >&2; exit 1 ;; esac
-LISTEN_PORT=$(printf '%s' "$LISTEN_PORT" | sed 's/^0*//')
-if [ -z "$LISTEN_PORT" ] || [ "${#LISTEN_PORT}" -gt 5 ] || [ "$LISTEN_PORT" -gt 65535 ]; then
-  printf '%s\n' 'Port must be 1–65535.' >&2
-  exit 1
+if [ -n "$LISTEN_PORT" ]; then
+  case "$LISTEN_PORT" in *[!0-9]*) echo 'Port must be 1–65535.' >&2; exit 1;; esac
+  LISTEN_PORT=$(printf '%s' "$LISTEN_PORT" | sed 's/^0*//')
+  if [ -z "$LISTEN_PORT" ] || [ "${#LISTEN_PORT}" -gt 5 ] || [ "$LISTEN_PORT" -gt 65535 ]; then echo 'Port must be 1–65535.' >&2;exit 1;fi
 fi
-if ! printf '%s\n' "$WEB_PATH" | grep -Eq '^/[a-zA-Z0-9_-]{3,}$'; then
-  printf '%s\n' 'Enter a valid path such as /openmili.' >&2
-  exit 1
+if [ -n "$WEB_PATH" ]; then
+  WEB_PATH="/${WEB_PATH#/}"
+  case "${WEB_PATH#/}" in *[!a-zA-Z0-9_-]*|?|??|'') echo 'Enter a valid login path.' >&2;exit 1;; esac
 fi
 if [ -n "$RELEASE_OVERRIDE" ]; then
   RELEASE_BASE="${RELEASE_OVERRIDE%/}"
@@ -473,21 +448,33 @@ install_text() {
   case "$UI_LANG" in zh-*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac
 }
 
-# Check before installing binaries or creating credentials. An existing service owns its port.
-if [ ! -f "$CONFIG_DIR/config.yaml" ] && [ ! -f "$DATA_DIR/openmili.db" ]; then
-  while ! "$TMP_DL/openmili-panel" --check-port "$LISTEN_PORT" >/dev/null 2>&1; do
-    printf '%s %s. %s\n' "$(install_text '面板端口不可用：' 'Panel port unavailable:')" "$LISTEN_PORT" "$(install_text '可通过 --port 指定其他端口' 'Choose another port with --port')" >&2
-    if [ "$NON_INTERACTIVE" -eq 1 ] || [ ! -t 0 ]; then exit 1; fi
-    while :; do
-      printf '%s (1-65535): ' "$T_Q_PORT"
-      IFS= read -r IN_P || exit 1
-      case "$IN_P" in ''|*[!0-9]*|??????*) continue ;; esac
-      if [ "$IN_P" -gt 0 ] && [ "$IN_P" -le 65535 ]; then
-        LISTEN_PORT="$(printf '%s' "$IN_P" | sed 's/^0*//')"
-        break
-      fi
-    done
-  done
+CONFIG_FILE="${CONFIG_DIR}/config.yaml"
+if [ -f "$CONFIG_FILE" ]; then
+  existing_data="$(sed -n 's/^[[:space:]]*data_dir:[[:space:]]*"\{0,1\}\([^"#]*\)"\{0,1\}[[:space:]]*$/\1/p' "$CONFIG_FILE" | head -n 1)"
+  [ -z "$existing_data" ] || DATA_DIR=$existing_data
+fi
+INIT_CREDS=''
+if [ ! -f "$DATA_DIR/openmili.db" ]; then
+  # The wizard collects all answers before creating the database. Its prompts
+  # go directly to the terminal, and only this shell captures the password.
+  set -- --init-panel --data-dir "$DATA_DIR" --setup-lang "$UI_LANG" --setup-host "$PANEL_HOST" --setup-port "$LISTEN_PORT" --setup-path "$WEB_PATH"
+  if [ "$NON_INTERACTIVE" = 1 ]; then set -- "$@" --setup-auto;fi
+  if [ -f "$CONFIG_FILE" ]; then
+    set -- "$@" --config "$CONFIG_FILE"
+  else
+    (umask 077; printf 'data_dir: "%s"\nsingbox_bin: "%s"\nclash_api_port: 9090\n' "$DATA_DIR" "$CORE_BIN" > "$TMP_DL/setup.yaml")
+    set -- "$@" --config "$TMP_DL/setup.yaml"
+  fi
+  INIT_CREDS=$("$TMP_DL/openmili-panel" "$@")
+  LISTEN_PORT=$(printf '%s\n' "$INIT_CREDS" | sed -n 's/^LISTEN_PORT=//p')
+  [ -n "$LISTEN_PORT" ] || { echo 'Missing panel port.' >&2;exit 1; }
+  if [ ! -f "$CONFIG_FILE" ]; then
+    printf 'listen: ":%s"\n' "$LISTEN_PORT" >> "$TMP_DL/setup.yaml"
+    install -m 0600 "$TMP_DL/setup.yaml" "$CONFIG_FILE"
+  fi
+elif [ ! -f "$CONFIG_FILE" ]; then
+  # A preserved database owns its login path and port.
+  (umask 077; printf 'data_dir: "%s"\nsingbox_bin: "%s"\nclash_api_port: 9090\n' "$DATA_DIR" "$CORE_BIN" > "$CONFIG_FILE")
 fi
 
 if [ -n "$SB_LOCAL" ]; then
@@ -498,18 +485,6 @@ fi
 mv -f "$TMP_DL/openmili-panel" "$INSTALL_DIR/openmili-panel"
 install_menu
 
-CONFIG_FILE="${CONFIG_DIR}/config.yaml"
-if [ ! -f "$CONFIG_FILE" ]; then
-  (umask 077; cat > "$CONFIG_FILE") <<EOF
-listen: ":${LISTEN_PORT}"
-data_dir: "${DATA_DIR}"
-singbox_bin: "${CORE_BIN}"
-clash_api_port: 9090
-EOF
-elif [ "$PORT_EXPLICIT" -eq 1 ]; then
-  sed -i "s|^[[:space:]]*listen:.*|listen: \":${LISTEN_PORT}\"|" "$CONFIG_FILE"
-fi
-
 mkdir -p /etc/openmili-vpn
 UPDATE_BASE="${RELEASE_OVERRIDE%/}"
 [ -n "$UPDATE_BASE" ] || UPDATE_BASE="${MIRROR}https://github.com/${OPENMILI_REPO}/releases/latest/download"
@@ -519,36 +494,14 @@ install -m 0600 "$TMP_DL/mili.paths" /etc/openmili-vpn/mili.paths
 panel() { "$INSTALL_DIR/openmili-panel" --config "$CONFIG_FILE" "$@"; }
 menu() { OPENMILI_BIN="$INSTALL_DIR/openmili-panel" OPENMILI_CONFIG="$CONFIG_FILE" OPENMILI_LANG="$UI_LANG" /usr/local/bin/mili "$@"; }
 
-existing_data="$(sed -n 's/^[[:space:]]*data_dir:[[:space:]]*"\{0,1\}\([^"#]*\)"\{0,1\}[[:space:]]*$/\1/p' "$CONFIG_FILE" | head -n 1)"
-if [ -n "$existing_data" ]; then
-  DATA_DIR="$existing_data"
-fi
-IS_FIRST_BOOT=0
-INIT_CREDS=""
-[ -f "$DATA_DIR/openmili.db" ] || IS_FIRST_BOOT=1
-if [ "$IS_FIRST_BOOT" -eq 1 ]; then
-  if [ "$NON_INTERACTIVE" -eq 0 ] && [ -t 0 ]; then
-    INIT_CREDS="$(menu setup-admin)"
-  else
-    INIT_CREDS="$(printf '\n' | panel --set-admin-stdin admin)"
+if [ -z "$INIT_CREDS" ]; then
+  if [ "$PORT_EXPLICIT" = 1 ]; then
+    current=$(panel --show-info | sed -n 's/^LISTEN_PORT=//p')
+    if [ "$current" != "$LISTEN_PORT" ]; then panel --check-port "$LISTEN_PORT";fi
+    panel --set-port "$LISTEN_PORT" >/dev/null
+    sed -i "s|^[[:space:]]*listen:.*|listen: \":${LISTEN_PORT}\"|" "$CONFIG_FILE"
   fi
-fi
-if [ "$IS_FIRST_BOOT" -eq 1 ] || [ "$PORT_EXPLICIT" -eq 1 ]; then
-  panel --set-port "$LISTEN_PORT" >/dev/null
-fi
-if [ "$IS_FIRST_BOOT" -eq 1 ] || [ "$PATH_EXPLICIT" -eq 1 ]; then
-  panel --set-path "$WEB_PATH" >/dev/null
-fi
-if [ "$IS_FIRST_BOOT" -eq 1 ] && [ "$NON_INTERACTIVE" -eq 0 ] && [ -t 0 ]; then
-  printf '%s [y/N]: ' "$(install_text '现在为面板申请 HTTPS 证书？需要已解析到服务器的域名' 'Request HTTPS now? This requires a hostname pointing to this server')"
-  IFS= read -r USE_HTTPS || USE_HTTPS=""
-  case "$USE_HTTPS" in
-    y|Y|yes|YES)
-      if ! menu setup-https; then
-        printf '%s\n' "$(install_text '可先用 HTTP 登录，稍后运行 mili https 申请证书' 'HTTP is available. Run mili https to request a certificate later')"
-      fi
-      ;;
-  esac
+  if [ "$PATH_EXPLICIT" = 1 ]; then panel --set-path "$WEB_PATH" >/dev/null;fi
 fi
 INFO_OUT="$(panel --show-info)"
 read_meta() { printf '%s\n' "$INFO_OUT" | sed -n "s/^$1=//p" | head -n 1; }
@@ -622,26 +575,11 @@ if [ -n "$TLS_DOMAIN" ] && ! curl -fkSs --max-time 3 "https://127.0.0.1:$TLS_POR
   TLS_DOMAIN=""
 fi
 
-IP_V4="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.*src \([0-9.]*\).*/\1/p' | head -n 1 || true)"
-IP_V4="${IP_V4:-127.0.0.1}"
-IP_V6="$(ip -6 addr show scope global 2>/dev/null | sed -n 's/.*inet6 \([0-9a-fA-F:]*\)\/.*/\1/p' | head -n 1 || true)"
 printf '\n%b%s%b\n' "$C_GREEN" "$T_DONE" "$C_RESET"
-if [ -n "$TLS_DOMAIN" ]; then
-  tls_suffix=":$TLS_PORT"
-  [ "$TLS_PORT" != 443 ] || tls_suffix=""
-  printf '  %s  %bhttps://%s%s%s%b\n' "$(install_text '面板地址' 'Panel URL')" "$C_GREEN" "$TLS_DOMAIN" "$tls_suffix" "$WEB_PATH" "$C_RESET"
-else
-  printf '  %s  %bhttp://%s:%s%s%b\n' "$(install_text '面板地址' 'Panel URL')" "$C_GREEN" "$IP_V4" "$LISTEN_PORT" "$WEB_PATH" "$C_RESET"
-  if [ -n "$IP_V6" ]; then
-    printf '  IPv6  http://[%s]:%s%s\n' "$IP_V6" "$LISTEN_PORT" "$WEB_PATH"
-  fi
-fi
-printf '  %s  %s\n' "$(install_text '管理员账号' 'Username')" "$(read_meta USERNAME)"
-if [ -n "$INIT_CREDS" ]; then
-  INIT_PASS="$(printf '%s\n' "$INIT_CREDS" | sed -n 's/^PASSWORD=//p')"
-  printf '  %s  %b%s%b\n' "$(install_text '管理员密码' 'Password')" "$C_YELLOW" "$INIT_PASS" "$C_RESET"
-fi
-printf '  %s  %bmili%b\n\n' "$(install_text '管理菜单' 'Management menu')" "$C_CYAN" "$C_RESET"
+scheme=http
+[ -z "$TLS_DOMAIN" ] || scheme=https
+printf '%s\n' "$INIT_CREDS" | menu setup-result mili "$scheme"
+INIT_CREDS=''
 if ! printf '%s' "$health" | grep -Fq '"core":"applied"'; then
   printf '%s\n' "$(install_text '面板已启动，但 sing-box 未就绪。请运行 mili status 检查端口和配置。' 'Panel started but sing-box is not ready. Check ports and configuration with mili status.')" >&2
   exit 1

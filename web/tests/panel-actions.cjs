@@ -192,6 +192,9 @@ async function check(browser, width) {
       url = new URL(req.url());
     if (url.origin !== origin.origin) return route.abort();
     if (req.method() !== 'GET') {
+      if (url.pathname.endsWith('/system/uninstall')) {
+        assert.deepEqual(req.postDataJSON(), { confirm: true, purgeData: false, erase: '' });
+      }
       writes.push([req.method(), url.pathname]);
       return route.fulfill({
         status: url.pathname.endsWith('uninstall') ? 401 : 400,
@@ -377,11 +380,16 @@ async function check(browser, width) {
     await close();
     await go('/settings');
     await click('main button[data-tone=danger]:visible');
+    assert.equal(await loc('#uninstall-panel-form input[type=password]').count(), 0);
+    assert(await loc('[form=uninstall-panel-form]').isEnabled());
+    await click('#uninstall-purge');
     assert(await loc('[form=uninstall-panel-form]').isDisabled());
-    await page.fill('#uninstall-password', 'test-only');
+    await page.fill('#uninstall-erase', 'DELETE');
+    assert(await loc('[form=uninstall-panel-form]').isEnabled());
+    await click('#uninstall-purge');
     await click('[form=uninstall-panel-form]');
     await loc('#uninstall-panel-form [role=alert]').waitFor();
-    assert.equal(await page.inputValue('#uninstall-password'), '');
+    assert.equal(await loc('#uninstall-erase').count(), 0);
     await close();
     assert.deepEqual(writes, [
       ['POST', '/api/v1/certs'],

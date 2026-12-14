@@ -6,13 +6,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/model"
 	"github.com/openmili/openmili-vpn/internal/store"
 )
 
-func TestUninstallRequiresSessionAndCurrentPassword(t *testing.T) {
+func TestUninstallRequiresSameOriginAdminAndExplicitConfirmation(t *testing.T) {
 	st, password, err := store.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -23,6 +24,8 @@ func TestUninstallRequiresSessionAndCurrentPassword(t *testing.T) {
 	var purge bool
 	server.queueUninstall = func(value bool) error { calls++; purge = value; return nil }
 	mux := server.Handler()
+	origin := "http://panel.example.test"
+	apiKey := ""
 	perform := func(method, path string, body any, cookie *http.Cookie, want int) *httptest.ResponseRecorder {
 		t.Helper()
 		raw, err := json.Marshal(body)
@@ -31,7 +34,10 @@ func TestUninstallRequiresSessionAndCurrentPassword(t *testing.T) {
 		}
 		req := httptest.NewRequest(method, "http://panel.example.test"+path, bytes.NewReader(raw))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Origin", "http://panel.example.test")
+		req.Header.Set("Origin", origin)
+		if apiKey != "" {
+			req.Header.Set("X-API-Key", apiKey)
+		}
 		if cookie != nil {
 			req.AddCookie(cookie)
 		}
@@ -51,15 +57,34 @@ func TestUninstallRequiresSessionAndCurrentPassword(t *testing.T) {
 	}
 	cookie := cookies[0]
 	perform(http.MethodGet, endpoint, nil, cookie, http.StatusOK)
-	perform(http.MethodPost, endpoint, map[string]string{"password": "incorrect password"}, cookie, http.StatusUnauthorized)
+	confirm := map[string]any{"confirm": true}
+	perform(http.MethodPost, endpoint, map[string]any{"password": password}, cookie, http.StatusBadRequest)
+	perform(http.MethodPost, endpoint, map[string]any{"confirm": true, "purgeData": true}, cookie, http.StatusBadRequest)
+	origin = "https://other.example.test"
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusForbidden)
+	origin = ""
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusForbidden)
+	origin = "http://panel.example.test"
+	apiKey = "not-an-admin-session"
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusUnauthorized)
+	apiKey = ""
 	if calls != 0 {
-		t.Fatal("uninstall ran without password verification")
+		t.Fatal("uninstall accepted without proper confirmation")
 	}
-	perform(http.MethodPost, endpoint, map[string]any{"password": password}, cookie, http.StatusAccepted)
-	perform(http.MethodPost, endpoint, map[string]any{"password": password, "purgeData": true}, cookie, http.StatusConflict)
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusAccepted)
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusConflict)
 	if calls != 1 || purge {
 		t.Fatal("expected one uninstall preserving data by default")
 	}
+	server.uninstallQueuedAt = time.Time{}
+	perform(http.MethodPost, endpoint, map[string]any{"confirm": true, "purgeData": true, "erase": "DELETE"}, cookie, http.StatusAccepted)
+	if calls != 2 || !purge {
+		t.Fatal("explicit data removal ignored")
+	}
+	if err := st.SetAdminPassword("fixture-new-login"); err != nil {
+		t.Fatal(err)
+	}
+	perform(http.MethodPost, endpoint, confirm, cookie, http.StatusUnauthorized)
 }
 
 func TestPanelHTTPSRedirectUsesCertificateHostAndListenerPort(t *testing.T) {

@@ -50,3 +50,26 @@ func TestLoadTrustedProxyCIDRs(t *testing.T) {
 		t.Fatalf("load proxy CIDRs from environment: %v, %v", cfg.TrustedProxies, err)
 	}
 }
+
+func TestContainerTLSDoesNotReplaceDatabasePort(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("OPENMILI_LISTEN", "")
+	t.Setenv("OPENMILI_TLS_LISTEN", "")
+	t.Setenv("OPENMILI_CONFIG", "")
+	t.Setenv("MILI_CONTAINER", "1")
+	if err := os.WriteFile(filepath.Join(dir, ContainerTLSFile), []byte("tls_listen: ':15443'\nlisten: ':7777'\ndev_no_auth: true\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load([]string{"--data-dir", dir})
+	if err != nil || cfg.TLSListen != ":15443" || cfg.ListenExplicit || cfg.DevNoAuth {
+		t.Fatal("incorrect container listener or config isolation", err)
+	}
+	path := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(path, []byte("tls_listen: ':9443'\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = Load([]string{"--config", path, "--data-dir", dir})
+	if err != nil || cfg.TLSListen != ":9443" || cfg.ListenExplicit {
+		t.Fatal("TLS-only YAML must not override random HTTP port", err)
+	}
+}

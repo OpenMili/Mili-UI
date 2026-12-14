@@ -17,12 +17,18 @@
 
 服务启动后立即在后台检查。此后每 6 小时检查一次，失败的项目 1 小时后重试。关闭浏览器不影响检查。手动点“检查更新”可立即请求，网页端在 1 分钟内复用检查结果。检查只读取版本信息，不会下载或替换程序。
 
+### 首次安装和已有用户
+
+首次安装时，输入域名或 IP 用于生成面板访问网址，不会更改服务器网卡或节点分享地址。可手动指定管理端口、登录路径、账号和密码，回车自动生成。没有交互终端时首次安装也会生成随机登录信息，请妥善保管安装输出。Linux 可用 `--host`、`--port`、`--web-path`、`--lang` 预设参数。Docker 安装器支持 `MILI_HOST`、`MILI_PORT`、`MILI_WEB_PATH`、`OPENMILI_LANG`。申请证书需要用户主动选择，失败时继续使用 HTTP。Linux 和 Docker 均可在安装后使用 `mili https`。
+
+已安装的 Linux 用户可运行 `mili update panel`。Docker 用户先更新镜像，再按 README 的 `--docker --menu-only` 命令更新宿主机菜单。已有账号、端口和后缀保留，`mili info` 不会显示历史密码。
+
 ### Docker 宿主机
 
 运行 `mili`，若命令已占用则使用 `mili-docker`。旧版脚本安装的实例可以用 [菜单修复命令](../README.md#终端控制菜单) 接入。默认使用 `/usr/local/bin`，无写入权限时安装到当前用户的 `~/.local/bin`。自定义容器请沿用 `MILI_CONTAINER_NAME`、`MILI_VOLUME` 和 `MILI_IMAGE`。多个实例可分别指定不同的 `MILI_BIN_DIR`，从对应目录运行 `mili-docker`。
 
 - `mili-docker update` 下载完整镜像，确认后停机并复制数据卷快照。请预留足够磁盘空间。新容器的面板和内核均就绪后才移除旧容器。启动失败时尝试恢复快照和旧容器。若回退也失败，请保留终端提示的容器和快照排查。
-- `mili-docker backup` 导出 JSON 到宿主机，`mili-docker restore 文件路径` 恢复前会先备份。`mili-docker uninstall` 需要运行中的面板核验密码，保留数据卷。宿主机菜单需要 `flock`，可通过系统的 `util-linux` 软件包安装。
+- `mili-docker backup` 导出 JSON 到宿主机，`mili-docker restore 文件路径` 恢复前会先备份。`mili-docker uninstall` 在宿主机确认后移除容器并保留数据卷，容器停止时也能卸载。宿主机菜单需要 `flock`，可通过系统的 `util-linux` 软件包安装。
 - 容器内菜单仍可通过 `docker exec -it mili-ui mili` 访问。容器启动、停止、重建和卸载由宿主机管理。标准镜像内的 sing-box 随镜像升级。
 
 ### Linux 完整版和精简版

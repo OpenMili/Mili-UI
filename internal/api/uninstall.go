@@ -10,7 +10,7 @@ import (
 
 func (s *Server) handleUninstallStatus(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, http.StatusOK, map[string]bool{"available": s.queueUninstall != nil && s.authenticateSession(r) != nil})
+	writeJSON(w, http.StatusOK, map[string]bool{"available": !s.cfg.DevNoAuth && s.queueUninstall != nil && s.authenticateSession(r) != nil})
 }
 
 func (s *Server) handleUninstall(w http.ResponseWriter, r *http.Request) {
@@ -19,7 +19,7 @@ func (s *Server) handleUninstall(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotImplemented, "uninstall is available for managed Linux installations")
 		return
 	}
-	if !s.samePanelOrigin(r) {
+	if r.Header.Get("Origin") == "" || !s.samePanelOrigin(r) {
 		writeErr(w, http.StatusForbidden, "request must come from this panel")
 		return
 	}
@@ -29,11 +29,12 @@ func (s *Server) handleUninstall(w http.ResponseWriter, r *http.Request) {
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 2048)
 	var confirmation struct {
-		Password  string `json:"password"`
+		Confirm   bool   `json:"confirm"`
 		PurgeData bool   `json:"purgeData"`
+		Erase     string `json:"erase"`
 	}
-	if err := decodeJSON(r, &confirmation); err != nil || len(confirmation.Password) == 0 || len(confirmation.Password) > 72 {
-		writeErr(w, http.StatusBadRequest, "administrator password is required")
+	if err := decodeJSON(r, &confirmation); err != nil || !confirmation.Confirm || (confirmation.PurgeData && confirmation.Erase != "DELETE") {
+		writeErr(w, http.StatusBadRequest, "explicit uninstall confirmation required")
 		return
 	}
 
@@ -54,14 +55,9 @@ func (s *Server) handleUninstall(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	client := s.clientIP(r)
-	if blocked, _ := s.guard.IsBanned(client, time.Now()); blocked {
-		writeErr(w, http.StatusTooManyRequests, "too many password attempts")
-		return
-	}
-	if claims.Sub != settings.AdminUsername || !s.store.VerifyAdminLogin(claims.Sub, confirmation.Password) {
-		s.guard.RecordFailure(client, settings.Fail2banThreshold, settings.Fail2banBanMinutes, time.Now())
+	if claims.Sub != settings.AdminUsername || s.cfg.DevNoAuth {
 		s.store.AppendAuditLog(claims.Sub, client, "Confirm Uninstall", "Panel Service", "denied")
-		writeErr(w, http.StatusUnauthorized, "incorrect administrator password")
+		writeErr(w, http.StatusForbidden, "active administrator session required")
 		return
 	}
 	if err := s.queueUninstall(confirmation.PurgeData); err != nil {
@@ -69,7 +65,6 @@ func (s *Server) handleUninstall(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusServiceUnavailable, "could not schedule uninstall; run mili uninstall on the host")
 		return
 	}
-	s.guard.ClearFailures(client)
 	s.uninstallQueuedAt = time.Now()
 	s.store.AppendAuditLog(claims.Sub, client, "Queue Uninstall", "Panel Service", "ok")
 	writeJSON(w, http.StatusAccepted, map[string]bool{"scheduled": true})

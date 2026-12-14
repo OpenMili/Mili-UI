@@ -131,8 +131,16 @@ export function NativeModal({ open, onClose, title, subtitle, size = 'md', dismi
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const onDialogClose = () => { dialog.returnValue = ''; onClose(); };
-    const onCancel = (e: Event) => { if (!dismissible) e.preventDefault(); };
+    // A queued native close event can arrive after the next confirmation opens.
+    const onDialogClose = () => {
+      if (!open || dialog.open) return;
+      dialog.returnValue = '';
+      onClose();
+    };
+    const onCancel = (e: Event) => {
+      e.preventDefault();
+      if (dismissible) onClose();
+    };
     dialog.addEventListener('close', onDialogClose);
     dialog.addEventListener('cancel', onCancel);
 
@@ -158,7 +166,7 @@ export function NativeModal({ open, onClose, title, subtitle, size = 'md', dismi
       dialog.removeEventListener('cancel', onCancel);
       cleanupOutside?.();
     };
-  }, [dismissible, onClose]);
+  }, [open, dismissible, onClose]);
 
   const closedByProps = { closedby: dismissible ? 'any' : 'closerequest' } as Record<string, string>;
 
@@ -172,7 +180,7 @@ export function NativeModal({ open, onClose, title, subtitle, size = 'md', dismi
         <button
           type="button"
           disabled={!dismissible}
-          onClick={() => ref.current?.close()}
+          onClick={onClose}
           aria-label={closeLabel ?? t('common.close')}
           className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-hover hover:text-ink transition-colors duration-300"
         >

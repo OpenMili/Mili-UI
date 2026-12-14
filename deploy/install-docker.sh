@@ -15,7 +15,7 @@ volume=${saved_volume:-${MILI_VOLUME:-mili-ui-data}}
 official=ghcr.io/openmili/mili-ui
 source_image=${saved_image:-${MILI_IMAGE:-$official:latest}}
 data=/var/lib/openmili-vpn/data
-port=${MILI_PORT:-8080}
+port=${MILI_PORT:-}
 base=https://github.com/OpenMili/Mili-UI/releases
 bin_dir=${MILI_BIN_DIR:-/usr/local/bin}
 if [ -n "$saved_name" ]; then
@@ -38,7 +38,7 @@ help_text() {
     printf '%s\n' 'sh install-docker.sh [--menu-only]' '默认安装 Docker 完整版。已有标准容器时只修复菜单。' \
       '可设置 MILI_CONTAINER_NAME、MILI_VOLUME、MILI_PORT、MILI_IMAGE 和 MILI_BIN_DIR。'
   else
-    printf '%s\n' 'mili-docker [info|passwd|reset-admin|status|logs|start|stop|restart|reload]' \
+    printf '%s\n' 'mili-docker [info|passwd|reset-admin|https|status|logs|start|stop|restart|reload]' \
       'mili-docker check-updates | update [--yes] | backup [主机文件] | restore <主机文件> | uninstall'
   fi
 }
@@ -78,11 +78,11 @@ require_running() { [ "$(state)" = running ] || fail '容器未运行，请先�
 inside() {
   require_running
   if [ -t 0 ] && [ -t 1 ]; then
-    docker exec -it "$cid" mili --lang zh-CN "$@"
+    docker exec -it "$cid" mili "$@"
   elif [ "$#" -eq 0 ] || [ "$1" = passwd ]; then
-    docker exec -i "$cid" mili --lang zh-CN "$@"
+    docker exec -i "$cid" mili "$@"
   else
-    docker exec "$cid" mili --lang zh-CN "$@"
+    docker exec "$cid" mili "$@"
   fi
 }
 metadata() { docker exec "$cid" openmili-panel --show-info; }
@@ -169,15 +169,35 @@ install_menu() {
     command_name=$bin_dir/$command_name
     if [ "$bin_dir" = "${HOME:-}/.local/bin" ]; then echo '当前终端可运行 export PATH="$HOME/.local/bin:$PATH" 启用快捷命令。';fi
   fi
-  printf '宿主机菜单  %s\n' "$command_name"
+  if [ "${attach_only:-no}" = yes ]; then printf '宿主机菜单  %s\n' "$command_name";fi
   if [ "$command_name" = mili-docker ]; then echo '已保留原有的 mili 命令。';fi
 }
+# A disposable container supplies a real TTY for the wizard, including hidden
+# password input. Its result stays on tmpfs and is never logged by the daemon.
+first_run() (
+  setup_id=$(docker run --rm -d --pull=never --network "$network" --log-driver none \
+    -v "$volume:$data" --entrypoint /bin/sh "$candidate" -c 'exec sleep 3600')
+  trap 'docker rm -f "$setup_id" >/dev/null 2>&1 || true' EXIT
+  trap 'exit 130' HUP INT TERM
+  if docker exec "$setup_id" test -f "$data/openmili.db"; then
+    existing=$(docker exec "$setup_id" openmili-panel --show-info)
+    docker exec "$setup_id" openmili-panel --check-port "$(field "$existing" LISTEN_PORT)" >/dev/null
+    printf '%s\n' "$existing"
+    exit 0
+  fi
+  set -- --init-panel --setup-lang "${OPENMILI_LANG:-}" --setup-port "$port" \
+    --setup-host "${MILI_HOST:-}" --setup-path "${MILI_WEB_PATH:-}"
+  if [ -t 0 ] && [ "${MILI_AUTO:-0}" != 1 ]; then
+    docker exec -it "$setup_id" sh -ec 'umask 077; exec openmili-panel "$@" > /dev/shm/mili-result' sh "$@" >&2
+    docker exec "$setup_id" cat /dev/shm/mili-result
+  else
+    docker exec "$setup_id" openmili-panel "$@" --setup-auto
+  fi
+)
 install_panel() {
-  case "$port" in ''|*[!0-9]*|??????*) fail 'MILI_PORT 必须为 1–65535。';; esac
-  port=$(printf '%s' "$port" | sed 's/^0*//')
-  [ -n "$port" ] && [ "$port" -gt 0 ] && [ "$port" -le 65535 ] || fail 'MILI_PORT 必须为 1–65535。'
   if docker container inspect "$name" >/dev/null 2>&1; then
     bind_container
+    attach_only=yes
     install_menu
     printf '已接入 %s，容器和数据保持原样。\n' "$name";return
   fi
@@ -188,53 +208,34 @@ install_panel() {
   attached=$(docker ps -aq --filter "volume=$volume")
   if [ -n "$attached" ]; then fail "数据卷 $volume 正由其他容器使用。"; fi
   prepare_image
-  init=$(docker run --rm --pull=never --network "$network" -v "$volume:$data" --entrypoint /bin/sh "$candidate" -ec '
-    d=/var/lib/openmili-vpn/data
-    if [ -f "$d/openmili.db" ]; then
-      existing=$(openmili-panel --show-info | sed -n "s/^LISTEN_PORT=//p")
-      openmili-panel --check-port "$existing" >/dev/null
-    else
-      openmili-panel --check-port "$1" >/dev/null || { echo "面板端口 $1 已占用，请设置 MILI_PORT。" >&2; exit 1; }
-      printf "\n" | openmili-panel --set-admin-stdin admin
-      openmili-panel --set-port "$1"
-    fi
-    openmili-panel --show-info
-  ' sh "$port")
+  init=$(first_run)
   port=$(field "$init" LISTEN_PORT)
   path=$(field "$init" WEB_PATH)
   [ -n "$port" ] && [ -n "$path" ] || fail '无法读取面板信息。'
   cid=$(create_container "$name")
   [ "$(inspect '{{.Image}}')" = "$candidate" ] || fail '镜像已变更，请重新检查。'
   docker start "$cid" >/dev/null
-  ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-  case "$ip" in *:*) ip="[$ip]" ;; '') ip=127.0.0.1 ;; esac
-  printf '\nMili-UI · Docker 完整版\n面板地址  http://%s:%s%s\n账号      %s\n' "$ip" "$port" "$path" "$(field "$init" USERNAME)"
-  if [ -n "$(field "$init" PASSWORD)" ]; then printf '初始密码  %s\n' "$(field "$init" PASSWORD)"; else echo '密码      沿用原密码'; fi
-  init=''
   install_menu
-  wait_ready
+  ready=1
+  wait_ready || ready=0
+  scheme=http
+  tls_port=$(field "$(metadata)" TLS_PORT)
+  if [ "${tls_port:-0}" -gt 0 ]; then
+    if docker exec "$cid" wget --no-check-certificate -q -T 3 -O - "https://127.0.0.1:$tls_port/api/v1/health" 2>/dev/null | grep -Fq '"status":"ok"'; then
+      scheme=https
+    else
+      error 'HTTPS 未就绪，请先使用 HTTP，并检查证书和端口。'
+    fi
+  fi
+  printf '%s\n' "$init" | docker exec -i "$cid" mili setup-result "$command_name" "$scheme"
+  init=''
+  [ "$ready" = 1 ] || exit 1
 }
 
-# Verify the password in the panel process. Keep secrets out of command lines,
-# the installed script and Docker environment variables.
-verify_admin() (
-  require_running
-  printf '当前管理员密码（回车取消）  ' >&2
-  if [ -t 0 ]; then
-    tty_state=$(stty -g) || exit 1
-    trap 'stty "$tty_state"; printf "\n" >&2' EXIT
-    trap 'exit 130' HUP INT TERM
-    stty -echo || exit 1
-  fi
-  IFS= read -r secret || exit 1
-  [ -n "$secret" ] || exit 1
-  printf '%s\n' "$secret" | docker exec -i "$cid" openmili-panel --verify-admin-password
-)
 remove_panel() {
   echo "将移除容器 $name 和宿主机菜单，保留数据卷 $volume。"
-  verify_admin || fail '未通过验证，未卸载。'
   confirm '确认卸载？' || return 0
-  docker stop "$cid" >/dev/null
+  if [ "$(state)" = running ]; then docker stop "$cid" >/dev/null;fi
   docker rm "$cid" >/dev/null
   if [ "$(readlink "$alias_path" 2>/dev/null || true)" = mili-docker ]; then rm -f "$alias_path";fi
   rm -f "$controller"
@@ -347,13 +348,19 @@ menu_loop() {
     bind_container
     case "$(state)" in running) status=运行中;; exited|created) status=已停止;; *) status=$(state);; esac
     printf '\n  Mili-UI · Docker   %s   %s\n  %s · %s\n\n' "$(inspect '{{index .Config.Labels "org.opencontainers.image.version"}}')" "$status" "$name" "$volume"
+    lang=$(docker exec "$cid" cat "$data/cli.lang" 2>/dev/null || true)
+    case "$lang" in
+      ''|zh-*)
     printf '%s\n' '  1. 面板地址和账号      2. 修改账号密码' '  3. 备份与恢复          4. 更新 Docker 镜像' '  5. 卸载并保留数据      U. 检查更新' '  6. 启动                7. 停止' '  8. 重启                9. 状态与日志' '  M. 容器内菜单          0. 退出'
-    printf '请选择  '
+    printf '  H. 申请或续签 HTTPS 证书\n请选择  ' ;;
+      *) printf '%s\n' '  1. Login URL & username    2. Change credentials' '  3. Backup & restore        4. Update Docker image' '  5. Remove, keep data       U. Check updates' '  6. Start                   7. Stop' '  8. Restart                 9. Status & logs' '  H. HTTPS certificate       M. Container menu' '  0. Exit'
+         printf 'Choose an option  ' ;;
+    esac
     IFS= read -r key || break
     case "$key" in
       1) set -- info;; 2) set -- passwd;; 4) set -- update;; 5) set -- uninstall;;
       6) set -- start;; 7) set -- stop;; 8) set -- restart;; 9) set -- status;;
-      u|U) set -- check-updates;; m|M) set -- container;; 0|q|Q) break;;
+      u|U) set -- check-updates;; h|H) set -- https;; m|M) set -- container;; 0|q|Q) break;;
       3) printf '1. 备份到当前目录   2. 从文件恢复   0. 返回  '
          IFS= read -r choice || break
          case "$choice" in
@@ -386,6 +393,7 @@ case "$command_name" in
   status|logs|log) printf '%s · %s\n' "$name" "$(state)";docker logs --tail 30 "$cid";;
   info|passwd|check-updates|reset-admin|disable-2fa|clear-whitelist|reload) inside "$command_name";;
   container) inside;;
+  https) inside setup-https && service restart && inside info;;
   update) update_image "$@";;
   backup) backup_data "$@";;
   restore) restore_data "$@";;

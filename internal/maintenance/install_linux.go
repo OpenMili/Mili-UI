@@ -271,7 +271,7 @@ func purgeManagedData(path string) error {
 		return err
 	}
 	defer root.Close()
-	for _, name := range []string{"backups", "certs", "sing-box", "ovpn", "cli.lang", "openmili-panel.pid", "openmili-panel.log", "openmili.db-wal", "openmili.db-shm", "openmili.db"} {
+	for _, name := range []string{"backups", "certs", "sing-box", "ovpn", "cli.lang", "panel.host", "mili-https.yaml", "openmili-panel.pid", "openmili-panel.log", "openmili.db-wal", "openmili.db-shm", "openmili.db"} {
 		if err := root.RemoveAll(name); err != nil {
 			return err
 		}

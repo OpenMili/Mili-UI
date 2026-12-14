@@ -136,7 +136,6 @@ load_i18n() {
       T_BK_Q="1) 导出 JSON 备份  2) 从 JSON 恢复  0) 返回"; T_BK_FILE="备份文件路径"
       T_FW_Q="1) 放行端口  2) 移除端口  3) 查看规则  0) 返回"; T_FW_PORT="端口号 (例如 443 或 13758/udp)"
       T_MIRROR_IN="GitHub 加速镜像前缀 (留空直连，如 https://ghfast.top/)"
-      T_UNINST_WARN="确认彻底卸载 Mili-UI？输入 yes 确认"; T_UNINST_DATA="是否同时删除数据目录与数据库？[y/N]"
       T_LANG_TITLE="选择终端语言"; T_BYE="已退出 米粒 sing-box 面板 · 终端管理"
       ;;
     zh-TW)
@@ -155,7 +154,6 @@ load_i18n() {
       T_BK_Q="1) 匯出 JSON 備份  2) 從 JSON 還原  0) 返回"; T_BK_FILE="備份檔案路徑"
       T_FW_Q="1) 放行連接埠  2) 移除連接埠  3) 檢視規則  0) 返回"; T_FW_PORT="連接埠號 (如 443 或 13758/udp)"
       T_MIRROR_IN="GitHub 代理前綴 (留空直連，如 https://ghfast.top/)"
-      T_UNINST_WARN="確定徹底移除 Mili-UI？請輸入 yes 確認"; T_UNINST_DATA="是否同時刪除資料目錄與資料庫？[y/N]"
       T_LANG_TITLE="選擇終端語言"; T_BYE="已離開 米粒 sing-box 面板 · 終端管理"
       ;;
     ja-JP)
@@ -174,7 +172,6 @@ load_i18n() {
       T_BK_Q="1) JSON バックアップ出力  2) JSON から復元  0) 戻る"; T_BK_FILE="ファイルパス"
       T_FW_Q="1) ポート許可  2) ポート削除  3) ルール表示  0) 戻る"; T_FW_PORT="ポート (例 443 または 13758/udp)"
       T_MIRROR_IN="GitHub ミラー接頭辞 (空で直接接続)"
-      T_UNINST_WARN="Mili-UI を完全に削除しますか？ yes を入力"; T_UNINST_DATA="データディレクトリも削除しますか？[y/N]"
       T_LANG_TITLE="表示言語を選択"; T_BYE="終了しました"
       ;;
     ko-KR)
@@ -193,7 +190,6 @@ load_i18n() {
       T_BK_Q="1) JSON 백업 내보내기  2) JSON 복원  0) 뒤로"; T_BK_FILE="백업 파일 경로"
       T_FW_Q="1) 포트 허용  2) 포트 차단  3) 규칙 보기  0) 뒤로"; T_FW_PORT="포트 번호 (예 443 또는 13758/udp)"
       T_MIRROR_IN="GitHub 미러 접두사 (비워두면 직접 연결)"
-      T_UNINST_WARN="Mili-UI를 완전히 제거할까요? yes 입력"; T_UNINST_DATA="데이터 디렉터리도 삭제할까요? [y/N]"
       T_LANG_TITLE="터미널 언어 선택"; T_BYE="종료되었습니다"
       ;;
     ru-RU)
@@ -212,7 +208,6 @@ load_i18n() {
       T_BK_Q="1) Экспорт JSON  2) Восстановить из JSON  0) Назад"; T_BK_FILE="Путь к файлу"
       T_FW_Q="1) Открыть порт  2) Закрыть порт  3) Показать правила  0) Назад"; T_FW_PORT="Порт (напр. 443 или 13758/udp)"
       T_MIRROR_IN="Зеркало GitHub (оставьте пустым для прямого доступа)"
-      T_UNINST_WARN="Удалить Mili-UI полностью? Введите yes"; T_UNINST_DATA="Удалить каталог данных и БД? [y/N]"
       T_LANG_TITLE="Выберите язык интерфейса"; T_BYE="Выход из Mili-UI CLI"
       ;;
     es-ES)
@@ -231,7 +226,6 @@ load_i18n() {
       T_BK_Q="1) Exportar JSON  2) Restaurar JSON  0) Volver"; T_BK_FILE="Ruta del archivo"
       T_FW_Q="1) Abrir puerto  2) Cerrar puerto  3) Ver reglas  0) Volver"; T_FW_PORT="Puerto (ej. 443 o 13758/udp)"
       T_MIRROR_IN="Prefijo mirror GitHub (vacío para directo)"
-      T_UNINST_WARN="¿Desinstalar Mili-UI completamente? Escribe yes"; T_UNINST_DATA="¿Eliminar también los datos y la BD? [y/N]"
       T_LANG_TITLE="Seleccionar idioma"; T_BYE="Saliendo de Mili-UI CLI"
       ;;
     *)
@@ -250,7 +244,6 @@ load_i18n() {
       T_BK_Q="1) Export JSON Backup  2) Restore from JSON  0) Back"; T_BK_FILE="Backup file path"
       T_FW_Q="1) Allow Port  2) Remove Port  3) List Rules  0) Back"; T_FW_PORT="Port (e.g. 443 or 13758/udp)"
       T_MIRROR_IN="GitHub mirror prefix (blank for direct)"
-      T_UNINST_WARN="Uninstall Mili-UI completely? Type yes to confirm"; T_UNINST_DATA="Also delete data directory and database? [y/N]"
       T_LANG_TITLE="Select Terminal Language"; T_BYE="Exited Mili-UI Control Center"
       ;;
   esac
@@ -321,10 +314,12 @@ detect_ips() {
 }
 
 read_panel_meta() {
-  META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="admin" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
+  META_HOST="" META_LOCAL=false META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="admin" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
   if [ -n "$PANEL_BIN" ] && [ -x "$PANEL_BIN" ]; then
     OUT="$(panel_cli --show-info 2>/dev/null || true)"
     if [ -n "$OUT" ]; then
+      META_HOST=$(printf '%s\n' "$OUT" | sed -n 's/^PANEL_HOST=//p' | head -n 1)
+      META_LOCAL=$(printf '%s\n' "$OUT" | sed -n 's/^LOCAL_ADDRESS=//p' | head -n 1)
       META_EDITION="$(printf '%s\n' "$OUT" | sed -n 's/^EDITION=//p' | head -n 1)"
       META_VER="$(printf '%s\n' "$OUT" | sed -n 's/^VERSION=//p' | head -n 1)"
       META_PORT="$(printf '%s\n' "$OUT" | sed -n 's/^LISTEN_PORT=//p' | head -n 1)"
@@ -443,23 +438,52 @@ action_reload_core() {
   fi
 }
 
-action_show_info() {
+# Only the installer passes a one-time password on stdin. Later calls to
+# `mili info` can reprint the URL and username without keeping a plaintext copy.
+show_access() {
   read_panel_meta
   detect_ips
-  printf "\n%b======================================================%b\n" "$C_CYAN" "$C_RESET"
-  printf "  %b%s%b (%s)\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$META_VER · ${META_EDITION:-full}"
-  printf "%b------------------------------------------------------%b\n" "$C_DIM" "$C_RESET"
+  command_name=${1:-mili}
+  if [ "${MILI_CONTAINER:-}" = 1 ] && [ "$#" = 0 ]; then command_name=mili-docker;fi
+  password='' node_port=''
+  if [ "$#" -gt 0 ]; then
+    while IFS= read -r entry; do
+      case "$entry" in PASSWORD=*) password=${entry#PASSWORD=};; NODE_PORT=*) node_port=${entry#NODE_PORT=};; esac
+    done
+    if [ "${2:-}" = http ]; then META_TLS_DOMAIN='';fi
+  fi
+  printf '\n%b  Mili-UI  %s · %s%b\n' "$C_BOLD" "$META_VER" "$META_EDITION" "$C_RESET"
   print_panel_urls
-  printf "  Username         : %s\n" "$META_USER"
-  printf "  Listen Port      : %s\n" "$META_PORT"
-  printf "  Web Path         : %s\n" "$META_PATH"
-  printf "  2FA (TOTP)       : %s\n" "$META_2FA"
-  printf "  IP Whitelist     : %s\n" "${META_WL:-none}"
-  printf "  Nodes / Subs     : %s / %s\n" "$META_NODES" "$META_SUBS"
-  printf "  sing-box         : %s (%s)\n" "${SB_VER:-none}" "${SINGBOX_BIN:-missing}"
-  printf "  Data Dir         : %s\n" "$DATA_DIR"
-  [ -n "$CONFIG_FILE" ] && printf "  Config File      : %s\n" "$CONFIG_FILE"
-  printf "%b======================================================%b\n\n" "$C_CYAN" "$C_RESET"
+  printf '  %s  %s\n' "$(mili_text '管理员账号' 'Username')" "$META_USER"
+  if [ -n "$password" ]; then
+    printf '  %s  %s\n' "$(mili_text '管理员密码' 'Password')" "$password"
+    password='' entry=''
+    printf '  %s\n' "$(mili_text '密码仅显示这一次，请立即保存。' 'Save the password now. It is shown only once.')"
+  fi
+  printf '  %s  %s     %s  %s\n' "$(mili_text '面板端口' 'HTTP port')" "$META_PORT" "$(mili_text '网址后缀' 'Login path')" "$META_PATH"
+  if [ -n "$META_TLS_DOMAIN" ]; then
+    printf '  %s  %s\n' "$(mili_text 'HTTPS 端口' 'HTTPS port')" "$META_TLS_PORT"
+    access_port=$META_TLS_PORT
+  else
+    access_port=$META_PORT
+    if [ "$META_LOCAL" = true ]; then
+      printf '  %s\n' "$(mili_text '检测到本地地址，从外网访问请将网址中的 IP 换成服务器公网 IP。' 'Local address detected. For external access replace the IP with the public server IP.')"
+    fi
+    printf '  %s  %s https\n' "$(mili_text '当前使用 HTTP，申请证书请运行' 'Using HTTP. To enable HTTPS run')" "$command_name"
+  fi
+  if [ -n "$node_port" ]; then printf '  %s  %s\n' "$(mili_text '默认节点端口' 'Default node port')" "$node_port";fi
+  printf '  %s  %s/TCP\n' "$(mili_text '打不开？请在云服务器安全组中允许自己的 IP 访问' 'Cannot connect? Allow your IP in the cloud firewall on')" "$access_port"
+  printf '\n  %s  %s\n  %s  %s info\n  %s  %s passwd\n\n' \
+    "$(mili_text '管理菜单' 'Management menu')" "$command_name" "$(mili_text '查看地址' 'Show URL')" "$command_name" "$(mili_text '修改账号密码' 'Change credentials')" "$command_name"
+}
+
+action_show_info() {
+  show_access
+  printf '  2FA (TOTP)  %s     sing-box  %s\n' "$META_2FA" "${SB_VER:-none}"
+  if [ -n "$META_WL" ]; then printf '  %s  %s\n' "$(mili_text 'IP 白名单' 'IP whitelist')" "$META_WL";fi
+  printf '  %s  %s   %s  %s\n' "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS"
+  printf '  %s  %s\n' "$(mili_text '数据目录' 'Data directory')" "$DATA_DIR"
+  [ -z "$CONFIG_FILE" ] || printf '  %s  %s\n' "$(mili_text '配置文件' 'Configuration')" "$CONFIG_FILE"
 }
 
 action_reset_admin() {
@@ -530,8 +554,8 @@ print_panel_urls() {
     printf '  %s  %bhttps://%s%s%s%b\n' "$(mili_text '面板地址' 'Panel URL')" "$C_GREEN" "$META_TLS_DOMAIN" "$suffix" "$META_PATH" "$C_RESET"
     return
   fi
-  printf '  %s  %bhttp://%s:%s%s%b\n' "$(mili_text '面板地址' 'Panel URL')" "$C_GREEN" "$IP_V4" "$META_PORT" "$META_PATH" "$C_RESET"
-  if [ -n "$IP_V6" ]; then
+  printf '  %s  %bhttp://%s:%s%s%b\n' "$(mili_text '面板地址' 'Panel URL')" "$C_GREEN" "${META_HOST:-$IP_V4}" "$META_PORT" "$META_PATH" "$C_RESET"
+  if [ -z "$META_HOST" ] && [ -n "$IP_V6" ]; then
     printf '  IPv6  %bhttp://[%s]:%s%s%b\n' "$C_GREEN" "$IP_V6" "$META_PORT" "$META_PATH" "$C_RESET"
   fi
 }
@@ -539,27 +563,14 @@ print_panel_urls() {
 configure_https() {
   require_root || return 1
   read_panel_meta
-  printf '%s [%s]: ' "$(mili_text '输入已解析到这台服务器的域名' 'Enter a hostname that resolves to this server')" "$META_TLS_DOMAIN" >&2
+  if ! panel_cli --check-port 80 >/dev/null 2>&1; then
+    msg_warn "$(mili_text '80 端口已被占用，已跳过证书申请。原服务保持运行。' 'Port 80 is busy. Skipping certificate issuance. Existing services are unchanged.')"
+    return 1
+  fi
+  printf '%s [%s]  ' "$(mili_text '输入已解析到这台服务器的域名' 'Enter a hostname pointing to this server')" "$META_TLS_DOMAIN" >&2
   IFS= read -r tls_domain || return 1
   tls_domain="${tls_domain:-$META_TLS_DOMAIN}"
   [ -n "$tls_domain" ] || return 1
-  webroot=""
-  while ! panel_cli --check-port 80 >/dev/null 2>&1; do
-    printf '%s\n' "$(mili_text 'TCP 80 端口已被占用。是否继续申请？' 'TCP port 80 is occupied. Continue with the certificate request?')" >&2
-    printf '%s ' "$(mili_text 'w 使用现有网站目录，r 释放端口后重试，回车跳过 [w/r]' 'w Use an existing website root, r recheck after freeing port 80, Enter skips [w/r]')" >&2
-    IFS= read -r choice || return 1
-    case "$choice" in
-      w|W)
-        printf '%s ' "$(mili_text '输入该域名现有网站的根目录' 'Enter the website root directory for this hostname')" >&2
-        IFS= read -r webroot || return 1
-        if [ -n "$webroot" ] && [ -d "$webroot" ]; then break; fi
-        msg_err "$(mili_text '找不到该网站目录' 'Website directory not found')"
-        webroot=""
-        ;;
-      r|R) ;;
-      *) return 1 ;;
-    esac
-  done
   tls_port="$META_TLS_PORT"
   if [ "${tls_port:-0}" -eq 0 ]; then
     tls_port=8443
@@ -571,7 +582,10 @@ configure_https() {
     done
   fi
   printf '%s\n' "$(mili_text '正在向 Let’s Encrypt 申请证书，请确认公网可以访问 TCP 80' 'Requesting a Let’s Encrypt certificate. TCP port 80 must be reachable from the internet')" >&2
-  panel_cli --issue-panel-cert "$tls_domain" --acme-webroot "$webroot" --https-port "$tls_port"
+  if ! panel_cli --issue-panel-cert "$tls_domain" --https-port "$tls_port"; then
+    msg_warn "$(mili_text '申请失败，未更改当前访问方式。请检查域名解析和 80 端口。' 'Certificate request failed. Check DNS and port 80. The current access method is unchanged.')"
+    return 1
+  fi
 }
 
 open_panel_port() {
@@ -1021,19 +1035,13 @@ action_update() (
 
 action_uninstall() {
   require_root || return 1
-  printf '%s\n' "$(mili_text '卸载会停止面板和它管理的代理服务。输入当前管理员密码确认。' 'Uninstall stops the panel and its proxy service. Confirm with the current administrator password.')"
-  read_secret "$(mili_text '当前管理员密码' 'Current administrator password')" || return 1
-  if ! printf '%s\n' "$SECRET_VAL" | panel_cli --verify-admin-password; then
-    SECRET_VAL=""
-    return 1
-  fi
-  SECRET_VAL=""
-  printf '%s [y/N]: ' "$(mili_text '同时删除面板数据和备份' 'Also delete panel data and backups')"
-  IFS= read -r DEL_DATA || DEL_DATA=""
-  case "$DEL_DATA" in
-    y|Y|yes|YES) mode=purge ;;
-    *) mode=keep ;;
-  esac
+  printf '%s [y/N]  ' "$(mili_text '确认停止并卸载 Mili-UI？默认保留数据和备份。' 'Stop and uninstall Mili-UI? Data and backups are kept by default.')"
+  IFS= read -r answer || answer=''
+  case "$answer" in y|Y|yes|YES) ;; *) msg_warn "$T_CANCEL";return 0;; esac
+  mode=keep
+  printf '%s  ' "$(mili_text '回车保留数据。如需永久删除面板数据和备份，输入 DELETE' 'Enter to keep data. Type DELETE to permanently erase panel data and backups')"
+  IFS= read -r answer || answer=''
+  if [ "$answer" = DELETE ];then mode=purge;fi
   panel_cli --remove-managed-install "$mode" || return 1
   msg_ok "$(mili_text 'Mili-UI 已卸载' 'Mili-UI has been removed')"
   exit 0
@@ -1069,6 +1077,7 @@ render_menu() {
   printf "  %s : %b  %b(:%s · %s)%b\n" "$T_PANEL" "$P_ST" "$C_DIM" "$META_PORT" "$META_PATH" "$C_RESET"
   printf "  %s : %b\n" "$T_CORE" "$C_ST"
   show_update_status brief
+  print_panel_urls
   printf "  IPv4/IPv6 : %s%s\n" "$IP_V4" "${IP_V6:+  |  $IP_V6}"
   printf "  %s : %s  |  %s : %s  |  Lang : %s\n" "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS" "$UI_LANG"
   printf "%b──────────────────────────────────────────────────────────────%b\n" "$C_DIM" "$C_RESET"
@@ -1191,7 +1200,7 @@ main() {
   CMD="${1:-}"
   [ "$#" -gt 0 ] && shift
   case "${MILI_CONTAINER:-}:$CMD" in
-    1:start|1:stop|1:restart|1:update|1:uninstall|1:https|1:setup-https|1:bbr) msg_warn "$T_CONTAINER_HINT"; return 1 ;;
+    1:start|1:stop|1:restart|1:update|1:uninstall|1:https|1:bbr) msg_warn "$T_CONTAINER_HINT"; return 1 ;;
   esac
   case "$CMD" in
     "") interactive_loop ;;
@@ -1201,6 +1210,7 @@ main() {
     status|log|logs) svc_status_logs ;;
     reload|check) action_reload_core ;;
     info) action_show_info ;;
+    setup-result) show_access "$@" ;;
     passwd) action_set_admin ;;
     https) action_https ;;
     setup-admin) choose_admin admin ;;

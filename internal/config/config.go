@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -17,6 +18,12 @@ import (
 var Version = "dev"
 
 type Config struct {
+	InitPanel           bool           `yaml:"-"`
+	SetupAuto           bool           `yaml:"-"`
+	SetupHost           string         `yaml:"-"`
+	SetupPort           string         `yaml:"-"`
+	SetupPath           string         `yaml:"-"`
+	SetupLang           string         `yaml:"-"`
 	UpdateRepo          string         `yaml:"update_repo"`
 	ReleaseBase         string         `yaml:"release_base"`
 	CheckUpdates        bool           `yaml:"-"`
@@ -90,6 +97,12 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&cfg.ShowCoreTarget, "core-update-target", false, "Print the saved sing-box release preference")
 	fs.StringVar(&cfg.ResolveSingBox, "resolve-singbox", "", "Resolve the Linux archive version and SHA-256 for latest or an explicit version")
 	fs.StringVar(&cfg.CompareRelease, "compare-release", "", "Compare installed,candidate semantic versions")
+	fs.BoolVar(&cfg.InitPanel, "init-panel", false, "Set up a new installation without overwriting existing accounts")
+	fs.BoolVar(&cfg.SetupAuto, "setup-auto", false, "Use generated defaults without prompting")
+	fs.StringVar(&cfg.SetupHost, "setup-host", "", "Host or IP used in the login URL")
+	fs.StringVar(&cfg.SetupPort, "setup-port", "", "HTTP port for a fresh installation")
+	fs.StringVar(&cfg.SetupPath, "setup-path", "", "Login path for a fresh installation")
+	fs.StringVar(&cfg.SetupLang, "setup-lang", "", "Installation language")
 	showEdition := fs.Bool("edition", false, "Print full or lite and exit")
 	showVer := fs.Bool("version", false, "Print version and exit")
 	showInfo := fs.Bool("show-info", false, "Print panel configuration summary and exit")
@@ -123,9 +136,11 @@ func Load(args []string) (Config, error) {
 		if err := yaml.Unmarshal(raw, &cfg); err != nil {
 			return cfg, err
 		}
-		if strings.Contains(string(raw), "listen:") {
-			cfg.ListenExplicit = true
+		var keys map[string]yaml.Node
+		if err := yaml.Unmarshal(raw, &keys); err != nil {
+			return cfg, err
 		}
+		_, cfg.ListenExplicit = keys["listen"]
 		cfg.ConfigFile = *cfgFile
 	}
 
@@ -207,8 +222,25 @@ func Load(args []string) (Config, error) {
 	if err == nil {
 		cfg.DataDir = absDir
 	}
+	// Container data may be restored from backup. Only read the dedicated
+	// TLS listener, never a full privileged YAML config from this volume.
+	if cfg.ConfigFile == "" && cfg.TLSListen == "" && os.Getenv("MILI_CONTAINER") == "1" {
+		raw, err := os.ReadFile(filepath.Join(cfg.DataDir, ContainerTLSFile))
+		if err == nil {
+			var tls struct {
+				Listen string `yaml:"tls_listen"`
+			}
+			if yaml.Unmarshal(raw, &tls) == nil && strings.HasPrefix(tls.Listen, ":") {
+				if port, err := strconv.Atoi(tls.Listen[1:]); err == nil && port > 0 && port <= 65535 {
+					cfg.TLSListen = ":" + strconv.Itoa(port)
+				}
+			}
+		}
+	}
 	return cfg, nil
 }
+
+const ContainerTLSFile = "mili-https.yaml"
 
 // ValidateListeners applies to server startup after resolving the database port.
 func (cfg Config) ValidateListeners() error {

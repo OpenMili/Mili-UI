@@ -126,6 +126,8 @@ jobs:
                 -v "$PWD/deploy/test-linux-install.sh:/test.sh:ro" "mili-qa:$distro" sh /test.sh "$edition"
             done
           done
+      - name: Exercise the first-run wizard, login URLs and busy certificate ports
+        run: python3 deploy/test-first-run.py dist/mili-release docker-context/amd64/sing-box mili-qa:alpine
       - name: Package and smoke-test the full Docker image
         run: |
           sh deploy/package-docker.sh

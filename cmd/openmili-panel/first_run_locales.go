@@ -1,0 +1,13 @@
+package main
+
+type setupLabels struct{ intro, host, port, path, user, password, repeat, https, domain string }
+
+var setupTranslations = map[string]setupLabels{
+	"zh-CN": {"首次设置 · 不确定就按回车，安装完成后请保存登录信息。", "1/6 服务器域名或 IP（回车自动识别）", "2/6 面板端口（回车随机选择空闲端口）", "3/6 网址后缀，例如 /myadmin（回车随机）", "4/6 管理员账号（回车随机）", "5/6 管理员密码（输入时隐藏，回车随机）", "    再次输入密码", "6/6 自动申请 HTTPS 证书？需要已解析的域名 [y/N]", "    请输入已解析到本机的域名（回车跳过）"},
+	"zh-TW": {"首次設定 · 按 Enter 使用預設值，完成後請儲存登入資訊。", "1/6 伺服器網域或 IP（自動偵測）", "2/6 面板連接埠（隨機）", "3/6 網址後綴，例如 /myadmin（隨機）", "4/6 管理員帳號（隨機）", "5/6 密碼（隱藏輸入，直接按 Enter 隨機產生）", "    再次輸入密碼", "6/6 自動申請 HTTPS 憑證？需要已解析的網域 [y/N]", "    請輸入已解析的網域（按 Enter 跳過）"},
+	"en-US": {"First setup · Press Enter for defaults. Save your login details at the end.", "1/6 Server domain or IP (auto-detect)", "2/6 Panel port (random free port)", "3/6 Login path such as /myadmin (random)", "4/6 Administrator username (random)", "5/6 Password (hidden, Enter to generate)", "    Repeat password", "6/6 Request an HTTPS certificate for a domain pointing here? [y/N]", "    Domain pointing to this server (Enter to skip)"},
+	"ja-JP": {"初期設定 · Enter で既定値を使用します。最後にログイン情報を保存してください。", "1/6 ドメインまたは IP（自動）", "2/6 ポート（ランダム）", "3/6 ログインパス（ランダム）", "4/6 管理者名（ランダム）", "5/6 パスワード（非表示、Enter で生成）", "    もう一度入力", "6/6 このサーバー用の HTTPS 証明書を申請しますか？ [y/N]", "    設定済みのドメイン（Enter でスキップ）"},
+	"ko-KR": {"처음 설정 · Enter로 기본값을 사용하세요. 로그인 정보를 저장하세요.", "1/6 도메인 또는 IP (자동)", "2/6 포트 (무작위)", "3/6 로그인 경로 (무작위)", "4/6 관리자 계정 (무작위)", "5/6 비밀번호 (숨김, Enter로 생성)", "    비밀번호 확인", "6/6 HTTPS 인증서를 신청할까요? [y/N]", "    도메인 (Enter로 건너뛰기)"},
+	"ru-RU": {"Первый запуск · Enter оставляет значения по умолчанию. Сохраните данные для входа.", "1/6 Домен или IP (автоматически)", "2/6 Порт (случайный)", "3/6 Путь входа (случайный)", "4/6 Имя администратора (случайное)", "5/6 Пароль (скрыт, Enter для генерации)", "    Повторите пароль", "6/6 Получить сертификат HTTPS? [y/N]", "    Домен сервера (Enter для пропуска)"},
+	"es-ES": {"Configuración inicial · Pulsa Intro para usar los valores predeterminados. Guarda los datos de acceso.", "1/6 Dominio o IP (automático)", "2/6 Puerto (aleatorio)", "3/6 Ruta de acceso (aleatoria)", "4/6 Usuario administrador (aleatorio)", "5/6 Contraseña (oculta, Intro para generar)", "    Repite la contraseña", "6/6 ¿Solicitar certificado HTTPS? [y/N]", "    Dominio del servidor (Intro para omitir)"},
+}

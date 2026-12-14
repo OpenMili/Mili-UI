@@ -54,7 +54,7 @@
 
   set --
   if [ "$mode" != --docker ]; then
-    set -- --lang zh-CN --version "$tag"
+    set -- --version "$tag"
     if [ -n "$mode" ]; then set -- "$@" "$mode"; fi
   fi
   if [ -n "$repair" ]; then set -- "$@" --menu-only; fi

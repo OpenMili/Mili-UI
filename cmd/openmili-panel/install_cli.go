@@ -22,6 +22,8 @@ import (
 
 func runInstallOperation(cfg config.Config) (bool, error) {
 	switch {
+	case cfg.InitPanel:
+		return true, initializePanel(cfg)
 	case cfg.CheckPort != 0:
 		return true, checkTCPPort(cfg.CheckPort)
 	case cfg.RegisterInstall != "":
@@ -108,7 +110,7 @@ func verifyAdminFromReader(st *store.Store, input io.Reader) error {
 }
 
 func enablePanelHTTPS(cfg config.Config, st *store.Store) error {
-	if cfg.ConfigFile == "" {
+	if cfg.ConfigFile == "" && os.Getenv("MILI_CONTAINER") != "1" {
 		return errors.New("a configuration file is required to save the HTTPS listener")
 	}
 	domain, err := certs.NormalizeCertificateDomain(cfg.IssuePanelCert)
@@ -162,7 +164,11 @@ func enablePanelHTTPS(cfg config.Config, st *store.Store) error {
 	if port != currentPort {
 		tlsAddress = ":" + strconv.Itoa(port)
 	}
-	if err := writeTLSListen(cfg.ConfigFile, tlsAddress); err != nil {
+	if cfg.ConfigFile == "" {
+		if err := writeSetupFile(cfg.DataDir, config.ContainerTLSFile, fmt.Sprintf("tls_listen: %q\n", tlsAddress)); err != nil {
+			return err
+		}
+	} else if err := writeTLSListen(cfg.ConfigFile, tlsAddress); err != nil {
 		return err
 	}
 	settings.PanelCertID = &cert.ID

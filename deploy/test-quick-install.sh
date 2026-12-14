@@ -50,10 +50,10 @@ check_args() {
   rm "$fixture/result"
   [ -z "$(ls -A "$TMPDIR")" ]
 }
-check_args 'install.sh|--lang zh-CN --version v1.2.3'
-check_args 'install.sh|--lang zh-CN --version v1.2.3 --lite' --lite
+check_args 'install.sh|--version v1.2.3'
+check_args 'install.sh|--version v1.2.3 --lite' --lite
 check_args 'install-docker.sh|' --docker
-check_args 'install.sh|--lang zh-CN --version v1.2.3 --menu-only' --menu-only
+check_args 'install.sh|--version v1.2.3 --menu-only' --menu-only
 check_args 'install-docker.sh|--menu-only' --docker --menu-only
 printf 'terminal input\n' | sh -c "$(cat install.sh)" sh --lite >/dev/null
 grep -Fq ' --lite|terminal input' "$fixture/result"

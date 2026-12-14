@@ -21,17 +21,23 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
-export MILI_NETWORK=none MILI_VOLUME="$volume" MILI_CONTAINER_NAME="$name" MILI_BIN_DIR="$work/bin"
+export MILI_AUTO=1 MILI_NETWORK=none MILI_VOLUME="$volume" MILI_CONTAINER_NAME="$name" MILI_BIN_DIR="$work/bin"
 export MILI_PORT=19866 MILI_IMAGE="$ref" MILI_PULL=never PATH="$work/bin:$PATH"
 mkdir bin
 docker tag "$source" "$ref"
 if sh "$installer" --menu-only >/dev/null 2>&1;then exit 1;fi
 sh "$installer" >first.log
-password=$(awk '/^初始密码 /{print $NF}' first.log)
+password=$(awk '/^  管理员密码 /{print $NF}' first.log)
+grep -q '管理员账号  mili_' first.log
+grep -q '面板地址  http://127.0.0.1:19866/' first.log
 [ -n "$password" ] && [ -x bin/mili ] && [ -x bin/mili-docker ]
 old=$(docker inspect -f '{{.Id}}' "$name")
 verify_password() { printf '%s\n' "$1" | docker exec -i "$name" openmili-panel --verify-admin-password; }
 verify_password "$password"
+login_url=$(awk '/^  面板地址 / {print $NF}' first.log)
+docker exec "$name" wget -qO- "$login_url" | grep -F 'id="root"' >/dev/null
+if docker logs "$name" 2>&1 | grep -Fq "$password"; then exit 1;fi
+if grep -Fq "$password" bin/mili-docker; then exit 1;fi
 sh "$installer" --menu-only >/dev/null
 [ "$old" = "$(docker inspect -f '{{.Id}}' "$name")" ]
 if MILI_VOLUME=unrelated sh "$installer" --menu-only >/dev/null 2>&1; then exit 1;fi
@@ -67,7 +73,8 @@ docker commit -c 'LABEL io.openmili.qa=next' "$fixture" "$ref" >/dev/null
 mili update --yes
 [ "$old" != "$(docker inspect -f '{{.Id}}' "$name")" ]
 verify_password "$password"
-if printf 'incorrect\ny\n' | mili uninstall >/dev/null 2>&1;then exit 1;fi
+printf '\n' | mili uninstall >/dev/null 2>&1
+[ -x bin/mili ]
 verify_password "$password"
 # Simulate an existing Linux command. Repairing and removing the Docker menu must leave it alone.
 rm bin/mili
@@ -75,10 +82,10 @@ printf '#!/bin/sh\necho native\n' >bin/mili
 chmod +x bin/mili
 sh "$installer" --menu-only >/dev/null
 [ "$(mili)" = native ]
-printf '%s\ny\n' "$password" | mili-docker uninstall
+printf 'y\n' | mili-docker uninstall
 [ "$(mili)" = native ] && [ ! -e bin/mili-docker ]
 docker volume inspect "$volume" >/dev/null
 sh "$installer" >again.log
-if grep -q '初始密码' again.log;then exit 1;fi
+if grep -q '^  管理员密码 ' again.log;then exit 1;fi
 verify_password "$password"
-echo 'Host menu, recovery, password confirmation, command coexistence and data reuse OK'
+echo 'Host menu, recovery, uninstall confirmation, command coexistence and data reuse OK'

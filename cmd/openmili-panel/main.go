@@ -267,7 +267,8 @@ func runCLIAction(cfg config.Config, st *store.Store) bool {
 		return true
 	}
 	if cfg.ShowInfo {
-		fmt.Printf("EDITION=%s\n", edition.Name)
+		host, local := panelAddress(savedPanelHost(cfg.DataDir))
+		fmt.Printf("EDITION=%s\nPANEL_HOST=%s\nLOCAL_ADDRESS=%t\n", edition.Name, host, local)
 		s, _ := st.GetSettings()
 		tlsDomain := ""
 		if s.PanelCertID != nil && cfg.TLSListen != "" {

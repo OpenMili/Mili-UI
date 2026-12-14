@@ -69,7 +69,7 @@ func (m *Manager) CollectHostStatus() model.HostStatus {
 		hostname = "openmili-node"
 	}
 
-	v4, v6 := detectLocalPublicIPs()
+	v4, v6 := LocalAddresses()
 	if p := net.ParseIP(v4); (v4 == "" || p == nil || p.IsPrivate() || p.IsLoopback()) && extV4 != "" {
 		v4 = extV4
 	}
@@ -136,7 +136,8 @@ func (m *Manager) CollectHostStatus() model.HostStatus {
 	return st
 }
 
-func detectLocalPublicIPs() (ipv4, ipv6 string) {
+// LocalAddresses prefers a public interface and falls back to a private IPv4 address.
+func LocalAddresses() (ipv4, ipv6 string) {
 	ifaces, err := net.Interfaces()
 	if err != nil {
 		return "", ""

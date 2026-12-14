@@ -43,6 +43,7 @@ export interface UpdateReport {
   repository?: string;
 }
 export interface AuthStatusResponse {
+  language?: string;
   authRequired: boolean;
   authenticated: boolean;
   username?: string;
@@ -185,7 +186,7 @@ export const apiClient = {
   listAuditLogs: () => req<AuditLogEntry[]>('/api/v1/audit'),
   clearAuditLogs: () => req<{ ok: boolean }>('/api/v1/audit', 'DELETE'),
   uninstallStatus: () => req<{ available: boolean }>('/api/v1/system/uninstall'),
-  uninstallPanel: (password: string, purgeData: boolean) => req<{ scheduled: boolean }>('/api/v1/system/uninstall', 'POST', { password, purgeData }),
+  uninstallPanel: (purgeData: boolean, erase: string) => req<{ scheduled: boolean }>('/api/v1/system/uninstall', 'POST', { confirm: true, purgeData, erase: purgeData ? erase : '' }),
   exportBackup: () => req<unknown>('/api/v1/backup/export'),
   importBackup: (raw: unknown) => req<{ ok: boolean }>('/api/v1/backup/import', 'POST', { raw }),
   sendTestAlert: (override?: { telegramEnabled?: boolean; telegramBotToken?: string; telegramChatId?: string; webhookUrl?: string }) =>

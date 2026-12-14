@@ -41,9 +41,10 @@ export function SettingsPage() {
   const [tab, setTab] = usePageTab(SETTINGS_TABS);
   const [uninstallAvailable, setUninstallAvailable] = useState(false);
   const [uninstallOpen, setUninstallOpen] = useState(false);
-  const [uninstallPassword, setUninstallPassword] = useState('');
+  const [uninstallErase, setUninstallErase] = useState('');
   const [uninstallPurge, setUninstallPurge] = useState(false);
   const [uninstallState, setUninstallState] = useState<'idle' | 'sending' | 'scheduled'>('idle');
+  const canUninstall = uninstallState === 'idle' && (!uninstallPurge || uninstallErase === 'DELETE');
   const [uninstallError, setUninstallError] = useState('');
 
   useEffect(() => {
@@ -58,27 +59,27 @@ export function SettingsPage() {
   const closeUninstall = () => {
     if (uninstallState === 'sending') return;
     setUninstallOpen(false);
-    setUninstallPassword('');
+    setUninstallErase('');
     setUninstallPurge(false);
     setUninstallError('');
   };
 
   const confirmUninstall = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (uninstallState !== 'idle' || !uninstallPassword) return;
+    if (!canUninstall) return;
     setUninstallState('sending');
     setUninstallError('');
     try {
-      const result = await apiClient.uninstallPanel(uninstallPassword, uninstallPurge);
+      const result = await apiClient.uninstallPanel(uninstallPurge, uninstallErase);
       if (!result.scheduled) throw new Error(t('settings.uninstallFailed'));
       setUninstallState('scheduled');
     } catch (error) {
       setUninstallState('idle');
       setUninstallError(error instanceof ApiError && error.status === 401
-        ? t('settings.uninstallPasswordError')
+        ? t('settings.uninstallSessionError')
         : error instanceof Error ? error.message : t('settings.uninstallFailed'));
     } finally {
-      setUninstallPassword('');
+      setUninstallErase('');
     }
   };
 
@@ -1171,7 +1172,7 @@ export function SettingsPage() {
           footer={uninstallState === 'scheduled' ? undefined : (
             <>
               <Button variant="secondary" disabled={uninstallState === 'sending'} onClick={closeUninstall}>{t('common.cancel')}</Button>
-              <Button variant="danger" type="submit" form="uninstall-panel-form" disabled={!uninstallPassword || uninstallState === 'sending'}>{t('settings.uninstallTitle')}</Button>
+              <Button variant="danger" type="submit" form="uninstall-panel-form" disabled={!canUninstall}>{t('settings.uninstallTitle')}</Button>
             </>
           )}
         >
@@ -1179,14 +1180,19 @@ export function SettingsPage() {
             <p role="status" className="body-5 text-ink">{t('settings.uninstallScheduled')}</p>
           ) : (
             <form id="uninstall-panel-form" className="space-y-4" onSubmit={confirmUninstall}>
-              <Field id="uninstall-password" label={t('settings.uninstallPassword')}>
-                <input id="uninstall-password" className="om-input" type="password" autoComplete="current-password" autoFocus required
-                  value={uninstallPassword} onChange={(e) => { setUninstallPassword(e.target.value); setUninstallError(''); }} disabled={uninstallState === 'sending'} />
-              </Field>
+              <p className="body-5 text-ink">{t('settings.uninstallDescription')}</p>
               <label className="flex items-center gap-2 body-5 text-ink">
-                <input type="checkbox" checked={uninstallPurge} onChange={(e) => setUninstallPurge(e.target.checked)} disabled={uninstallState === 'sending'} />
+                <input type="checkbox" id="uninstall-purge" checked={uninstallPurge}
+                  onChange={(e) => { setUninstallPurge(e.target.checked); setUninstallErase(''); setUninstallError(''); }}
+                  disabled={uninstallState === 'sending'} />
                 {t('settings.uninstallPurge')}
               </label>
+              {uninstallPurge && (
+                <Field id="uninstall-erase" label={t('settings.uninstallErase')}>
+                  <input id="uninstall-erase" className="om-input" autoComplete="off" placeholder="DELETE"
+                    value={uninstallErase} onChange={(e) => setUninstallErase(e.target.value)} disabled={uninstallState === 'sending'} />
+                </Field>
+              )}
               {uninstallError && <p role="alert" className="caption-4 text-danger">{uninstallError}</p>}
             </form>
           )}

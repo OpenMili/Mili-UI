@@ -13,13 +13,25 @@ cmp mili.sh openmili.sh
 sh ./install.sh --local -y --lang en-US >/tmp/setup.log 2>&1 || { echo 'install failed'; grep -vEi 'password|om_' /tmp/setup.log; exit 1; }
 pass=$(awk '/^  Password / {print $NF}' /tmp/setup.log)
 [ -n "$pass" ]
-url=http://127.0.0.1:8080/api/v1
+user=$(awk '/^  Username / {print $NF}' /tmp/setup.log)
+port=$(awk '/^  HTTP port / {print $3}' /tmp/setup.log)
+path=$(awk '/^  HTTP port / {print $NF}' /tmp/setup.log)
+[ -n "$user" ] && [ "$user" != admin ] && [ -n "$path" ] && [ "$path" != /openmili ] || exit 1
+[ "$port" -ge 10000 ] && [ "$port" -lt 60000 ] || exit 1
+login_url=$(awk '/^  Panel URL / {print $NF}' /tmp/setup.log)
+[ "$login_url" = "http://127.0.0.1:$port$path" ]
+curl --max-time 10 -fsS "$login_url" -o /tmp/login.html
+grep -Fq 'id="root"' /tmp/login.html
+mili info >/tmp/mili-info
+if grep -Fq "$pass" /tmp/mili-info;then exit 1;fi
+grep -Fq "$login_url" /tmp/mili-info
+url=http://127.0.0.1:$port/api/v1
 api() { curl --max-time 20 -fsS -b /tmp/session -H 'Content-Type: application/json' "$@"; }
 check() {
   api "$url/health" | grep -Fq "\"edition\":\"$edition\""
   api "$url/bootstrap" | grep -q '"coreRunning":true'
 }
-printf '{"username":"admin","password":"%s"}' "$pass" | api -c /tmp/session -d @- "$url/auth/login" >/dev/null
+printf '{"username":"%s","password":"%s"}' "$user" "$pass" | api -c /tmp/session -d @- "$url/auth/login" >/dev/null
 check
 mili info | grep "· $edition" >/dev/null
 cmp mili.sh /usr/local/bin/mili
@@ -36,19 +48,21 @@ cmp mili.sh /usr/local/bin/mili
 check
 printf 'm\n0\n' | mili --lang zh-CN | grep '切换语言' >/dev/null
 # A fresh, disposable node and an HTTP server on the container loopback only.
-api -d '{"remark":"smoke-local","protocol":"socks5","ipStack":"v4","listen":"127.0.0.1","port":28081,"credentials":{"authEnabled":true,"username":"local","password":"local-only-check"},"outboundTag":"direct"}' "$url/nodes" >/dev/null
+probe_port=28081
+if [ "$port" = "$probe_port" ]; then probe_port=28082;fi
+api -d '{"remark":"smoke-local","protocol":"socks5","ipStack":"v4","listen":"127.0.0.1","port":'"$probe_port"',"credentials":{"authEnabled":true,"username":"local","password":"local-only-check"},"outboundTag":"direct"}' "$url/nodes" >/dev/null
 flow() {
-  api --noproxy '' --proxy socks5h://127.0.0.1:28081 --proxy-user local:local-only-check "$url/health" | grep -q '"core":"applied"'
+  api --noproxy '' --proxy "socks5h://127.0.0.1:$probe_port" --proxy-user local:local-only-check "$url/health" | grep -q '"core":"applied"'
 }
 flow
-# Port 28081 is the active test node. A failed port change must not apply the
+# Use the occupied test node port. A failed port change must not apply the
 # simultaneously entered path, change the config file, or restart the service.
 cp /etc/openmili-vpn/config.yaml /tmp/previous-config
-printf '12\n28081\n/should-not-apply\n\n0\n' | mili --lang en-US >/tmp/menu.log 2>&1
+printf '12\n%s\n/should-not-apply\n\n0\n' "$probe_port" | mili --lang en-US >/tmp/menu.log 2>&1
 grep -q 'Port unavailable' /tmp/menu.log
 cmp /tmp/previous-config /etc/openmili-vpn/config.yaml
 [ "$(cat /var/lib/openmili-vpn/openmili-panel.pid)" = "$pid" ]
-api "$url/auth/status" | grep -Fq '"webPath":"/openmili"'
+api "$url/auth/status" | grep -Fq "\"webPath\":\"$path\""
 mili restart >/dev/null
 check
 flow
@@ -58,4 +72,15 @@ if [ "$edition" = lite ]; then
   grep -qx 'oom_kill 0' /sys/fs/cgroup/memory.events
 fi
 awk '$1=="anon" || $1=="file" {print $1, $2}' /sys/fs/cgroup/memory.stat
-printf '%s installation, login, proxy and restart OK. Peak bytes: %s\n' "$edition" "$(cat /sys/fs/cgroup/memory.peak)"
+printf '\n' | mili uninstall >/dev/null
+check
+printf 'y\n\n' | mili uninstall >/dev/null
+[ ! -e /usr/local/bin/mili ] && [ -s /var/lib/openmili-vpn/openmili.db ] || exit 1
+# Keeping data and reinstalling must not replace a user's login or reset the path.
+sh ./install.sh --local -y > /tmp/reinstall.log 2>&1
+if grep -Eq '^  (Password|管理员密码) ' /tmp/reinstall.log;then exit 1;fi
+printf '{"username":"%s","password":"%s"}' "$user" "$pass" | api -c /tmp/session -d @- "$url/auth/login" >/dev/null
+api "$url/auth/status" | grep -Fq "\"webPath\":\"$path\""
+check
+flow
+printf '%s installation, login, proxy, restart and confirmed removal OK. Peak bytes: %s\n' "$edition" "$(cat /sys/fs/cgroup/memory.peak)"
