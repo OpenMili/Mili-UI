@@ -1,0 +1,95 @@
+name: Release & Test
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.10.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build and audit frontend
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm audit --audit-level high
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - name: Install and verify the latest stable sing-box
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/SagerNet/sing-box/releases/latest > "$RUNNER_TEMP/sing-box.json"
+          tag=$(jq -er 'select(.prerelease == false and .draft == false) | .tag_name | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))' "$RUNNER_TEMP/sing-box.json")
+          folder="sing-box-${tag#v}-linux-amd64"
+          asset="$folder.tar.gz"
+          digest=$(jq -er --arg asset "$asset" '[.assets[] | select(.name == $asset)] | select(length == 1) | .[0].digest | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/sing-box.json")
+          curl -fLsS --retry 3 "https://github.com/SagerNet/sing-box/releases/download/$tag/$asset" -o "$RUNNER_TEMP/$asset"
+          (cd "$RUNNER_TEMP" && printf '%s  %s\n' "${digest#sha256:}" "$asset" | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP" "$folder/sing-box"
+          echo "OPENMILI_TEST_SINGBOX=$RUNNER_TEMP/$folder/sing-box" >> "$GITHUB_ENV"
+      - name: Run tests, race detector, and vulnerability scan
+        run: |
+          go vet ./...
+          go test -race ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+          sh -n deploy/install.sh
+          sh -n deploy/openmili.sh
+          bash deploy/test-release-checks.sh
+      - name: Build release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VERSION: ${{ github.ref_name }}
+          PANEL_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p dist
+          for target in amd64 arm64 386 armv7; do
+            arch=$target
+            if [ "$target" = armv7 ]; then arch=arm; fi
+            for app in openmili-panel openmili-partner-hub; do
+              CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOARM=7 go build -trimpath -ldflags="-s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$VERSION -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$PANEL_REPO" -o "dist/$app-linux-$target" "./cmd/$app"
+            done
+          done
+          cp deploy/openmili.sh deploy/install.sh dist/
+          printf '%s\n' "$VERSION" > dist/version.txt
+          (cd dist && sha256sum openmili-*-linux-* openmili.sh install.sh version.txt > checksums.txt && sha256sum -c checksums.txt)
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - run: cd dist && sha256sum -c checksums.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true

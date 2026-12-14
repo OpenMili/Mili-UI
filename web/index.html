@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+        var l = localStorage.getItem('openmili-locale');
+        if (l === 'zh-CN' || l === 'zh-TW' || l === 'en-US' || l === 'ja-JP' || l === 'ru-RU') {
+          document.documentElement.lang = l;
+        }
+      } catch (e) {}
+    </script>
+    <title>OpenMili VPN · Linux 多协议节点与出站控制面板</title>
+    <meta
+      name="description"
+      content="面向 Linux 服务器的轻量级 Go + sing-box 多协议代理与原生 VPN 管理面板，内置免费出站矩阵与住宅 IP 供应商集市。"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

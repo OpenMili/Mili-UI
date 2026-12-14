@@ -1,0 +1,538 @@
+/* Select menus use the same palette as the surrounding panel, including inside <dialog>. */
+.om-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+  text-align: start;
+  vertical-align: middle;
+  min-height: 36px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    border-color 150ms;
+}
+.om-select .om-select-value {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.om-select svg {
+  flex: none;
+}
+.om-select-chevron {
+  color: var(--text-muted);
+  transition:
+    transform 160ms var(--ease-out-expo),
+    color 160ms;
+}
+.om-select[aria-expanded='true'] .om-select-chevron {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+.om-select.om-input:focus:not(:focus-visible):not([aria-expanded='true']) {
+  box-shadow: none;
+  border-color: var(--border-strong);
+}
+.om-select:not(:disabled):not([aria-expanded='true']):hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border-strong));
+}
+.om-select[aria-expanded='true'],
+.om-select:focus-visible,
+.om-date:focus-within {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.om-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.om-select.om-language {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+  gap: 9px;
+}
+.om-select.om-language .om-select-value {
+  min-width: 2.2em;
+  text-align: center;
+}
+.om-popup {
+  position: fixed;
+  z-index: 90;
+  inset: auto;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  padding: 5px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow:
+    0 12px 34px rgb(11 18 44 / 0.16),
+    0 3px 7px rgb(9 17 40 / 0.06);
+  font: 500 14px/1.45 var(--font-sans);
+  text-align: start;
+  overflow: hidden;
+  isolation: isolate;
+  animation: om-popup-open 0.14s var(--ease-out-expo);
+  transform-origin: center top;
+}
+.om-popup[data-side='top'] {
+  transform-origin: center bottom;
+}
+@keyframes om-popup-open {
+  from {
+    opacity: 0.35;
+    transform: scale(0.984);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.om-popup .om-options {
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  outline: none;
+}
+.om-option {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 9px 12px;
+  min-height: 38px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 110ms,
+    color 110ms;
+}
+.om-option + .om-option {
+  margin-top: 2px;
+}
+.om-option > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.om-option svg {
+  flex: none;
+  color: var(--accent);
+}
+.om-option[data-active] {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.om-option[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.om-option[aria-selected='true'][data-active] {
+  background: color-mix(in srgb, var(--accent) 6%, var(--accent-soft));
+}
+.om-option[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+.om-language-popup {
+  width: 182px;
+}
+.om-language-popup .om-option {
+  min-height: 40px;
+}
+.om-popup-search {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  padding: 6px 10px 10px;
+  margin: 2px 1px 5px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+.om-popup-search svg {
+  flex: none;
+}
+.om-popup-search input {
+  background: transparent;
+  color: var(--text-primary);
+  border: 0;
+  width: 0;
+  flex: 1;
+  padding: 0;
+  line-height: 1.6;
+}
+.om-popup-search input:focus {
+  outline: none;
+}
+.om-popup-search:focus-within svg {
+  color: var(--accent);
+}
+.om-popup-empty {
+  font-size: 13px;
+  padding: 20px 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+/* Keep native input semantics and validation, replace OS-specific chrome only. */
+input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.035);
+  transition:
+    border-color 0.14s,
+    background-color 0.14s;
+}
+input[type='checkbox']:not(:disabled):hover {
+  border-color: var(--accent);
+}
+input[type='checkbox']:checked,
+input[type='checkbox']:indeterminate {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+}
+/* The mark must not change the baseline of labels or table headers. */
+input[type='checkbox']:is(:checked, :indeterminate)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+input[type='checkbox']:checked::after {
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+input[type='checkbox']:indeterminate::after {
+  width: 9px;
+  height: 2px;
+  border: none;
+  background: white;
+  border-radius: 2px;
+  transform: none;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.om-input[type='number'] {
+  appearance: textfield;
+}
+.om-input[type='number']::-webkit-inner-spin-button,
+.om-input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.om-input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+  background: var(--text-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 4 8 8m0-8-8 8' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+@media (max-width: 760px) {
+  .om-select.om-language {
+    justify-content: center;
+    gap: 0;
+  }
+  .om-language .om-select-value,
+  .om-language .om-select-chevron {
+    display: none;
+  }
+  .om-select.om-language[aria-expanded='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .om-select.om-input {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .om-popup-search input {
+    font-size: 16px;
+  }
+  .om-popup .om-option {
+    min-height: 44px;
+  }
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+  }
+}
+.om-date {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  min-height: 36px;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.om-date:has([aria-invalid='true']) {
+  border-color: var(--danger);
+}
+.om-date input {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  background: transparent;
+}
+.om-date input:focus-visible {
+  outline: 0;
+}
+.om-date > button {
+  color: var(--text-muted);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+.om-date > button:hover,
+.om-date > button[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.om-calendar {
+  width: 302px;
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.om-calendar > * {
+  flex: none;
+}
+.om-calendar button {
+  border-radius: 8px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-weight: 520;
+}
+.om-calendar button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.om-calendar button:disabled {
+  opacity: 0.42;
+}
+.om-month,
+.om-calendar-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.om-month button {
+  width: 28px;
+}
+.om-month strong {
+  font-weight: 620;
+  font-size: 14px;
+  text-align: center;
+  flex: 1;
+}
+.om-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.om-calendar-grid span {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  padding-block: 6px;
+}
+.om-calendar-grid button {
+  position: relative;
+  min-height: 32px;
+}
+.om-calendar-grid button[data-outside] {
+  color: var(--text-muted);
+  opacity: 0.64;
+}
+.om-calendar-grid button[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.om-calendar-grid button[aria-pressed='true'] {
+  color: var(--brand-on-primary);
+  background: var(--brand-primary);
+  opacity: 1;
+}
+.om-calendar-grid button:focus-visible {
+  outline-offset: -2px;
+}
+.om-calendar-foot {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+.om-calendar-foot button {
+  padding-inline: 9px;
+  font-size: 13px;
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .om-date {
+    min-height: 42px;
+  }
+  .om-date input {
+    font-size: 16px;
+  }
+  .om-calendar-grid button {
+    min-height: 34px;
+  }
+}
+
+.om-more {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  flex: none;
+}
+.om-more:hover,
+.om-more[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.om-actions {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.om-actions button {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+  flex: none;
+  color: var(--text-primary);
+  padding: 9px 12px;
+  border-radius: 8px;
+  min-height: 38px;
+}
+.om-actions button svg {
+  flex: none;
+}
+.om-actions button[data-tone='warning'] {
+  color: var(--warning);
+}
+.om-actions button[data-tone='danger'] {
+  position: relative;
+  color: var(--danger);
+  margin-top: 9px;
+}
+.om-actions button[data-tone='danger']::before {
+  content: '';
+  position: absolute;
+  inset: -5px 6px auto;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.om-actions button:hover,
+.om-actions button:focus-visible {
+  background: var(--bg-hover);
+  outline-offset: -2px;
+}
+.om-actions button[data-tone='danger']:hover,
+.om-actions button[data-tone='danger']:focus-visible {
+  background: var(--danger-soft);
+}
+.om-share-format > summary,
+.om-credentials details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.om-share-format > summary::-webkit-details-marker,
+.om-credentials details > summary::-webkit-details-marker {
+  display: none;
+}
+.om-share-format > summary::before,
+.om-credentials details > summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  flex: none;
+  margin: 0 4px 0 2px;
+  transform: rotate(-45deg);
+  transition: transform 160ms;
+}
+.om-share-format[open] > summary::before,
+.om-credentials details[open] > summary::before {
+  transform: rotate(45deg);
+}
+@media (max-width: 760px) {
+  .om-actions button {
+    min-height: 44px;
+  }
+  .om-more {
+    height: 40px;
+    width: 38px;
+  }
+}
+
+@media (forced-colors: active) {
+  .om-select:focus-visible,
+  .om-option[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .om-option[aria-selected='true'] {
+    color: Highlight;
+  }
+  input[type='checkbox'] {
+    appearance: auto;
+  }
+}

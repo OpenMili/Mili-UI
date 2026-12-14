@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>{{.Name}} · OpenMili VPN</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f5f7fc;--card:#fff;--ink:#17213b;--muted:#566580;--line:#dfe5f0;--accent:#5345db;--soft:#efeeff}
+    @media(prefers-color-scheme:dark){:root{--bg:#0e111c;--card:#171c2b;--ink:#edf0ff;--muted:#a8b6d0;--line:#2d374f;--accent:#b3abff;--soft:#2a294c}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+    main{max-width:640px;padding:clamp(14px,4vw,38px) 16px;margin:auto}header,section,article{margin-bottom:16px}
+    header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}i{font-style:normal;border-radius:11px;color:white;background:#6254eb;display:grid;place-items:center;width:34px;height:34px}
+    article,section{padding:clamp(16px,4vw,26px);background:var(--card);border:1px solid var(--line);border-radius:20px}
+    h1,h2,p{margin:0;overflow-wrap:anywhere}h1{font-size:21px}h2{font-size:17px}small,p,footer,summary{color:var(--muted);font-size:13px}
+    strong{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin:8px 0 0}
+    progress{width:100%;accent-color:var(--accent);height:10px}.info,.devices{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:14px;align-items:center;justify-content:space-between}
+    .devices{justify-content:flex-start;gap:5px}button{cursor:pointer;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:7px 10px;min-height:38px}
+    button:hover{background:var(--bg)}button[aria-pressed=true]{color:var(--accent);background:var(--soft);font-weight:600}
+    #lang{margin-left:auto;color:var(--accent);border-color:var(--line)}#copy{background:#594be3;color:white;min-height:46px;font-size:15px;width:100%;font-weight:600}
+    #url{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:10px;margin-top:10px;border-radius:10px}
+    ol{list-style:none;padding:0;counter-reset:steps;display:grid;gap:10px;margin:17px 0;font-size:14px}li{display:flex;align-items:baseline;gap:10px;counter-increment:steps}li:before{content:counter(steps);color:var(--accent);background:var(--soft);border-radius:50%;width:22px;flex:none;text-align:center;font-weight:600}
+    details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}summary{cursor:pointer}details div{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;font-size:13px}details button,a{color:var(--accent);min-height:36px;display:inline-flex;align-items:center}details button{margin-left:auto}a{text-decoration:none}a:hover{text-decoration:underline}
+    footer{text-align:center}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @media(max-width:480px){.devices{gap:4px}.devices button{padding:6px 7px;flex:auto}details div>span{width:100%}details button{margin-left:0;background:var(--soft)}details div{justify-content:space-between}}
+  </style>
+</head>
+<body>
+<main>
+  <header><i aria-hidden="true">M</i> OpenMili VPN <button type="button" id="lang">English</button></header>
+  <article>
+    <h1>{{.Name}}</h1>
+    {{if .Limited}}<strong><span data-en="Remaining">剩余</span> {{.Balance}}</strong>
+    <progress max="100" value="{{.Percent}}" aria-label="Usage"></progress>{{else}}<strong data-en="Unlimited traffic">不限流量</strong>{{end}}
+    <p><span data-en="Used">已用</span> {{.Usage}} · {{.Count}} <span data-en="enabled lines">条已启用线路</span></p>
+    <div class="info"><small>{{if .Until}}<span data-en="Valid through">有效期至</span> {{.Until}}{{else}}<span data-en="No expiry">长期有效</span>{{end}}</small>{{if .Reset}}<small><span data-en="Next reset">下次重置</span> {{.Reset}}</small>{{end}}</div>
+  </article>
+  <section>
+    <h2 data-en="Import your subscription">导入订阅</h2>
+    <div class="devices" role="group" aria-label="Device">
+     <button type="button">iOS</button><button type="button">Android</button><button type="button">Windows</button><button type="button">macOS</button><button type="button">Linux</button>
+    </div>
+    <ol><li id="start">打开设备上的订阅客户端。</li><li id="add">复制订阅链接，在客户端中选择添加订阅。</li><li id="finish">粘贴链接，保存后更新订阅。</li></ol>
+    <button type="button" id="copy" aria-live="polite" data-copy="">复制订阅链接</button>
+    <input aria-label="Subscription URL" id="url" hidden readonly>
+    <details><summary data-en="Choose a format or download a file">选择客户端格式或下载配置</summary>
+      <div><span>Clash / Mihomo · YAML</span><button type="button" data-copy="clash" data-en="Copy link">复制链接</button><a href="?target=clash" download="profile.yaml" data-en="Download ↓">下载 ↓</a></div>
+      <div><span>sing-box · JSON</span><button type="button" data-copy="singbox" data-en="Copy link">复制链接</button><a href="?target=singbox" download="profile.json" data-en="Download ↓">下载 ↓</a></div>
+      <div><span>V2Ray · Base64</span><button type="button" data-copy="v2ray" data-en="Copy link">复制链接</button><a href="?target=v2ray" download="profile.txt" data-en="Download ↓">下载 ↓</a></div>
+    </details>
+  </section>
+  <footer data-en="Keep this link private. Anyone with it can use your subscription.">链接相当于访问密码，请勿公开分享。</footer>
+</main>
+<script>
+  const byId=id=>document.getElementById(id);
+  const ua=navigator.userAgent;
+  let english=!navigator.language.toLowerCase().startsWith('zh');
+  let device=/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'iOS':/Windows/i.test(ua)?'Windows':/Mac/i.test(ua)?'macOS':'Linux';
+  const clients={iOS:'sing-box / Stash',Android:'sing-box / v2rayNG',Windows:'Clash Verge Rev / v2rayN',macOS:'Clash Verge Rev / sing-box',Linux:'Mihomo / sing-box'};
+  const buttons=document.querySelectorAll('[data-copy]');
+  const field=byId('url');
+  const devices=document.querySelectorAll('.devices button');
+  const translate=(zh,en)=>english?en:zh;
+  let timer;
+  function resetCopy(){
+    clearTimeout(timer);
+    field.hidden=true;field.value='';
+    for(const button of buttons) button.textContent=button.dataset.copy?translate('复制链接','Copy link'):translate('复制订阅链接','Copy subscription link');
+  }
+  function render(){
+    document.documentElement.lang=english?'en':'zh-CN';
+    byId('lang').textContent=english?'简体中文':'English';
+    for(const node of document.querySelectorAll('[data-en]')){
+      node.dataset.zh=node.dataset.zh||node.textContent;
+      node.textContent=translate(node.dataset.zh,node.dataset.en);
+    }
+    for(const button of devices)button.setAttribute('aria-pressed',String(button.textContent===device));
+    byId('start').textContent=translate('打开 '+device+' 客户端，例如 '+clients[device]+'。','Open a '+device+' client such as '+clients[device]+'.');
+    const mobile=device==='Android'||device==='iOS';
+    byId('add').textContent=mobile?translate('复制下方链接，在客户端点“＋”，选择从剪贴板或网址导入。','Copy the link. Tap + in your client and import from the clipboard or a URL.'):translate('复制下方链接，打开客户端的订阅或配置页，选择从网址导入。','Copy the link. In your client, open subscriptions or profiles and import from a URL.');
+    byId('finish').textContent=translate('粘贴后保存，更新订阅。若客户端要求指定格式，请在下方选择。','Paste, save, and refresh. If your client needs a specific format, select it below.');
+    resetCopy();
+  }
+  for(const button of devices)button.onclick=()=>{device=button.textContent;render()};
+  byId('lang').onclick=()=>{english=!english;render()};
+  for(const button of buttons)button.onclick=async()=>{
+    resetCopy();
+    const target=button.dataset.copy;
+    const url=location.origin+location.pathname+(target?'?target='+target:'');
+    try{await navigator.clipboard.writeText(url);button.textContent=translate('已复制','Copied');timer=setTimeout(resetCopy,2300)}
+    catch{button.textContent=translate('请手动复制','Copy manually');button.after(field);field.hidden=false;field.value=url;field.select()}
+  };
+  render();
+</script>
+</body>
+</html>

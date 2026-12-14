@@ -1,0 +1,186 @@
+// pnpm --dir web test:sidebar [path-to-panel-binary]
+// Starts a separate loopback-only panel. Never uses a running installation's database.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+const { spawn, spawnSync } = require('node:child_process');
+const { once } = require('node:events');
+const fs = require('node:fs/promises');
+const net = require('node:net');
+const path = require('node:path');
+const os = require('node:os');
+const { setTimeout: delay } = require('node:timers/promises');
+async function freePort() {
+  const s = net.createServer();
+  s.listen(0, '127.0.0.1');
+  await once(s, 'listening');
+  const port = s.address().port;
+  await new Promise((resolve) => s.close(resolve));
+  return port;
+}
+async function check(browser, origin, password) {
+  const out = process.argv[3];
+  for (const [width, height, theme] of [
+    [1088, 848, 'dark'],
+    [390, 820, 'light'],
+    [1024, 600, 'light'],
+    [320, 560, 'dark'],
+  ]) {
+    const mobile = width < 1024;
+    const p = await browser.newPage({
+      locale: 'zh-CN',
+      viewport: { width, height },
+      isMobile: mobile,
+      hasTouch: mobile,
+      colorScheme: theme,
+    });
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.setDefaultTimeout(6000);
+    await p.addInitScript(() => localStorage.setItem('openmili-locale', 'zh-CN'));
+    const open = async () => {
+      if (mobile) await p.locator('header .om-menu').click();
+      await p.locator('.om-side-footer:visible').waitFor();
+    };
+    try {
+      const status = await (await p.request.get(origin + '/api/v1/auth/status')).json();
+      assert(status.authRequired && !status.authenticated);
+      await p.goto(origin + status.webPath);
+      await p.fill('#login-user', 'admin');
+      await p.fill('#login-pass', password);
+      await p.locator('.om-login-form button[type=submit]').click();
+      await p.locator('main .om-tab').first().waitFor();
+      await open();
+      const card = p.locator('.om-side-footer:visible');
+      assert.equal(await p.locator('.om-sidebar-content .om-host-button').count(), 1);
+      assert.equal(await p.locator('.om-sidebar-content > .om-host-button').count(), 0);
+      assert.equal(await card.locator('.om-mini-row').count(), 3);
+      assert.equal(await card.locator('.om-side-account').count(), 1);
+      assert.equal(await card.locator('.om-account-open strong').innerText(), 'admin');
+      assert(
+        await card.evaluate(
+          (el) => el.previousElementSibling.tagName === 'NAV' && el.scrollWidth <= el.clientWidth + 1,
+        ),
+      );
+      await card.locator('.om-mini-row').first().click();
+      await p.locator('dialog[open] #choose-core-version').waitFor();
+      await p.keyboard.press('Escape');
+      await p.locator('.om-update-box').waitFor({ state: 'hidden' });
+      await open();
+      await card.locator('.om-account-open').click();
+      await p.waitForURL('**/settings?tab=security');
+      await p.locator('main .om-tab').first().waitFor();
+      await open();
+      await p.evaluate(() => document.fonts.ready);
+      const position = await card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return {
+          bottom: window.innerHeight - box.bottom,
+          scroll: el.closest('aside').scrollHeight - window.innerHeight,
+          top: box.top,
+          nav: el.previousElementSibling.getBoundingClientRect().bottom,
+        };
+      });
+      assert(position.top > position.nav, 'account card covers navigation');
+      if (height >= 600) assert(position.bottom >= 0 && position.bottom <= 26, JSON.stringify(position));
+      if (out) {
+        if (width === 1088)
+          await card
+            .locator('.om-mini-row')
+            .first()
+            .locator('span')
+            .last()
+            .filter({ hasText: '%' })
+            .waitFor({ timeout: 3500 })
+            .catch(() => {});
+        await p.screenshot({ path: path.join(out, 'sidebar-' + width + '.png'), animations: 'disabled' });
+        await card.screenshot({ path: path.join(out, 'card-' + width + '.png'), animations: 'disabled' });
+      }
+      const act = card.getByRole('button', { name: '退出登录', exact: true });
+      const logout = p.waitForResponse(
+        (r) => r.url().endsWith('/auth/logout') && r.request().method() === 'POST',
+      );
+      await act.click();
+      assert.equal((await logout).status(), 200);
+      await p.locator('#login-user').waitFor();
+      assert.equal((await p.request.get(origin + '/api/v1/bootstrap')).status(), 401);
+      await p.reload();
+      await p.locator('#login-user').waitFor();
+      assert.equal(await p.locator('.om-side-footer').count(), 0);
+      assert.deepEqual(errors, []);
+      console.log('Single footer, updates, account, login, logout and reload OK', width, height, position);
+    } finally {
+      await p.close();
+    }
+  }
+}
+(async () => {
+  const bin = path.resolve(
+    process.argv[2] ||
+      path.join(
+        __dirname,
+        '../../bin',
+        process.platform === 'win32'
+          ? 'openmili-panel.exe'
+          : 'openmili-panel-linux-' +
+              { x64: 'amd64', arm64: 'arm64', ia32: '386', arm: 'armv7' }[process.arch],
+      ),
+  );
+  await fs.access(bin);
+  const port = await freePort(),
+    origin = 'http://127.0.0.1:' + port;
+  const parent = await fs.realpath(os.tmpdir()),
+    dir = await fs.mkdtemp(path.join(parent, 'openmili-check-'));
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('OPENMILI_')),
+  );
+  const password = require('node:crypto').randomBytes(18).toString('hex');
+  const init = spawnSync(bin, ['--data-dir', dir, '--set-admin-stdin', 'admin'], {
+    input: password + '\n',
+    cwd: dir,
+    env,
+    windowsHide: true,
+    stdio: ['pipe', 'ignore', 'pipe'],
+  });
+  assert.equal(init.status, 0);
+  const server = spawn(
+    bin,
+    ['--listen', '127.0.0.1:' + port, '--data-dir', dir, '--singbox-bin', path.join(dir, 'no-runtime')],
+    { cwd: dir, env, windowsHide: true, stdio: 'ignore' },
+  );
+  let browser;
+  try {
+    await once(server, 'spawn');
+    for (let i = 0; i < 80; i++) {
+      if (server.exitCode !== null) throw Error('Preview exited');
+      const id = await fs.readFile(path.join(dir, 'openmili-panel.pid'), 'utf8').catch(() => '');
+      if (
+        Number(id) === server.pid &&
+        (await fetch(origin + '/api/v1/health')
+          .then((r) => r.ok)
+          .catch(() => false))
+      )
+        break;
+      if (i === 79) throw Error('Preview not ready');
+      await delay(100);
+    }
+    browser = await chromium.launch({
+      ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+      headless: true,
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+    });
+    await check(browser, origin, password);
+    console.log('Sidebar workflow passed');
+  } finally {
+    await browser?.close();
+    if (server.pid && server.exitCode === null && server.signalCode === null) {
+      const exited = once(server, 'exit');
+      server.kill();
+      await exited;
+    }
+    const safe = await fs.realpath(dir);
+    assert.equal(path.dirname(safe), parent);
+    assert.equal(safe, dir);
+    assert(path.basename(safe).startsWith('openmili-check-'));
+    await fs.rm(safe, { recursive: true, force: true, maxRetries: 3 });
+  }
+})();

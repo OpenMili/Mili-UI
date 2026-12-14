@@ -1,0 +1,291 @@
+.om-release-mark {
+  display: flex;
+  flex: none;
+  color: var(--accent);
+}
+.om-update-box {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.om-release-row,
+.om-release-product,
+.om-version-summary,
+.om-version-actions,
+.om-version-summary span:last-child,
+.om-update-commands,
+.om-update-copy,
+.om-update-actions,
+.om-update-actions button,
+.om-download-actions,
+.om-download-actions button,
+.om-download-actions a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.om-release-row {
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 1.5;
+  min-height: 59px;
+  padding: 12px 0;
+}
+.om-release-row:first-child {
+  padding-top: 0;
+  min-height: 51px;
+}
+.om-release-row + .om-release-row {
+  border-top: 1px solid var(--border-subtle);
+}
+.om-release-row small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.om-release-product {
+  gap: 11px;
+  flex: 1 0 48%;
+}
+.om-release-product strong {
+  font-weight: 650;
+  font-size: 14px;
+}
+.om-release-product i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 11px;
+}
+.om-release-row:nth-child(2) .om-release-product i {
+  color: var(--success);
+  background: var(--success-soft);
+}
+.om-release-state {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-secondary);
+}
+.om-release-state svg {
+  display: inline;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.om-release-row[data-state='available'] .om-release-state {
+  color: var(--accent);
+}
+.om-release-row[data-state='current'] .om-release-state {
+  color: var(--success);
+}
+.om-release-row[data-state='error'] .om-release-state {
+  color: var(--warning);
+}
+.om-version-summary {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  line-height: 1.5;
+  padding: 10px 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.om-version-summary:hover {
+  background: var(--accent-soft);
+}
+.om-version-summary span:last-child {
+  margin-left: auto;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.om-version-picker,
+.om-downloads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.om-version-picker {
+  padding: 13px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+}
+.om-version-picker label {
+  font-weight: 600;
+}
+.om-version-picker .om-input,
+.om-downloads .om-input {
+  background: var(--bg-surface);
+  min-width: 0;
+  width: 100%;
+}
+.om-version-help,
+.om-release-note,
+.om-update-time,
+.om-download-loading {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.om-version-help strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.om-version-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.om-version-actions .om-btn {
+  min-height: 36px;
+  max-width: 100%;
+  white-space: normal;
+}
+.om-update-commands,
+.om-release-note {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.om-update-commands {
+  gap: 3px 8px;
+  flex-wrap: wrap;
+}
+.om-update-copy {
+  text-align: left;
+  min-height: 30px;
+  color: var(--accent);
+  gap: 5px;
+}
+.om-update-copy code {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.om-update-box svg {
+  flex: none;
+}
+.om-update-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  justify-content: space-between;
+  gap: 10px;
+}
+.om-update-actions button,
+.om-download-actions button,
+.om-download-actions a {
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 9px;
+  gap: 6px;
+  line-height: 1.4;
+  font-weight: 550;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.om-update-actions button {
+  padding: 8px 12px;
+  min-height: 39px;
+  max-width: 60%;
+}
+.om-update-actions #download-sources {
+  padding-inline: 7px;
+  margin-left: -5px;
+}
+.om-update-actions #download-sources:hover,
+.om-update-actions #download-sources[aria-expanded='true'],
+.om-download-actions button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.om-update-actions #download-sources[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.om-update-actions #check-updates,
+.om-download-actions a {
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  padding-inline: 14px;
+}
+.om-update-actions #check-updates:hover,
+.om-download-actions a:hover {
+  background: color-mix(in srgb, var(--brand-primary) 92%, black);
+}
+.om-update-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.om-update-time {
+  display: block;
+  padding-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.om-downloads,
+.om-download-loading {
+  margin-top: 12px;
+}
+.om-download-actions {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.om-download-actions span {
+  color: var(--text-muted);
+  font-size: 12px;
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.om-download-actions button {
+  padding-inline: 7px;
+  min-width: 34px;
+  gap: 4px;
+  font-size: 12px;
+}
+.om-download-actions a {
+  padding-inline: 10px;
+}
+@media (max-width: 420px) {
+  .om-release-row {
+    gap: 8px;
+  }
+  .om-release-product {
+    gap: 8px;
+  }
+  .om-release-product i {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .om-release-product strong {
+    font-size: 13px;
+  }
+  .om-update-actions button {
+    gap: 4px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .om-update-actions #check-updates {
+    padding-inline: 10px;
+  }
+  .om-download-actions span {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  .om-download-actions a {
+    margin-left: auto;
+  }
+}

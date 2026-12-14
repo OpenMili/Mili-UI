@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenMili-VPN Multi-Protocol Proxy & Outbound Panel
+After=network-online.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/openmili-vpn
+ExecStart=/opt/openmili-vpn/openmili-panel --config /etc/openmili-vpn/config.yaml
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

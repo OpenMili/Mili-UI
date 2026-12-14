@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+web/node_modules/
+web/dist/
+
+# Go build outputs
+bin/
+dist/
+*.exe
+*.out
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

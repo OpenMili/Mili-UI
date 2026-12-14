@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenMili-VPN Commercial Residential IP Partner Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/openmili-vpn
+ExecStart=/opt/openmili-vpn/openmili-partner-hub --listen :8090
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

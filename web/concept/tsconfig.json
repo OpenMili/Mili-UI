@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": { "resolveJsonModule": true, "tsBuildInfoFile": "../node_modules/.tmp/atlas.tsbuildinfo" },
+  "include": ["./*.tsx", "./*.ts"]
+}
