@@ -17,7 +17,7 @@ verify() {
   for n in $(seq 1 45); do
     if docker exec "$container" wget -q -T 3 -O - http://127.0.0.1:8080/api/v1/health 2>/dev/null | grep -Fq '"core":"applied"'; then
       [ "$(docker exec "$container" openmili-panel --edition)" = full ]
-      docker exec "$container" mili info | grep -q '· full'
+      docker exec "$container" mili info | grep '· full' >/dev/null
       return 0
     fi
     sleep 1

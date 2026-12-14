@@ -512,7 +512,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=root
-WorkingDirectory="${INSTALL_DIR}"
+WorkingDirectory=${INSTALL_DIR}
 ExecStart="${INSTALL_DIR}/openmili-panel" --config "${CONFIG_FILE}"
 Restart=on-failure
 RestartSec=3s

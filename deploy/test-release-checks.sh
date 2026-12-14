@@ -8,6 +8,14 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")"
 printf 'release fixture\n' > "$fixture/source/openmili.sh"
 (cd "$fixture/source" && sha256sum openmili.sh >checksums.txt)
 
+# Verify the exact unit emitted by the installer, including systemd path parsing.
+if command -v systemd-analyze >/dev/null 2>&1; then
+  cp /bin/true "$fixture/openmili-panel"
+  sed -n '/^\[Unit\]$/,/^WantedBy=multi-user.target$/p' install.sh |
+    sed -e 's!${INSTALL_DIR}!'"$fixture"'!g' -e 's!${CONFIG_FILE}!/etc/openmili-vpn/config.yaml!g' > "$fixture/openmili-panel.service"
+  systemd-analyze verify "$fixture/openmili-panel.service"
+fi
+
 # Exercise the installed functions without root or network access.
 curl() {
   local name="${2##*/}"

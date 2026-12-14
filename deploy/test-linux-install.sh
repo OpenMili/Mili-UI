@@ -20,7 +20,7 @@ check() {
 }
 printf '{"username":"admin","password":"%s"}' "$pass" | api -c /tmp/session -d @- "$url/auth/login" >/dev/null
 check
-mili info | grep -q "· $edition"
+mili info | grep "· $edition" >/dev/null
 # A fresh, disposable node and an HTTP server on the container loopback only.
 api -d '{"remark":"smoke-local","protocol":"socks5","ipStack":"v4","listen":"127.0.0.1","port":28081,"credentials":{"authEnabled":true,"username":"local","password":"local-only-check"},"outboundTag":"direct"}' "$url/nodes" >/dev/null
 flow() {
