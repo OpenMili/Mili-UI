@@ -30,11 +30,18 @@
 ## 发布与下载
 
 1. 向 `main` 推送或发起拉取请求会触发 [GitHub Actions](https://github.com/OpenMili/Mili-UI/actions/workflows/release.yml)。工作流编译前端和两个版本，检查漏洞和安装包，执行 Linux 安装及 Docker 重启测试。主分支的构建产物保留 7 天。
-2. 在工作流选择 **Run workflow**，使用 `main` 并填入新的 `vX.Y.Z` 版本即可发布，留空只做构建。也可以直接推送一个新的 `vX.Y.Z` 标签。首次正式发布后 README 的安装命令即可取到文件。
+2. 在工作流选择 **Run workflow**，使用 `main` 并填入新的 `vX.Y.Z` 版本即可发布，留空只做构建。也可以直接推送一个新的 `vX.Y.Z` 标签。README 的安装命令会跟随最新正式发行版。
 3. 验证通过才会发布 GitHub Release。它包含两个版本的面板、管理脚本、Partner Hub、8 个 Linux 安装包、4 个 Docker 镜像包、版本号与 `checksums.txt`。工作流随后把同一批镜像推送到 `ghcr.io/openmili/mili-ui`，合并为多架构版本，最新发行版另有 `latest` 标签。
 4. Docker 脚本默认拉取 GHCR。仓库暂时不可用或需要登录时，脚本改用 GitHub Release，校验镜像后导入。手动导入可使用 `docker load -i mili-docker-linux-amd64.tar.gz`，其他架构替换文件名。Docker 使用主机网络以支持后续新增入站端口。更新前备份卷，使用新镜像重建容器并复用原卷。
 
 Linux 包内的 `install.sh --local` 使用随包面板和菜单。若本机没有 sing-box，仍需联网下载内核。发布文件与清单一起下载后，可在文件所在目录执行 `sha256sum -c checksums.txt --ignore-missing` 校验。打包服务器执行 `make release-linux` 构建两套程序，目标服务器无需编译环境。
+
+## 首次发布与复测
+
+- `v0.1.0` 的 GitHub Actions 编译、Release 和 GHCR 发布均通过，公开地址已验证 Linux 双版本和 Docker 完整版。Docker 验证匿名拉取、首次登录和重启持久化。桌面和手机 6 组浏览器用例验证了更新面板、版本选择和下载地址。
+- 在整机 256 MiB、1 个 CPU、无交换空间的 QEMU 虚拟机上启动 Alpine 3.22.8 和 OpenRC。系统可见约 218 MiB。用 README 命令安装精简版后，完成管理员登录、创建节点、回环转发和服务重启。测试范围为单节点轻负载。
+- 复测发现 OpenRC 返回成功时面板还在启动。`v0.1.1` 让 OpenRC 和 systemd 等到面板就绪才返回。相同虚拟机上复测，重启命令结束时即可转发。
+- GitHub 匿名 API 限流时，先向官方最新发行页核对标签。发布程序把本次验证过的 8 个 sing-box Linux 包的 SHA-256 写入面板并附上 `sing-box-manifest.json`。仅首次安装且用户未指定版本和校验值时，允许在限流且无法核实最新版本时改用本次验证版。指定版本和更新仍需匹配所选版本与校验值。
 
 ## 本地验收
 

@@ -166,6 +166,11 @@ func (c Client) lookup(ctx context.Context, source Source, tag string) (Release,
 		}
 	}
 	data, problem := c.fetch(ctx, endpoint, source.Base == "", 4<<20)
+	if problem == "limited" && source.Base == "" && tag == "latest" {
+		if alt, ok := c.publicLatest(ctx, source.Repo); ok {
+			return alt, ""
+		}
+	}
 	if problem != "" {
 		return release, problem
 	}
@@ -241,6 +246,14 @@ func (c Client) ResolveCore(ctx context.Context, requested, arch, checksum strin
 		}
 	}
 	release, problem := c.lookup(ctx, Source{Repo: CoreRepo}, requested)
+	// Installation alone can use a tested release if the latest tag cannot be
+	// resolved. Never replace a requested exact version or an invalid digest.
+	if problem == "limited" && requested == "latest" && checksum == "" {
+		if alt, ok := bundledCore(); ok && alt.Digest(arch) != "" {
+			fmt.Fprintln(os.Stderr, "GitHub API 限流，使用随面板验证过的 sing-box", alt.Tag)
+			release, problem = alt, ""
+		}
+	}
 	if problem != "" {
 		return "", "", fmt.Errorf("sing-box release lookup failed (%s)", problem)
 	}

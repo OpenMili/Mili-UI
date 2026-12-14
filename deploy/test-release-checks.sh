@@ -32,6 +32,27 @@ for script in install.sh openmili.sh; do
   mv "$fixture/manifest" "$fixture/source/checksums.txt"
 done
 
+# Service launchers can return before the HTTP listener is ready. Never signal
+# success to a caller until readiness has been confirmed.
+(
+  source <(sed -n '/^svc_start() {$/,/^}$/p; /^svc_stop() {$/,/^}$/p; /^svc_restart() {$/,/^}$/p' openmili.sh)
+  SERVICE_NAME=test T_M1=start T_M2=stop T_M3=restart T_FAIL=failed
+  require_root(){ :; }
+  detect_init(){ echo "$init"; }
+  systemctl(){ [ "$1" != stop ]; }
+  rc-service(){ [ "$2" != stop ]; }
+  msg_ok(){ :; }
+  msg_err(){ :; }
+  wait_for_panel(){ [ "$ready" = 1 ]; }
+  for init in openrc systemd; do
+    ready=0
+    if svc_restart || svc_start || svc_stop; then echo "Premature success on $init"; exit 1; fi
+    ready=1
+    svc_start
+    svc_restart
+  done
+)
+
 # Execute only the release functions in a disposable installation. All system
 # service calls and downloads are replaced with local fixtures.
 (

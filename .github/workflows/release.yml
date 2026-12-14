@@ -92,6 +92,10 @@ jobs:
           sha256sum -c checksums.txt
           test "$(./openmili-panel-linux-amd64 --edition)" = full
           test "$(./openmili-panel-lite-linux-amd64 --edition)" = lite
+          jq -e '.assets | length == 8' sing-box-manifest.json
+          for bin in openmili-panel{,-lite}-linux-amd64; do
+            grep -aFq -f sing-box-manifest.json "$bin"
+          done
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Prepare four full images from the checked release
         run: sh deploy/prepare-docker.sh

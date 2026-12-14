@@ -9,6 +9,12 @@ printf '%s\n' "$repo" | grep -Eq '^[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+$' || exit 1
 [ -s web/dist/index.html ] || { echo 'Run pnpm --dir web build first' >&2; exit 1; }
 mkdir -p "$out"
 flags="-s -w -X github.com/openmili/openmili-vpn/internal/config.Version=$version -X github.com/openmili/openmili-vpn/internal/updates.DefaultRepo=$repo"
+manifest=''
+if [ -n "${MILI_CORE_METADATA:-}" ]; then
+  python3 deploy/core-manifest.py "$MILI_CORE_METADATA" "$out/sing-box-manifest.json"
+  manifest=sing-box-manifest.json
+  flags="$flags -X github.com/openmili/openmili-vpn/internal/updates.coreManifest=$(cat "$out/$manifest")"
+fi
 export CGO_ENABLED=0 GOOS=linux GOARM=7
 for arch in amd64 arm64 386 armv7; do
   export GOARCH="$arch"
@@ -20,4 +26,4 @@ for arch in amd64 arm64 386 armv7; do
 done
 cp deploy/install.sh deploy/openmili.sh deploy/install-docker.sh "$out/"
 printf '%s\n' "$version" >"$out/version.txt"
-(cd "$out" && sha256sum openmili-*-linux-* install.sh install-docker.sh openmili.sh version.txt > checksums.txt && sha256sum -c checksums.txt)
+(cd "$out" && sha256sum openmili-*-linux-* install.sh install-docker.sh openmili.sh version.txt $manifest > checksums.txt && sha256sum -c checksums.txt)

@@ -302,7 +302,7 @@ is_panel_running() { panel_pid >/dev/null; }
 wait_for_panel() {
   read_panel_meta
   for attempt in $(seq 1 20); do
-    if curl -fsS --max-time 2 "http://127.0.0.1:$META_PORT/api/v1/health" >/dev/null 2>&1; then
+    if curl -fsS --max-time 2 "http://127.0.0.1:$META_PORT/api/v1/health" 2>/dev/null | grep -Fq '"status":"ok"'; then
       return 0
     fi
     sleep 1
@@ -353,8 +353,8 @@ read_panel_meta() {
 svc_start() {
   require_root || return 1
   case "$(detect_init)" in
-    systemd) systemctl start "$SERVICE_NAME" && msg_ok "$T_M1" || msg_err "$T_FAIL" ;;
-    openrc) rc-service "$SERVICE_NAME" start && msg_ok "$T_M1" || msg_err "$T_FAIL" ;;
+    systemd) systemctl start "$SERVICE_NAME" && wait_for_panel && msg_ok "$T_M1" || { msg_err "$T_FAIL"; return 1; } ;;
+    openrc) rc-service "$SERVICE_NAME" start && wait_for_panel && msg_ok "$T_M1" || { msg_err "$T_FAIL"; return 1; } ;;
     docker) msg_warn "$T_CONTAINER_HINT" ;;
     *)
       if is_panel_running; then msg_ok "$T_RUN"; return 0; fi
@@ -372,8 +372,8 @@ svc_start() {
 svc_stop() {
   require_root || return 1
   case "$(detect_init)" in
-    systemd) systemctl stop "$SERVICE_NAME" && msg_ok "$T_M2" || msg_err "$T_FAIL" ;;
-    openrc) rc-service "$SERVICE_NAME" stop && msg_ok "$T_M2" || msg_err "$T_FAIL" ;;
+    systemd) systemctl stop "$SERVICE_NAME" && msg_ok "$T_M2" || { msg_err "$T_FAIL"; return 1; } ;;
+    openrc) rc-service "$SERVICE_NAME" stop && msg_ok "$T_M2" || { msg_err "$T_FAIL"; return 1; } ;;
     docker) msg_warn "$T_CONTAINER_HINT" ;;
     *)
       running_pid="$(panel_pid)" || { msg_warn "$T_STOP"; return 0; }
@@ -395,8 +395,8 @@ svc_stop() {
 svc_restart() {
   require_root || return 1
   case "$(detect_init)" in
-    systemd) systemctl restart "$SERVICE_NAME" && msg_ok "$T_M3" || { msg_err "$T_FAIL"; return 1; } ;;
-    openrc) rc-service "$SERVICE_NAME" restart && msg_ok "$T_M3" || { msg_err "$T_FAIL"; return 1; } ;;
+    systemd) systemctl restart "$SERVICE_NAME" && wait_for_panel && msg_ok "$T_M3" || { msg_err "$T_FAIL"; return 1; } ;;
+    openrc) rc-service "$SERVICE_NAME" restart && wait_for_panel && msg_ok "$T_M3" || { msg_err "$T_FAIL"; return 1; } ;;
     docker) msg_warn "$T_CONTAINER_HINT" ;;
     *) svc_stop && svc_start ;;
   esac
