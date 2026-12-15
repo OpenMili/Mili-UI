@@ -292,10 +292,12 @@ function usePanelState() {
 
   const selectableOutbounds = useMemo(() => outbounds.filter((o) => o.kind !== 'block'), [outbounds]);
   const pickRandomFreePort = useCallback(() => {
-    const used = new Set(nodes.map((n) => n.port));
+    const used = new Set([settings.listenPort, Number(httpsPort), ...nodes.map((n) => n.port)]);
     for (let i = 0; i < 64; i++) { const p = Math.floor(10000 + Math.random() * 50000); if (!used.has(p)) return p; }
-    return 44321;
-  }, [nodes]);
+    let fallback = 10000;
+    while (used.has(fallback)) fallback++;
+    return fallback;
+  }, [nodes, settings.listenPort, httpsPort]);
   useEffect(() => {
     const onStatus = (event: Event) => {
       const status = (event as CustomEvent<HostStatus['coreApplyStatus']>).detail;

@@ -12,6 +12,9 @@ func TestTrafficPeriodAndRuleIsolation(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer st.Close()
+	if e = st.SaveNode(model.ProxyNode{ID: "node-1", Port: 24443, Enabled: true}); e != nil {
+		t.Fatal(e)
+	}
 	s := model.PanelSettings{Timezone: "Asia/Shanghai", BillingResetDay: 5, AutoSuspendOnQuota: true, MonthlyQuotaGB: 100}
 	now := time.Date(2026, 12, 4, 16, 0, 0, 0, time.UTC)
 	if s.PeriodStart(now) != "2026-12-05" || s.PeriodStart(now.Add(-time.Minute)) != "2026-11-05" {

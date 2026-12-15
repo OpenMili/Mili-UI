@@ -10,7 +10,7 @@ import (
 )
 
 func TestRouteOrderCRUDAndReset(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	const base = "/api/v1/routing/rules"
 	nodes, _ := st.ListNodes()
 	n := nodes[0]

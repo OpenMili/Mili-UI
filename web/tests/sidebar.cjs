@@ -77,6 +77,47 @@ async function check(browser, origin, password) {
       await p.fill('#login-pass', password);
       await p.locator('.om-login-form button[type=submit]').click();
       await p.locator('main .om-tab').first().waitFor();
+      const first = p.getByRole('button', { name: '创建首个节点' });
+      await first.waitFor();
+      assert.equal(await p.locator('.om-quick-actions').count(), 0);
+      assert.equal(await p.getByRole('button', { name: '新建订阅' }).count(), 0);
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      if (out) await p.screenshot({path: path.join(out, 'first-' + width + '.png'), animations: 'disabled'});
+      await first.click();
+      await p.locator('dialog[open] #node-editor-form').waitFor();
+      await p.keyboard.press('Escape');
+      await p.locator('dialog[open]').waitFor({ state: 'hidden' });
+      await p.goto(origin + '/subscriptions?action=new');
+      await p.getByRole('link', { name: '创建首个节点' }).waitFor();
+      assert.equal(await p.locator('dialog[open]').count(), 0);
+      const empty = await (await p.request.get(origin + '/api/v1/bootstrap')).json();
+      assert.deepEqual(empty.nodes, []);
+      assert.deepEqual(empty.subscriptions, []);
+      await p.goto(origin + '/');
+      await first.waitFor();
+      // The last viewport is the last user of this disposable panel. Exercise
+      // both explicit creates without adding data to the previous empty checks.
+      if (width === 320) {
+        await first.click();
+        await p.locator('dialog[open] #node-remark').fill('Test node');
+        await p.locator('button[form="node-editor-form"]').click();
+        await p.locator('dialog[open] .om-share').waitFor();
+        await p.keyboard.press('Escape');
+        const afterNode = await (await p.request.get(origin + '/api/v1/bootstrap')).json();
+        assert.equal(afterNode.nodes.length, 1);
+        assert.equal(afterNode.subscriptions.length, 0);
+        await p.goto(origin + '/');
+        await p.getByRole('button', { name: '新建订阅', exact: true }).click();
+        await p.locator('dialog[open] #sub-name').fill('Test subscription');
+        await p.locator('button[form="sub-editor-form"]').click();
+        await p.locator('dialog[open] .om-share').waitFor();
+        const afterSub = await (await p.request.get(origin + '/api/v1/bootstrap')).json();
+        assert.equal(afterSub.subscriptions.length, 1);
+        assert.deepEqual(afterSub.subscriptions[0].nodeIds, [afterNode.nodes[0].id]);
+        await p.keyboard.press('Escape');
+        await p.goto(origin + '/');
+        await p.locator('.om-quick-entry').first().waitFor();
+      }
       await open();
       const wordmark = p.locator('.om-sidebar-brand .om-wordmark:visible');
       assert.equal(await wordmark.innerText(), 'Mili-UI');

@@ -262,7 +262,7 @@ export function NodesPage() {
         <div tabIndex={0} role="region" aria-label={t('nav.nodes')} className="om-table-wrapper">
           <CardSelection items={filtered} selected={selectedNodes} change={setSelectedIds} />
           <table className="om-table om-table-stackable">
-            <thead>
+            {nodes.length > 0 && <thead>
               <tr className="caption-4">
                 <th>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -279,7 +279,7 @@ export function NodesPage() {
                 <th>{t('common.enable')}</th>
                 <th className="text-right">{t('common.actions')}</th>
               </tr>
-            </thead>
+            </thead>}
             <tbody>
               {filtered.map((n) => {
                 const proto = PROTOCOLS.find((p) => p.value === n.protocol);

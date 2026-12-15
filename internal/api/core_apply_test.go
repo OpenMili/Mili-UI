@@ -11,6 +11,7 @@ import (
 	"github.com/openmili/openmili-vpn/internal/auth"
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/core"
+	"github.com/openmili/openmili-vpn/internal/inbound"
 	"github.com/openmili/openmili-vpn/internal/model"
 	"github.com/openmili/openmili-vpn/internal/store"
 )
@@ -25,6 +26,20 @@ func testConfigHandler(t *testing.T) (*store.Store, http.Handler) {
 	cfg := config.DefaultConfig()
 	cfg.DevNoAuth = true
 	return st, NewServer(cfg, st, core.NewManager(st, "sing-box-fixture-unavailable", 0), nil, nil, nil, nil).Handler()
+}
+
+// Only tests that need a pre-existing line request this fixture.
+func testHandlerWithNode(t *testing.T) (*store.Store, http.Handler) {
+	t.Helper()
+	st, h := testConfigHandler(t)
+	node := model.ProxyNode{ID: "node-1", Tag: "fixture-node", Protocol: "vless-reality", Port: 24443, IPStack: "v4", Listen: "127.0.0.1", Enabled: true, OutboundTag: "direct"}
+	if err := inbound.FillNodeDefaults(&node, "127.0.0.1", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SaveNode(node); err != nil {
+		t.Fatal(err)
+	}
+	return st, h
 }
 
 func requestConfig(t *testing.T, handler http.Handler, method, route string, body any, want int) *httptest.ResponseRecorder {
@@ -66,6 +81,19 @@ func TestOutboundDeletionKeepsReferenceAndBlocksSimulation(t *testing.T) {
 	var result struct{ FinalOutbound string }
 	if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil || result.FinalOutbound != "block" {
 		t.Fatal("simulation did not block unavailable target")
+	}
+}
+
+func TestFirstNodeCannotReplacePanelOrCoreListeners(t *testing.T) {
+	st, _ := testConfigHandler(t)
+	cfg := config.DefaultConfig()
+	cfg.DevNoAuth, cfg.Listen, cfg.TLSListen = true, "127.0.0.1:34567", "[::]:9443"
+	handler := NewServer(cfg, st, core.NewManager(st, "sing-box-fixture-unavailable", 0), nil, nil, nil, nil).Handler()
+	for _, port := range []int{34567, 9443, cfg.ClashAPIPort} {
+		requestConfig(t, handler, http.MethodPost, "/api/v1/nodes", map[string]any{"port": port, "protocol": "http"}, http.StatusConflict)
+	}
+	if nodes, err := st.ListNodes(); err != nil || len(nodes) > 0 {
+		t.Fatal("reserved port left an unwanted node")
 	}
 }
 

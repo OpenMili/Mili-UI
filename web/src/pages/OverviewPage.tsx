@@ -50,6 +50,7 @@ export function OverviewPage() {
   const [connSearch, setConnSearch] = useState('');
 
   const latest = telemetry[telemetry.length - 1];
+  const firstRun = nodes.length === 0 && subscriptions.length === 0;
   const enabledNodes = nodes.filter((n) => n.enabled);
   const enabledSubs = subscriptions.filter((s) => s.enabled);
   const freeCount = outbounds.filter((o) => o.source === 'free').length;
@@ -81,7 +82,7 @@ export function OverviewPage() {
         { id: 'connections', label: t('overview.tabConnections'), count: connections.length },
         { id: 'logs', label: t('overview.tabLogs'), count: logs.length },
       ]}
-      actions={tab === 'summary' && (
+      actions={tab === 'summary' && !firstRun && (
         <>
           {enabledNodes.length > 0 && <Button variant="secondary" size="sm" onClick={() => navigate('/subscriptions?action=new')}>
             <Plus size={15} aria-hidden="true" />{t('subs.create')}
@@ -92,7 +93,7 @@ export function OverviewPage() {
         </>
       )}
     >
-      {tab === 'summary' && host.ipv4IsPrivate && !settings.customShareHost?.trim() && (
+      {tab === 'summary' && nodes.length > 0 && host.ipv4IsPrivate && !settings.customShareHost?.trim() && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2 text-ink-secondary">
           <div className="flex items-center gap-2 caption-5">
             <WarningCircle size={15} className="shrink-0 text-warning" aria-hidden="true" />
@@ -106,6 +107,18 @@ export function OverviewPage() {
 
       {tab === 'summary' && (
         <div className="om-overview">
+          {firstRun && (
+            <section className="om-first-node">
+              <span className="om-glyph is-violet"><Plug weight="duotone" size={24} aria-hidden="true" /></span>
+              <div className="min-w-0">
+                <h2 className="font-semibold text-ink">{t('review.emptyNodes')}</h2>
+                <p className="mt-1 text-sm text-ink-secondary">{t('overview.firstNodeHint')}</p>
+              </div>
+              <Button variant="primary" onClick={() => navigate('/nodes?action=new')}>
+                <Plus size={16} weight="bold" aria-hidden="true" />{t('overview.createFirstNode')}
+              </Button>
+            </section>
+          )}
           <OverviewStats />
           <div className="om-monitor">
             <TrafficChart data={telemetry} />
@@ -115,7 +128,7 @@ export function OverviewPage() {
             <span className="text-ink-secondary mr-1">{t('nav.subscriptions')}</span>
             {reminders.map(({key,count})=><Link key={key} className="inline-flex gap-2 items-center rounded-lg border border-border bg-surface hover:border-accent px-3 py-1.5" to={'/subscriptions?tab=enabled&attention='+key}><span>{t(`plus.${key}`)}</span><strong className="text-warning tabular-nums">{count}</strong></Link>)}
           </div>}
-          <QuickAccess byNode={byNode} />
+          {!firstRun && <QuickAccess byNode={byNode} />}
           <details className="om-server-more">
             <summary>{t('ux.details')}</summary>
           <div className="mt-3">

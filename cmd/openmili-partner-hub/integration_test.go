@@ -57,6 +57,9 @@ func TestSignedProviderCheckoutAndPersistentSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer panelStore.Close()
+	if err := panelStore.SaveNode(model.ProxyNode{ID: "node-1", Tag: "buyer", Protocol: "http", Listen: "127.0.0.1", Port: 24443, Enabled: true, OutboundTag: "direct"}); err != nil {
+		t.Fatal(err)
+	}
 	panel := httptest.NewUnstartedServer(nil)
 	defer panel.Close()
 	dir := t.TempDir()

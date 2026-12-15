@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/openmili/openmili-vpn/internal/auth"
-	"github.com/openmili/openmili-vpn/internal/inbound"
 	"github.com/openmili/openmili-vpn/internal/model"
 )
 
@@ -98,14 +97,8 @@ func (s *Store) ensureSeeded() (string, error) {
 	_ = s.SaveOutbound(model.OutboundItem{ID: "ob-direct", Tag: "direct", Name: "Direct (Local)", Kind: "direct", Server: "local", Region: "Host", CountryCode: "SG", Status: "unknown", Source: "system"})
 	_ = s.SaveOutbound(model.OutboundItem{ID: "ob-block", Tag: "block", Name: "Block", Kind: "block", Server: "0.0.0.0", Region: "Sink", CountryCode: "XX", Status: "online", Source: "system"})
 
-	defaultNode := model.ProxyNode{
-		ID: "node-1", Tag: "vless-443", Remark: "Default-REALITY", Protocol: "vless-reality",
-		IPStack: "dual", Port: 443, Enabled: true, OutboundTag: "direct",
-		CyclePolicy: model.CycleResetPolicy{IntervalDays: 30, ResetTrafficOnCycle: true, CurrentCycle: 1},
-	}
-	if err := inbound.FillNodeDefaults(&defaultNode, "127.0.0.1", map[int]bool{}); err == nil {
-		_ = s.SaveNode(defaultNode)
-	}
+	// Inbounds and subscriptions are opt-in. Initializing a database must never
+	// open a proxy listener or issue a share link on behalf of the administrator.
 	if err := s.SaveRoutingRule(defaultRoute()); err != nil {
 		return "", err
 	}

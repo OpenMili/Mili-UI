@@ -30,9 +30,10 @@ C_BOLD='\033[1m'
 C_RED='\033[31m'
 C_GREEN='\033[32m'
 C_CYAN='\033[36m'
+C_ACCENT='\033[95m'
 
-if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
-  C_RESET='' C_BOLD='' C_RED='' C_GREEN='' C_CYAN=''
+if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ] || [ "${TERM:-}" = dumb ]; then
+  C_RESET='' C_BOLD='' C_RED='' C_GREEN='' C_CYAN='' C_ACCENT=''
 fi
 
 normalize_lang() {
@@ -58,7 +59,7 @@ load_i18n() {
       T_DL_PANEL="下载并校验面板"
       T_DL_CLI="安装管理菜单 mili"
       T_SVC_START="启动服务并检查运行状态"
-      T_DONE="面板服务已启动"
+      T_DONE="安装完成    面板与 sing-box 已就绪"
       ;;
     zh-TW)
       T_BANNER="米粒 sing-box 面板 · 一鍵安裝"
@@ -190,13 +191,16 @@ if [ -z "$UI_LANG" ]; then
     DEF_LANG=${DEF_LANG:-zh-CN}
   fi
   if [ "$NON_INTERACTIVE" = 0 ] && [ "$MENU_ONLY" = 0 ] && [ "$DO_UNINSTALL" = 0 ] && [ -t 0 ] && [ ! -f "$DATA_DIR/openmili.db" ]; then
-    printf '\n  %bMili-UI%b   ·   Language / 选择语言\n\n' "$C_CYAN$C_BOLD" "$C_RESET"
+    printf '\n  %b◢◤%b  %bMili-UI%b   /   Language · 选择语言\n\n' "$C_ACCENT" "$C_RESET" "$C_BOLD" "$C_RESET"
     printf '  1  简体中文     2  繁體中文     3  English\n'
     printf '  4  日本語       5  한국어       6  Русский    7  Español\n\n'
-    printf '  选择语言 / Language [1-7, Enter = %s]  ' "$DEF_LANG"
-    read -r L_PICK || L_PICK=""
-    PICKED="$(normalize_lang "$L_PICK")"
-    UI_LANG="${PICKED:-$DEF_LANG}"
+    while :; do
+      printf '  选择语言 / Language [1-7, Enter = %s]  ' "$DEF_LANG"
+      IFS= read -r L_PICK || exit 1
+      if [ -z "$L_PICK" ]; then UI_LANG=$DEF_LANG; break; fi
+      UI_LANG="$(normalize_lang "$L_PICK")"
+      [ -z "$UI_LANG" ] || break
+    done
   else
     UI_LANG="$DEF_LANG"
   fi
@@ -262,10 +266,20 @@ CORE_ARCH="$ARCH"
 if [ "$MENU_ONLY" = 0 ]; then
   profile=$EDITION
   case "$UI_LANG:$EDITION" in zh-CN:full) profile=完整版;; zh-CN:lite) profile=精简版;; esac
-  printf '\n  %b%s%b\n' "$C_BOLD" "$T_BANNER" "$C_RESET"
+  printf '\n  %b◢◤%b  %b%s%b\n' "$C_ACCENT" "$C_RESET" "$C_BOLD" "$T_BANNER" "$C_RESET"
   printf '  %bMili-UI  ·  %s  ·  Linux/%s  ·  %s%b\n' "$C_CYAN" "$profile" "$ARCH" "$UI_LANG" "$C_RESET"
-  printf '  ──────────────────────────────────────────────\n'
+  printf '  %b────────────────────────────────────%b\n' "$C_ACCENT" "$C_RESET"
 fi
+
+# A stage advances only when its prerequisites have completed. No animation,
+# terminal cursor movement or sleeps in piped output.
+install_step() {
+  case "$1" in
+    1) bar='█░░░░';; 2) bar='██░░░';; 3) bar='███░░';;
+    4) bar='████░';; 5) bar='█████';;
+  esac
+  printf '  %b%s%b  %s/5   %s\n' "$C_CYAN" "$bar" "$C_RESET" "$1" "$2"
+}
 
 if [ -n "$LISTEN_PORT" ]; then
   case "$LISTEN_PORT" in *[!0-9]*) echo 'Port must be 1–65535.' >&2; exit 1;; esac
@@ -346,7 +360,7 @@ DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
 CONFIG_DIR="$(cd "$CONFIG_DIR" && pwd -P)"
 printf '%s\n' "$UI_LANG" > "${CONFIG_DIR}/cli.lang"
 
-printf "  %b[1/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DEPS"
+install_step 1 "$T_DEPS"
 need_deps=0
 for required in curl tar gzip ip sha256sum install; do
   command -v "$required" >/dev/null 2>&1 || need_deps=1
@@ -393,7 +407,7 @@ verified_singbox() {
 TMP_DL="$(mktemp -d "$INSTALL_DIR/.mili-install.XXXXXX")"
 trap 'rm -rf "$TMP_DL"' EXIT
 
-printf "  %b[2/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_PANEL"
+install_step 2 "$T_DL_PANEL"
 PANEL_ASSET="$PANEL_PREFIX-linux-$ARCH"
 if [ "$USE_LOCAL" -eq 1 ]; then
   LOCAL_BIN="$SCRIPT_DIR/../bin/$PANEL_ASSET"
@@ -420,7 +434,7 @@ if [ "$PANEL_VERSION" != latest ]; then
   [ "${actual#v}" = "${PANEL_VERSION#v}" ] || { echo 'Panel version mismatch' >&2; exit 1; }
 fi
 
-printf "  %b[3/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_SB"
+install_step 3 "$T_DL_SB"
 SB_LOCAL=""
 CORE_BIN="$INSTALL_DIR/sing-box"
 if [ ! -x "$CORE_BIN" ]; then
@@ -431,13 +445,13 @@ if [ ! -x "$CORE_BIN" ]; then
     resolved="$("$TMP_DL/openmili-panel" --resolve-singbox "$SINGBOX_VERSION")" || exit 1
     SINGBOX_VERSION="${resolved%% *}"
     SB_DIGEST="${resolved#* }"
-    printf '  sing-box v%s\n' "$SINGBOX_VERSION"
+    printf '              sing-box v%s\n' "$SINGBOX_VERSION"
     verified_singbox "$SINGBOX_VERSION" "$CORE_ARCH" "$TMP_DL" "$MIRROR" "$SB_DIGEST" || { printf '%s\n' 'sing-box download, checksum or version check failed.' >&2; exit 1; }
     SB_LOCAL="$TMP_DL/sing-box-$SINGBOX_VERSION-linux-$CORE_ARCH/sing-box"
   fi
 fi
 
-printf "  %b[4/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_CLI"
+install_step 4 "$T_DL_CLI"
 stage_menu
 install_text() {
   case "$UI_LANG" in zh-*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac
@@ -507,7 +521,7 @@ TLS_PORT="$(read_meta TLS_PORT)"
 menu open-panel-port "$LISTEN_PORT"
 [ -z "$TLS_DOMAIN" ] || menu open-panel-port "$TLS_PORT"
 
-printf "  %b[5/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_SVC_START"
+install_step 5 "$T_SVC_START"
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   cat > /etc/systemd/system/openmili-panel.service <<EOF
 [Unit]
@@ -554,28 +568,30 @@ fi
 
 ready=0
 for attempt in $(seq 1 20); do
-  health="$(curl -fsS --max-time 2 "http://127.0.0.1:$LISTEN_PORT/api/v1/health" 2>/dev/null || true)"
+  health="$(curl -q -fsS --noproxy '*' --max-time 2 "http://127.0.0.1:$LISTEN_PORT/api/v1/health" 2>/dev/null || true)"
   if printf '%s' "$health" | grep -Fq "\"edition\":\"$EDITION\""; then
     ready=1
-    break
+    if printf '%s' "$health" | grep -Fq '"core":"applied"'; then ready=2; break; fi
   fi
   sleep 1
 done
-if [ "$ready" -ne 1 ]; then
+if [ "$ready" = 0 ]; then
   printf '%s\n' "$(install_text '面板尚未响应，运行 mili status 查看日志，运行 mili passwd 设置登录凭据' 'Panel did not respond. Use mili status for logs and mili passwd to set the login credentials')" >&2
   exit 1
 fi
-if [ -n "$TLS_DOMAIN" ] && ! curl -fkSs --max-time 3 "https://127.0.0.1:$TLS_PORT/api/v1/health" >/dev/null 2>&1; then
+if [ -n "$TLS_DOMAIN" ] && ! curl -q -fkSs --noproxy '*' --max-time 3 "https://127.0.0.1:$TLS_PORT/api/v1/health" >/dev/null 2>&1; then
   printf '%s\n' "$(install_text 'HTTPS 监听尚未就绪，当前可从下方 HTTP 地址访问' 'The HTTPS listener is unavailable. Use the HTTP address below')" >&2
   TLS_DOMAIN=""
 fi
 
-printf '\n  %b✓ %s%b\n' "$C_GREEN" "$T_DONE" "$C_RESET"
 scheme=http
 [ -z "$TLS_DOMAIN" ] || scheme=https
+if [ "$ready" = 2 ]; then
+  printf '\n  %b✓ %s%b\n' "$C_GREEN" "$T_DONE" "$C_RESET"
+fi
 printf '%s\n' "$INIT_CREDS" | menu setup-result mili "$scheme"
 INIT_CREDS=''
-if ! printf '%s' "$health" | grep -Fq '"core":"applied"'; then
+if [ "$ready" != 2 ]; then
   printf '%s\n' "$(install_text '面板已启动，但 sing-box 未就绪。请运行 mili status 检查端口和配置。' 'Panel started but sing-box is not ready. Check ports and configuration with mili status.')" >&2
   exit 1
 fi

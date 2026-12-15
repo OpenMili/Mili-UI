@@ -86,7 +86,7 @@ func readPassword(r io.Reader) (string, error) {
 
 func configureAdminFromReader(st *store.Store, user string, input io.Reader, output io.Writer) error {
 	user = strings.TrimSpace(user)
-	if user == "" || len(user) > 64 || strings.ContainsAny(user, "\r\n\x00") {
+	if user == "" || len(user) > 64 || !safeSetupText(user) {
 		return errors.New("enter an administrator username of 1-64 bytes")
 	}
 	password, err := readPassword(input)
@@ -95,8 +95,8 @@ func configureAdminFromReader(st *store.Store, user string, input io.Reader, out
 	}
 	if password == "" {
 		password = auth.RandomAdminPassword()
-	} else if len(password) < 8 {
-		return errors.New("password must be at least 8 bytes")
+	} else if len(password) < 8 || !safeSetupText(password) || strings.TrimSpace(password) == "" {
+		return errors.New("password must be 8–72 bytes and not blank or contain control characters")
 	}
 	settings, err := st.GetSettings()
 	if err != nil {

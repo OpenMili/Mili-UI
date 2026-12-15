@@ -91,7 +91,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!cmdOpen) return [];
     const base: PaletteEntry[] = [
       { id: 'act:newNode', label: t('nodes.create'), meta: t('nav.nodes'), icon: PlugsConnected, run: () => navigate('/nodes?action=new') },
-      { id: 'act:newSub', label: t('subs.create'), meta: t('nav.subscriptions'), icon: QrCode, run: () => navigate('/subscriptions?action=new') },
+      ...(nodes.some((n) => n.enabled) ? [
+        { id: 'act:newSub', label: t('subs.create'), meta: t('nav.subscriptions'), icon: QrCode, run: () => navigate('/subscriptions?action=new') },
+      ] : []),
       { id: 'act:newOutbound', label: t('outbounds.addCustomBtn'), meta: t('nav.outbounds'), icon: ArrowCircleUp, run: () => navigate('/outbounds?action=new') },
       { id: 'act:newRule', label: t('routing.addRule'), meta: t('nav.routing'), icon: GitBranch, run: () => navigate('/routing?action=new') },
       { id: 'act:account', label: t('settings.navSecurity'), meta: t('settings.newPassword'), icon: GearSix, run: () => navigate('/settings?tab=security') },

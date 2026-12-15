@@ -57,6 +57,22 @@ func TestFirstRunEnterAndUnattendedDefaults(t *testing.T) {
 	}
 }
 
+func TestQuickSetupAndExplicitDefaults(t *testing.T) {
+	for lang := range setupTranslations {
+		var prompts bytes.Buffer
+		cfg := config.DefaultConfig()
+		cfg.SetupHost, cfg.SetupPath = "panel.example.test", "/manual"
+		c := setupConsole{interactive: true, lang: lang, output: &prompts, input: bufio.NewReader(strings.NewReader("9\n\nn\n"))}
+		a, err := c.collect(cfg)
+		if err != nil || a.host != "panel.example.test" || a.path != "/manual" || len(a.password) != 14 || !strings.HasPrefix(a.user, "mili_") || a.domain != "" {
+			t.Fatalf("invalid quick setup for %s: %v", lang, err)
+		}
+		if !strings.Contains(prompts.String(), "[y/N]") || strings.Contains(prompts.String(), "4/6") || strings.Contains(prompts.String(), a.password) {
+			t.Fatal("unexpected quick prompts")
+		}
+	}
+}
+
 func TestFirstRunInputRetryAndPasswordPrivacy(t *testing.T) {
 	busy, err := net.Listen("tcp", ":0")
 	if err != nil {
@@ -68,7 +84,7 @@ func TestFirstRunInputRetryAndPasswordPrivacy(t *testing.T) {
 	passwords := []string{"short", "mismatched", "different", valid, valid}
 	var prompts bytes.Buffer
 	c := setupConsole{interactive: true, lang: "en-US", output: &prompts,
-		input: bufio.NewReader(strings.NewReader("bad/path\nhttps://Panel.example.test/\n9090\n" + port + "\n\n/api\n/my-login\nAlice\nn\n")),
+		input: bufio.NewReader(strings.NewReader("2\nbad/path\nhttps://Panel.example.test/\n9090\n" + port + "\n\n/api\n/my-login\nAlice\nn\n")),
 		secret: func() (string, error) {
 			if len(passwords) == 0 {
 				return "", io.EOF

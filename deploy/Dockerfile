@@ -50,7 +50,7 @@ COPY --chmod=0755 deploy/mili.sh /usr/local/bin/mili
 COPY --chmod=0755 deploy/mili.sh /usr/local/bin/openmili
 COPY --chmod=0755 deploy/mili.sh /usr/local/bin/om
 VOLUME ["/var/lib/openmili-vpn/data"]
-EXPOSE 8080 443
+EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD port=$(openmili-panel --show-info | sed -n 's/^LISTEN_PORT=//p') && wget -q -T 3 -O - "http://127.0.0.1:$port/api/v1/health" | grep -q '"core":"applied"' || exit 1
 ENTRYPOINT ["/usr/local/bin/openmili-panel"]

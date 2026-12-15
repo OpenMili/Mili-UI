@@ -58,7 +58,7 @@ func TestMultiExitSelectionAndSimulation(t *testing.T) {
 }
 
 func TestBatchRulesAtomicAndOrdered(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	const path = "/api/v1/routing/rules/batch"
 	post := func(b store.RouteBatch, status int, apply bool) store.RouteBatchResult {
 		t.Helper()

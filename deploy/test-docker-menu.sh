@@ -29,11 +29,14 @@ if sh "$installer" --menu-only >/dev/null 2>&1;then exit 1;fi
 sh "$installer" >first.log
 password=$(awk '/^  管理员密码 /{print $NF}' first.log)
 grep -q '管理员账号  mili_' first.log
-grep -q '面板地址  http://127.0.0.1:19866/' first.log
+grep -Eq '面板地址 +http://127.0.0.1:19866/' first.log
 [ "${#password}" -eq 14 ] && [ -x bin/mili ] && [ -x bin/mili-docker ]
 old=$(docker inspect -f '{{.Id}}' "$name")
 verify_password() { printf '%s\n' "$1" | docker exec -i "$name" openmili-panel --verify-admin-password; }
 verify_password "$password"
+docker exec "$name" openmili-panel --show-info | grep -qx 'NODES_TOTAL=0'
+docker exec "$name" openmili-panel --show-info | grep -qx 'SUBS_TOTAL=0'
+if grep -Eq '默认节点|Default-REALITY|vless://|/sub/' first.log; then exit 1;fi
 login_url=$(awk '/^  面板地址 / {print $NF}' first.log)
 docker exec "$name" wget -qO- "$login_url" | grep -F 'id="root"' >/dev/null
 if docker logs "$name" 2>&1 | grep -Fq "$password"; then exit 1;fi
@@ -42,6 +45,7 @@ sh "$installer" --menu-only >/dev/null
 [ "$old" = "$(docker inspect -f '{{.Id}}' "$name")" ]
 if MILI_VOLUME=unrelated sh "$installer" --menu-only >/dev/null 2>&1; then exit 1;fi
 printf '0\n' | mili | grep 'Docker' >/dev/null
+printf '0\n' | docker exec -i "$name" mili --lang zh-CN | grep -Fq '内核状态  ● 运行中'
 mili info | grep '19866' >/dev/null
 mili host panel.example.test | grep 'http://panel.example.test:19866/' >/dev/null
 mili host auto | grep -F "$login_url" >/dev/null

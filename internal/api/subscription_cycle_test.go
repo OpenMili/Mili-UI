@@ -9,7 +9,7 @@ import (
 )
 
 func TestSubscriptionIntervalEditKeepsCountersAndRecalculatesDates(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	cfg, err := st.GetSettings()
 	if err != nil {
 		t.Fatal(err)

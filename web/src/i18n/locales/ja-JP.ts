@@ -1,6 +1,7 @@
 import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const jaJP: Record<TranslationKey, string> = {
+  'overview.firstNodeHint': 'ノードを作成すると接続リンクが発行されます。必要に応じて後からサブスクリプションを追加できます。',
   'login.usernameHint': '設定時のユーザー名',
   'ux.offline': "パネルに接続できません。ネットワークまたはサービスを確認してください。",
   'ux.retry': "再試行",

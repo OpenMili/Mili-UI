@@ -15,8 +15,8 @@ export function OverviewStats() {
   const metrics = [
     { label: t('ui.active'), value: stale ? '—' : host.activeConnections, note: '', icon: Pulse, color: 'violet', url: '/?tab=connections' },
     { label: t('ui.monthly'), value: usage, unit, note: settings.monthlyQuotaGB ? formatGB(settings.monthlyQuotaGB) : t('common.unlimited'), icon: ArrowsDownUp, color: 'mint', url: '/settings?tab=billing' },
-    { label: t('nav.nodes'), value: nodes.filter((n) => n.enabled).length, note: String(nodes.length), icon: PlugsConnected, color: 'sky', url: '/nodes' },
-    { label: t('nav.subscriptions'), value: subscriptions.filter((s) => s.enabled).length, note: String(subscriptions.length), icon: QrCode, color: 'apricot', url: '/subscriptions' },
+    { label: t('nav.nodes'), value: nodes.filter((n) => n.enabled).length, note: nodes.length ? String(nodes.length) : '', icon: PlugsConnected, color: 'sky', url: '/nodes' },
+    { label: t('nav.subscriptions'), value: subscriptions.filter((s) => s.enabled).length, note: subscriptions.length ? String(subscriptions.length) : '', icon: QrCode, color: 'apricot', url: '/subscriptions' },
   ];
   return (
     <section className="om-stats" aria-label={t('overview.tabSummary')}>

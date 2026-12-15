@@ -2,6 +2,7 @@ package api
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"os/exec"
 	"runtime"
@@ -38,7 +39,16 @@ func (s *Server) resolveShareHost() string { return s.resolveShareHostForStack("
 
 func (s *Server) usedPortSet(excludeID string) map[int]bool {
 	nodes, _ := s.store.ListNodes()
-	used := make(map[int]bool, len(nodes))
+	// Reserve the panel and local core API even before a user creates a node.
+	used := make(map[int]bool, len(nodes)+3)
+	used[s.cfg.ClashAPIPort] = true
+	for _, addr := range []string{s.cfg.Listen, s.cfg.TLSListen} {
+		if _, raw, err := net.SplitHostPort(addr); err == nil {
+			if port, err := strconv.Atoi(raw); err == nil && port > 0 {
+				used[port] = true
+			}
+		}
+	}
 	for _, n := range nodes {
 		if n.ID != excludeID {
 			used[n.Port] = true

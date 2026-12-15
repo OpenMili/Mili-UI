@@ -38,6 +38,10 @@ check() {
 }
 printf '{"username":"%s","password":"%s"}' "$user" "$pass" | api -c /tmp/session -d @- "$url/auth/login" >/dev/null
 check
+api "$url/bootstrap" | grep -Fq '"nodes":[]'
+api "$url/bootstrap" | grep -Fq '"subscriptions":[]'
+if grep -Eq 'NODE_PORT=|Default-REALITY|Default node port|vless://|/sub/' /tmp/setup.log; then exit 1;fi
+if ss -H -lnt 'sport = :443' | grep -q .; then echo 'Unrequested proxy listener'; exit 1; fi
 mili info | grep "· $edition" >/dev/null
 cmp mili.sh /usr/local/bin/mili
 pid=$(cat /var/lib/openmili-vpn/openmili-panel.pid)
@@ -51,11 +55,15 @@ sh ./install.sh --local --menu-only -y >/dev/null
 cmp mili.sh /usr/local/bin/mili
 [ "$(cat /var/lib/openmili-vpn/openmili-panel.pid)" = "$pid" ]
 check
-printf 'm\n0\n' | mili --lang zh-CN | grep '切换语言' >/dev/null
+printf 'm\n0\n' | mili --lang zh-CN > /tmp/menu-state
+grep -Fq '切换语言' /tmp/menu-state
+grep -Fq '内核状态  ● 运行中' /tmp/menu-state
+grep -Fq '节点数量  0     订阅  0' /tmp/menu-state
 # A fresh, disposable node and an HTTP server on the container loopback only.
 probe_port=28081
 if [ "$port" = "$probe_port" ]; then probe_port=28082;fi
 api -d '{"remark":"smoke-local","protocol":"socks5","ipStack":"v4","listen":"127.0.0.1","port":'"$probe_port"',"credentials":{"authEnabled":true,"username":"local","password":"local-only-check"},"outboundTag":"direct"}' "$url/nodes" >/dev/null
+api "$url/bootstrap" | grep -Fq '"subscriptions":[]'
 flow() {
   api --noproxy '' --proxy "socks5h://127.0.0.1:$probe_port" --proxy-user local:local-only-check "$url/health" | grep -q '"core":"applied"'
 }
@@ -88,4 +96,17 @@ printf '{"username":"%s","password":"%s"}' "$user" "$pass" | api -c /tmp/session
 api "$url/auth/status" | grep -Fq "\"webPath\":\"$path\""
 check
 flow
+# Keeping the username and pressing Enter to generate a new password gives
+# the same copyable fields as the first install. Neither menu stores plaintext.
+for action in passwd reset-admin; do
+  printf '\n\n' | mili --lang en-US "$action" >/tmp/changed 2>/dev/null
+  next=$(awk '/^  Password / {print $NF}' /tmp/changed)
+  [ "${#next}" -eq 14 ] && [ "$next" != "$pass" ] || exit 1
+  [ "$(awk '/^  Username / {print $NF}' /tmp/changed)" = "$user" ]
+  grep -Fq "$login_url" /tmp/changed
+  if grep -Eq '^(PASSWORD|USERNAME)=' /tmp/changed;then exit 1;fi
+  if mili info | grep -Fq "$next";then exit 1; fi
+  printf '%s\n' "$next" | /opt/openmili-vpn/openmili-panel --config /etc/openmili-vpn/config.yaml --verify-admin-password
+  pass=$next
+done
 printf '%s installation, login, proxy, restart and confirmed removal OK. Peak bytes: %s\n' "$edition" "$(cat /sys/fs/cgroup/memory.peak)"

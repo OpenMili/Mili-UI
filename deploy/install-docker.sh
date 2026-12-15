@@ -23,6 +23,11 @@ if [ -n "$saved_name" ]; then
 elif [ -z "${MILI_BIN_DIR:-}" ] && [ "$(id -u)" -ne 0 ] && [ ! -w "$bin_dir" ]; then
   bin_dir=$HOME/.local/bin
 fi
+# Color is a property of the host terminal. docker exec -i does not allocate a TTY.
+color=0 accent='' reset='' cyan='' warning=''
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+  color=1 accent='\033[95m' reset='\033[0m' cyan='\033[36m' warning='\033[31m'
+fi
 controller=$bin_dir/mili-docker
 alias_path=$bin_dir/mili
 error() { printf 'Mili-UI · %s\n' "$*" >&2; }
@@ -81,7 +86,7 @@ if command -v iptables >/dev/null 2>&1 && iptables -S INPUT 2>/dev/null | grep -
 inside() {
   require_running
   if [ -t 0 ] && [ -t 1 ]; then
-    docker exec -it -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
+    docker exec -it -e NO_COLOR="${NO_COLOR:-}" -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
   elif [ "$#" -eq 0 ] || [ "$1" = passwd ] || [ "$1" = host ]; then
     docker exec -i -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
   else
@@ -210,14 +215,15 @@ install_panel() {
   [ -w "$bin_dir" ] && [ -f "$0" ] || fail '请将脚本下载到文件，并确认菜单目录可写。'
   attached=$(docker ps -aq --filter "volume=$volume")
   if [ -n "$attached" ]; then fail "数据卷 $volume 正由其他容器使用。"; fi
-  printf '\n  Mili-UI  ·  Docker 完整版\n  ──────────────────────────────────────────────\n  [1/3]  准备并校验镜像\n'
+  printf '\n  %b◢◤%b  Mili-UI  ·  Docker 完整版\n  ────────────────────────────────────\n' "$accent" "$reset"
+  printf '  %b█░░%b  1/3   准备并校验镜像\n' "$cyan" "$reset"
   prepare_image
-  printf '  [2/3]  配置面板\n'
+  printf '  %b██░%b  2/3   配置面板\n' "$cyan" "$reset"
   init=$(first_run)
   port=$(field "$init" LISTEN_PORT)
   path=$(field "$init" WEB_PATH)
   [ -n "$port" ] && [ -n "$path" ] || fail '无法读取面板信息。'
-  printf '  [3/3]  启动容器并检查面板与内核\n'
+  printf '  %b███%b  3/3   启动容器并检查面板与内核\n' "$cyan" "$reset"
   cid=$(create_container "$name")
   [ "$(inspect '{{.Image}}')" = "$candidate" ] || fail '镜像已变更，请重新检查。'
   docker start "$cid" >/dev/null
@@ -233,7 +239,10 @@ install_panel() {
       error 'HTTPS 未就绪，请先使用 HTTP，并检查证书和端口。'
     fi
   fi
-  printf '%s\n' "$init" | docker exec -i -e MILI_1PANEL="$onepanel" "$cid" mili setup-result "$command_name" "$scheme"
+  if [ "$ready" = 1 ]; then
+    printf '\n  %b✓ %s%b\n' "$cyan" 'Mili-UI  ·  Docker  ·  OK' "$reset"
+  fi
+  printf '%s\n' "$init" | docker exec -i -e MILI_COLOR="$color" -e MILI_1PANEL="$onepanel" "$cid" mili setup-result "$command_name" "$scheme"
   init=''
   [ "$ready" = 1 ] || exit 1
 }
@@ -352,15 +361,26 @@ update_image() (
 menu_loop() {
   while :; do
     bind_container
-    case "$(state)" in running) status=运行中;; exited|created) status=已停止;; *) status=$(state);; esac
-    printf '\n  Mili-UI · Docker   %s   %s\n  %s · %s\n\n' "$(inspect '{{index .Config.Labels "org.opencontainers.image.version"}}')" "$status" "$name" "$volume"
+    status=$(state)
     lang=$(docker exec "$cid" cat "$data/cli.lang" 2>/dev/null || true)
+    printf '\n  %b◢◤%b  Mili-UI  ·  Docker  %s\n' "$accent" "$reset" "$(inspect '{{index .Config.Labels "org.opencontainers.image.version"}}')"
+    printf '  ────────────────────────────────────\n'
     case "$lang" in
       ''|zh-*)
-    printf '%s\n' '  1. 面板地址和账号      2. 修改账号密码' '  3. 备份与恢复          4. 更新 Docker 镜像' '  5. 卸载并保留数据      U. 检查更新' '  6. 启动                7. 停止' '  8. 重启                9. 状态与日志' '  M. 容器内菜单          0. 退出'
-    printf '  H. 申请或续签 HTTPS    A. 设置面板地址\n请选择  ' ;;
-      *) printf '%s\n' '  1. Login URL & username    2. Change credentials' '  3. Backup & restore        4. Update Docker image' '  5. Remove, keep data       U. Check updates' '  6. Start                   7. Stop' '  8. Restart                 9. Status & logs' '  H. HTTPS certificate       M. Container menu' '  A. Set panel host          0. Exit'
-         printf 'Choose an option  ' ;;
+        case "$status" in running) status=运行中;; exited|created) status=已停止;; esac
+        printf '  %s  ·  %s\n' "$name" "$status"
+        printf '\n  %b── 面板与安全%b\n' "$cyan" "$reset"
+        printf '%s\n' '  [1]  面板地址与账号    [2]  修改账号密码' '  [A]  修改面板地址      [H]  HTTPS 证书'
+        printf '\n  %b── 更新与维护%b\n' "$cyan" "$reset"
+        printf '%s\n' '  [U]  检查更新          [4]  更新镜像' '  [3]  备份与恢复        [9]  状态与日志' '  [6]  启动              [7]  停止' '  [8]  重启              [M]  容器内菜单'
+        printf '  ────────────────────────────────────\n  %b[5]  卸载并保留数据%b    [0]  退出\n\n  ›  请选择  ' "$warning" "$reset" ;;
+      *)
+        printf '  %s  ·  %s\n' "$name" "$status"
+        printf '\n  %b── Panel%b\n' "$cyan" "$reset"
+        printf '%s\n' '  [1]  URL & username    [2]  Credentials' '  [A]  Panel host        [H]  HTTPS'
+        printf '\n  %b── Maintenance%b\n' "$cyan" "$reset"
+        printf '%s\n' '  [U]  Check updates     [4]  Update image' '  [3]  Backup / restore  [9]  Status & logs' '  [6]  Start             [7]  Stop' '  [8]  Restart           [M]  Container menu'
+        printf '  ────────────────────────────────────\n  %b[5]  Remove, keep data%b  [0]  Exit\n\n  ›  Choose an option  ' "$warning" "$reset" ;;
     esac
     IFS= read -r key || break
     case "$key" in

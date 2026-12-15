@@ -9,6 +9,42 @@ import (
 	"github.com/openmili/openmili-vpn/internal/model"
 )
 
+func TestEmptyPanelReopenPreservesExplicitData(t *testing.T) {
+	dir := t.TempDir()
+	for pass := 0; pass < 3; pass++ {
+		st, _, err := Open(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nodes, err := st.ListNodes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		subs, err := st.ListSubscriptions()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if pass < 2 && (len(nodes) != 0 || len(subs) != 0) {
+			t.Fatal("new or restarted empty panel created a node or subscription")
+		}
+		if pass == 1 {
+			// The old default ID may have been edited by the administrator.
+			if err = st.SaveNode(model.ProxyNode{ID: "node-1", Port: 443, Remark: "keep", ShareURI: "fixture"}); err != nil {
+				t.Fatal(err)
+			}
+			if err = st.SaveSubscription(model.Subscription{ID: "sub-1", Token: "keep", NodeIds: []string{"node-1"}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if pass == 2 && (len(nodes) != 1 || nodes[0].ShareURI != "fixture" || len(subs) != 1 || subs[0].Token != "keep") {
+			t.Fatal("existing data modified during upgrade")
+		}
+		if err = st.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestSQLiteStorePersistenceAndBackup(t *testing.T) {
 	dir := t.TempDir()
 	st, initPass, err := Open(dir)

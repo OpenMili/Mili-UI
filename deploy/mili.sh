@@ -15,11 +15,12 @@ C_DIM='\033[2m'
 C_RED='\033[31m'
 C_GREEN='\033[32m'
 C_YELLOW='\033[33m'
-C_BLUE='\033[34m'
+C_BLUE='\033[94m'
+C_ACCENT='\033[95m'
 C_CYAN='\033[36m'
 
-if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
-  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_CYAN=''
+if { [ ! -t 1 ] && [ "${MILI_COLOR:-0}" != 1 ]; } || [ -n "${NO_COLOR:-}" ] || [ "${TERM:-}" = dumb ]; then
+  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_CYAN='' C_ACCENT=''
 fi
 
 detect_arch() {
@@ -121,12 +122,12 @@ save_lang() {
 load_i18n() {
   case "$1" in
     zh-CN)
-      T_TITLE="米粒 sing-box 面板 · 终端管理"
+      T_TITLE="米粒 sing-box 面板"
       T_PANEL="面板状态"; T_CORE="内核状态"; T_NODES="节点数量"; T_SUBS="订阅"; T_RUN="运行中"; T_STOP="已停止"; T_MISS="未安装"
       T_SEC_SVC="服务管理"; T_SEC_SEC="面板与安全"; T_SEC_SYS="系统与运维"
       T_M1="启动面板"; T_M2="停止面板"; T_M3="重启面板"; T_M4="查看状态与日志"; T_M5="校验并重载 sing-box 内核"
-      T_M6="查看面板访问信息"; T_M7="重置管理员随机密码"; T_M8="自定义管理员账号/密码"; T_M9="修改监听端口 / 面板路径"; T_M10="应急解锁 (关闭 2FA / 清空 IP 白名单)"
-      T_M11="备份 / 恢复面板数据 (JSON)"; T_M12="开启 TCP BBR 加速"; T_M13="防火墙端口管理"; T_M14="更新面板 / 选择 sing-box 版本"; T_M15="卸载 Mili-UI"; T_M16="切换语言 / Language"; T_M0="退出菜单"
+      T_M6="面板地址与账号"; T_M7="重置管理员随机密码"; T_M8="修改账号密码"; T_M9="修改监听端口 / 面板路径"; T_M10="应急解锁 (关闭 2FA / 清空 IP 白名单)"
+      T_M11="备份 / 恢复面板数据 (JSON)"; T_M12="开启 TCP BBR 加速"; T_M13="防火墙端口管理"; T_M14="更新面板 / sing-box"; T_M15="卸载 Mili-UI"; T_M16="切换语言 / Language"; T_M0="退出菜单"
       T_PROMPT="请输入选项"; T_PAUSE="按回车键返回菜单..."; T_INVALID="无效选项，请重新输入"
       T_NEED_ROOT="需要 root 权限执行此操作 (请使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失败"; T_CANCEL="已取消"
@@ -272,14 +273,6 @@ panel_cli() {
   fi
 }
 
-is_proc_running() {
-  if command -v pgrep >/dev/null 2>&1; then
-    pgrep -f "$1" >/dev/null 2>&1
-  else
-    ps 2>/dev/null | grep -v grep | grep -q "$1"
-  fi
-}
-
 panel_pid() {
   candidate="$(cat "$DATA_DIR/openmili-panel.pid" 2>/dev/null)" || return 1
   case "$candidate" in ''|*[!0-9]*) return 1 ;; esac
@@ -295,7 +288,7 @@ is_panel_running() { panel_pid >/dev/null; }
 wait_for_panel() {
   read_panel_meta
   for attempt in $(seq 1 20); do
-    if curl -fsS --max-time 2 "http://127.0.0.1:$META_PORT/api/v1/health" 2>/dev/null | grep -Fq '"status":"ok"'; then
+    if panel_health | grep -Fq '"status":"ok"'; then
       return 0
     fi
     sleep 1
@@ -304,7 +297,18 @@ wait_for_panel() {
   return 1
 }
 
-is_core_running() { is_proc_running "sing-box run"; }
+# Query this instance. A machine-wide process search can match another
+# instance and fails on minimal systems without ps or pgrep.
+panel_health() {
+  local endpoint="http://127.0.0.1:$META_PORT/api/v1/health"
+  if command -v curl >/dev/null 2>&1; then
+    curl -q -fsS --noproxy '*' --max-time 2 "$endpoint" 2>/dev/null
+  elif command -v wget >/dev/null 2>&1; then
+    wget -Y off -q -T 2 -O - "$endpoint" 2>/dev/null
+  else
+    return 1
+  fi
+}
 
 detect_ips() {
   IP_V4="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.*src \([0-9.]*\).*/\1/p' | head -n 1)"
@@ -314,13 +318,12 @@ detect_ips() {
 }
 
 read_panel_meta() {
-  META_HOST="" META_LOCAL=false META_NODE_PORT="" META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
+  META_HOST="" META_LOCAL=false META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
   if [ -n "$PANEL_BIN" ] && [ -x "$PANEL_BIN" ]; then
     OUT="$(panel_cli --show-info 2>/dev/null || true)"
     if [ -n "$OUT" ]; then
       META_HOST=$(printf '%s\n' "$OUT" | sed -n 's/^PANEL_HOST=//p' | head -n 1)
       META_LOCAL=$(printf '%s\n' "$OUT" | sed -n 's/^LOCAL_ADDRESS=//p' | head -n 1)
-      META_NODE_PORT=$(printf '%s\n' "$OUT" | sed -n 's/^NODE_PORT=//p' | head -n 1)
       META_EDITION="$(printf '%s\n' "$OUT" | sed -n 's/^EDITION=//p' | head -n 1)"
       META_VER="$(printf '%s\n' "$OUT" | sed -n 's/^VERSION=//p' | head -n 1)"
       META_PORT="$(printf '%s\n' "$OUT" | sed -n 's/^LISTEN_PORT=//p' | head -n 1)"
@@ -333,6 +336,7 @@ read_panel_meta() {
       NE="$(printf '%s\n' "$OUT" | sed -n 's/^NODES_ENABLED=//p' | head -n 1)"
       NT="$(printf '%s\n' "$OUT" | sed -n 's/^NODES_TOTAL=//p' | head -n 1)"
       META_NODES="${NE:-0}/${NT:-0}"
+      if [ "$META_NODES" = 0/0 ]; then META_NODES=0; fi
       META_SUBS="$(printf '%s\n' "$OUT" | sed -n 's/^SUBS_TOTAL=//p' | head -n 1)"
     fi
   fi
@@ -439,8 +443,20 @@ action_reload_core() {
   fi
 }
 
+menu_line() {
+  printf '  %b────────────────────────────────────%b\n' "$C_DIM" "$C_RESET"
+}
+
+menu_header() {
+  printf '\n  %b◢◤%b  %bMili-UI%b  %s · %s\n' "$C_ACCENT" "$C_RESET" "$C_BOLD" "$C_RESET" "$META_VER" "$META_EDITION"
+}
+
 menu_section() {
   printf '\n  %b── %s%b\n' "$C_CYAN$C_BOLD" "$1" "$C_RESET"
+}
+
+menu_item() {
+  printf '  %b[%s]%b  %s\n' "$C_CYAN" "$1" "$C_RESET" "$2"
 }
 
 # Local health checks cannot determine reachability through a cloud firewall.
@@ -453,11 +469,19 @@ uses_1panel_firewall() {
 access_hint() {
   if uses_1panel_firewall; then
     printf '  %b%s%b\n' "$C_YELLOW" "$(mili_text '检测到 1Panel，请检查「安全 → 防火墙」' 'Check 1Panel → Security → Firewall and your cloud firewall')" "$C_RESET"
-    if [ -n "$2" ]; then
-      printf '  %s  %s/TCP\n' "$(mili_text '节点需允许客户端访问' 'Allow clients to reach the node on')" "$2"
-    fi
   fi
-  printf '  %s  %s/TCP\n' "$(mili_text '防火墙和云安全组建议仅向自己的 IP 放行' 'Restrict panel access to your IP in both firewalls on')" "$1"
+  printf '  %s  %s/TCP\n' "$(mili_text '防火墙与安全组仅向自己的 IP 放行' 'Restrict panel access to your IP in both firewalls on')" "$1"
+}
+
+# Values are printed with %s, so user input never becomes a format string.
+print_login() {
+  menu_section "$(mili_text '登录信息' 'Sign in')"
+  print_panel_urls
+  printf '  %s  %b%s%b\n' "$(mili_text '管理员账号' 'Username')" "$C_BOLD" "$META_USER" "$C_RESET"
+  if [ -n "$1" ]; then
+    printf '  %s  %b%s%b\n' "$(mili_text '管理员密码' 'Password')" "$C_BOLD" "$1" "$C_RESET"
+    printf '  %b%s%b\n' "$C_YELLOW" "$(mili_text '请保存以上信息，密码仅显示一次。' 'Save these details now. The password is shown only once.')" "$C_RESET"
+  fi
 }
 
 # Only the installer passes a one-time password on stdin. Later calls to
@@ -466,53 +490,69 @@ show_access() {
   read_panel_meta
   command_name=${1:-mili}
   if [ "${MILI_CONTAINER:-}" = 1 ] && [ "$#" = 0 ]; then command_name=mili-docker;fi
-  password='' node_port=$META_NODE_PORT
+  password=''
   if [ "$#" -gt 0 ]; then
     while IFS= read -r entry; do
-      case "$entry" in PASSWORD=*) password=${entry#PASSWORD=};; NODE_PORT=*) node_port=${entry#NODE_PORT=};; esac
+      case "$entry" in
+        PASSWORD=*) password=${entry#PASSWORD=} ;;
+        USERNAME=*) META_USER=${entry#USERNAME=} ;;
+        LISTEN_PORT=*) META_PORT=${entry#LISTEN_PORT=} ;;
+        WEB_PATH=*) META_PATH=${entry#WEB_PATH=} ;;
+      esac
     done
-    if [ "${2:-}" = http ]; then META_TLS_DOMAIN='';fi
+    if [ "${2:-}" = http ]; then META_TLS_DOMAIN=''; fi
   fi
-  printf '\n  %bMili-UI  %s · %s%b\n' "$C_BOLD" "$META_VER" "$META_EDITION" "$C_RESET"
-  menu_section "$(mili_text '登录信息' 'Sign in')"
-  print_panel_urls
-  printf '  %s  %s\n' "$(mili_text '管理员账号' 'Username')" "$META_USER"
-  if [ -n "$password" ]; then
-    printf '  %s  %s\n' "$(mili_text '管理员密码' 'Password')" "$password"
-    password='' entry=''
-    printf '  %s\n' "$(mili_text '密码仅显示这一次，请立即保存。' 'Save the password now. It is shown only once.')"
+  menu_header
+  menu_line
+  print_login "$password"
+  if [ -z "$password" ] && [ "$#" -gt 0 ]; then
+    printf '  %s\n' "$(mili_text '沿用原账号和密码。' 'Your existing login details are unchanged.')"
   fi
+  password='' entry=''
   menu_section "$(mili_text '访问与端口' 'Network')"
-  printf '  %s  %s     %s  %s\n' "$(mili_text '面板端口' 'HTTP port')" "$META_PORT" "$(mili_text '网址后缀' 'Login path')" "$META_PATH"
-  if [ -n "$META_TLS_DOMAIN" ]; then
-    printf '  %s  %s\n' "$(mili_text 'HTTPS 端口' 'HTTPS port')" "$META_TLS_PORT"
+  access_port=$META_PORT
+  if [ -n "$META_TLS_DOMAIN" ] && [ "${META_TLS_PORT:-0}" -gt 0 ]; then
     access_port=$META_TLS_PORT
+    printf '  %s  %s     %s  %s\n' "$(mili_text 'HTTPS 端口' 'HTTPS port')" "$access_port" "$(mili_text '网址后缀' 'Login path')" "$META_PATH"
   else
-    access_port=$META_PORT
+    printf '  %s  %s     %s  %s\n' "$(mili_text '面板端口' 'HTTP port')" "$access_port" "$(mili_text '网址后缀' 'Login path')" "$META_PATH"
     if [ "$META_LOCAL" = true ]; then
-      printf '  %b%s  %s host%b\n' "$C_YELLOW" "$(mili_text '当前为本地地址，设置公网 IP 或域名请运行' 'Local address. To set a public IP or domain run')" "$command_name" "$C_RESET"
+      printf '  %b%s  %s host%b\n' "$C_YELLOW" "$(mili_text '仅检测到本地地址，设置公网 IP 请运行' 'Local address only. To set a public IP run')" "$command_name" "$C_RESET"
     fi
-    printf '  %s  %s https\n' "$(mili_text '公网登录前请启用 HTTPS' 'Using HTTP. To enable HTTPS run')" "$command_name"
+    printf '  %s  %s https\n' "$(mili_text '公网登录前请启用 HTTPS' 'Enable HTTPS before remote sign-in')" "$command_name"
   fi
-  if [ -n "$node_port" ]; then printf '  %s  %s\n' "$(mili_text '默认节点端口' 'Default node port')" "$node_port";fi
-  access_hint "$access_port" "$node_port"
+  access_hint "$access_port"
   menu_section "$(mili_text '常用命令' 'Commands')"
-  printf '  %s      %b%s%b\n  %s      %s info\n  %s  %s passwd\n\n' \
-    "$(mili_text '管理菜单' 'Management menu')" "$C_CYAN" "$command_name" "$C_RESET" "$(mili_text '查看地址' 'Show URL')" "$command_name" "$(mili_text '修改账号密码' 'Change credentials')" "$command_name"
+  printf '  %s      %b%s%b\n  %s      %s info\n  %s  %s passwd\n' \
+    "$(mili_text '管理菜单' 'Menu')" "$C_CYAN$C_BOLD" "$command_name" "$C_RESET" "$(mili_text '登录信息' 'Login details')" "$command_name" "$(mili_text '修改账号密码' 'Credentials')" "$command_name"
+  if [ "$#" -gt 0 ] && [ "$META_NODES" = 0 ] && [ "$META_SUBS" = 0 ]; then
+    menu_line
+    printf '  %b→%b  %s\n' "$C_ACCENT" "$C_RESET" "$(mili_text '登录后点击「创建首个节点」，订阅可按需添加。' 'Sign in and create your first node. Subscriptions are optional.')"
+  fi
+  printf '\n'
 }
 
 action_show_info() {
   show_access
-  printf '  2FA (TOTP)  %s     sing-box  %s\n' "$META_2FA" "${SB_VER:-none}"
-  if [ -n "$META_WL" ]; then printf '  %s  %s\n' "$(mili_text 'IP 白名单' 'IP whitelist')" "$META_WL";fi
-  printf '  %s  %s   %s  %s\n' "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS"
-  printf '  %s  %s\n' "$(mili_text '数据目录' 'Data directory')" "$DATA_DIR"
-  [ -z "$CONFIG_FILE" ] || printf '  %s  %s\n' "$(mili_text '配置文件' 'Configuration')" "$CONFIG_FILE"
+  printf '  %s  %s     %s  %s     sing-box  %s\n' "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS" "${SB_VER:-$T_MISS}"
+  if [ "$META_2FA" = true ]; then printf '  2FA (TOTP)  ✓\n'; fi
+  if [ -n "$META_WL" ]; then printf '  %s  %s\n' "$(mili_text 'IP 白名单' 'IP whitelist')" "$META_WL"; fi
+}
+
+# The CLI returns machine-readable fields. Keep credentials off command lines
+# and show the same login details as the installer after a password change.
+show_changed_login() {
+  local updated_password
+  updated_password=$(printf '%s\n' "$1" | sed -n 's/^PASSWORD=//p')
+  [ -n "$updated_password" ] || { msg_err "$T_FAIL";return 1; }
+  read_panel_meta
+  print_login "$updated_password"
 }
 
 action_reset_admin() {
-  OUT="$(panel_cli --reset-admin 2>&1)" || { msg_err "$OUT"; return 1; }
-  printf "\n%b%s%b\n%s\n\n" "$C_GREEN" "$T_OK" "$C_RESET" "$OUT"
+  local result
+  result=$(panel_cli --reset-admin) || return 1
+  show_changed_login "$result"
 }
 
 mili_text() {
@@ -561,10 +601,12 @@ choose_admin() {
     fi
     msg_err "$(mili_text '两次输入的密码不同' 'The passwords did not match')"
   done
-  printf '%s\n' "$new_password" | panel_cli --set-admin-stdin "$NEW_USER"
-  result=$?
-  new_password="" SECRET_VAL=""
-  return "$result"
+  local result rc
+  result=$(printf '%s\n' "$new_password" | panel_cli --set-admin-stdin "$NEW_USER")
+  rc=$?
+  new_password='' SECRET_VAL=''
+  [ "$rc" -eq 0 ] || return "$rc"
+  show_changed_login "$result"
 }
 
 action_set_admin() {
@@ -577,10 +619,10 @@ print_panel_urls() {
   if [ -n "$META_TLS_DOMAIN" ] && [ "${META_TLS_PORT:-0}" -gt 0 ]; then
     suffix=":$META_TLS_PORT"
     [ "$META_TLS_PORT" != 443 ] || suffix=""
-    printf '  %s  %bhttps://%s%s%s%b\n' "$(mili_text '面板地址' 'Panel URL')" "$C_GREEN" "$META_TLS_DOMAIN" "$suffix" "$META_PATH" "$C_RESET"
+    printf '  %s  %bhttps://%s%s%s%b\n' "$(mili_text '面板地址  ' 'Panel URL')" "$C_GREEN" "$META_TLS_DOMAIN" "$suffix" "$META_PATH" "$C_RESET"
     return
   fi
-  printf '  %s  %bhttp://%s:%s%s%b\n' "$(mili_text '面板地址' 'Panel URL')" "$C_GREEN" "${META_HOST:-$IP_V4}" "$META_PORT" "$META_PATH" "$C_RESET"
+  printf '  %s  %bhttp://%s:%s%s%b\n' "$(mili_text '面板地址  ' 'Panel URL')" "$C_GREEN" "${META_HOST:-$IP_V4}" "$META_PORT" "$META_PATH" "$C_RESET"
   if [ -z "$META_HOST" ] && [ -n "$IP_V6" ]; then
     printf '  IPv6  %bhttp://[%s]:%s%s%b\n' "$C_GREEN" "$IP_V6" "$META_PORT" "$META_PATH" "$C_RESET"
   fi
@@ -1110,42 +1152,61 @@ action_choose_lang() {
 render_menu() {
   read_panel_meta
   UPDATE_STATUS="$(panel_cli --cached-updates 2>/dev/null || true)"
-  if is_panel_running; then P_ST="${C_GREEN}● ${T_RUN}${C_RESET}"; else P_ST="${C_RED}● ${T_STOP}${C_RESET}"; fi
-  if [ -z "$SINGBOX_BIN" ]; then C_ST="${C_YELLOW}○ ${T_MISS}${C_RESET}"
-  elif is_core_running; then C_ST="${C_GREEN}● ${T_RUN}${C_RESET} (${SB_VER:-unknown})"
-  else C_ST="${C_YELLOW}● ${T_STOP}${C_RESET} (${SB_VER:-unknown})"; fi
+  local health=''
+  if is_panel_running; then
+    P_ST="$C_GREEN● $T_RUN$C_RESET"
+    health=$(panel_health || true)
+  else
+    P_ST="$C_RED● $T_STOP$C_RESET"
+  fi
+  case "$health" in
+    *'"core":"applied"'*) C_ST="$C_GREEN● $T_RUN$C_RESET" ;;
+    *'"core":"pending"'*) C_ST="$C_YELLOW● $(mili_text '配置待应用' 'Pending')$C_RESET" ;;
+    *'"core":"dry-run"'*) C_ST="$C_YELLOW○ $T_MISS$C_RESET" ;;
+    *) if [ -z "$SINGBOX_BIN" ]; then C_ST="$C_YELLOW○ $T_MISS$C_RESET"
+       elif is_panel_running; then C_ST="$C_YELLOW○ $(mili_text '状态未知' 'Unknown')$C_RESET"
+       else C_ST="$C_YELLOW● $T_STOP$C_RESET";fi ;;
+  esac
+  if [ -n "$SB_VER" ]; then C_ST="$C_ST ($SB_VER)"; fi
 
-  [ -t 1 ] && clear 2>/dev/null || true
-  printf '\n  %b%s%b  %s · %s\n' "$C_BOLD" "$T_TITLE" "$C_RESET" "$META_VER" "$META_EDITION"
-  printf '  %b──────────────────────────────────────────────%b\n' "$C_DIM" "$C_RESET"
+  if [ -t 1 ] && [ -n "$C_RESET" ]; then clear 2>/dev/null || true;fi
+  menu_header
+  menu_line
   printf '  %s  %b     %s  %b\n' "$T_PANEL" "$P_ST" "$T_CORE" "$C_ST"
   printf '  %s  %s     %s  %s\n' "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS"
-  show_update_status brief
   print_panel_urls
+  show_update_status brief
   menu_section "$T_SEC_SEC"
-  printf '   1. %s\n   2. %s\n' "$T_M6" "$T_M8"
+  menu_item 1 "$T_M6"
+  menu_item 2 "$T_M8"
+  menu_item A "$(mili_text '修改面板地址' 'Change panel address')"
   if [ "${MILI_CONTAINER:-}" = 1 ]; then
-    printf '   %s\n' "$(mili_text '启动、停止、更新和卸载请在宿主机运行 mili-docker' 'Run mili-docker on the host to start, stop, update or uninstall')"
+    printf '  %s\n' "$(mili_text '容器管理请在宿主机运行 mili-docker' 'Run mili-docker on the host to manage the container')"
   else
-    printf '   3. %s\n   4. %s\n   %b5. %s%b\n' \
-      "$(mili_text '申请或续签 HTTPS 证书' 'Request or renew HTTPS certificate')" "$T_M14" "$C_RED" "$T_M15" "$C_RESET"
+    menu_item 3 "$(mili_text '申请或续签 HTTPS 证书' 'Request or renew HTTPS')"
   fi
-  printf '   A. %s\n' "$(mili_text '设置面板地址 / 自动检测 IP' 'Set panel host / auto-detect IP')"
-  printf '   U. %s\n' "$(mili_text '检查面板与内核更新' 'Check panel and core updates')"
+  menu_section "$(mili_text '更新与维护' 'Maintenance')"
+  menu_item U "$(mili_text '检查更新' 'Check for updates')"
+  if [ "${MILI_CONTAINER:-}" != 1 ]; then menu_item 4 "$T_M14"; fi
   if [ "$SHOW_MORE" -eq 1 ]; then
     menu_section "$T_SEC_SVC"
-    if [ "${MILI_CONTAINER:-}" != 1 ]; then printf '   6. %s\n   7. %s\n   8. %s\n' "$T_M1" "$T_M2" "$T_M3"; fi
-    printf '   9. %s\n  10. %s\n' "$T_M4" "$T_M5"
+    if [ "${MILI_CONTAINER:-}" != 1 ]; then menu_item 6 "$T_M1"; menu_item 7 "$T_M2"; menu_item 8 "$T_M3"; fi
+    menu_item 9 "$T_M4"
+    menu_item 10 "$T_M5"
     menu_section "$T_SEC_SYS"
-    printf '  11. %s\n  12. %s\n  13. %s\n  14. %s\n' "$T_M7" "$T_M9" "$T_M10" "$T_M11"
-    if [ "${MILI_CONTAINER:-}" != 1 ]; then printf '  15. %s\n  16. %s\n' "$T_M13" "$T_M12"; fi
-    printf '  17. %s (%s)\n' "$T_M16" "$UI_LANG"
-    printf '   M. %s\n' "$(mili_text '收起更多选项' 'Hide extra options')"
+    menu_item 11 "$T_M7"
+    menu_item 12 "$T_M9"
+    menu_item 13 "$T_M10"
+    menu_item 14 "$T_M11"
+    if [ "${MILI_CONTAINER:-}" != 1 ]; then menu_item 15 "$T_M13"; menu_item 16 "$T_M12"; fi
+    menu_item 17 "$T_M16 ($UI_LANG)"
+    menu_item M "$(mili_text '收起更多选项' 'Collapse options')"
   else
-    printf '   M. %s / %s\n' "$T_SEC_SVC" "$T_SEC_SYS"
+    menu_item M "$T_SEC_SVC / $T_SEC_SYS"
   fi
-  printf '   0. %s\n' "$T_M0"
-  printf '  %b──────────────────────────────────────────────%b\n' "$C_DIM" "$C_RESET"
+  menu_line
+  if [ "${MILI_CONTAINER:-}" != 1 ]; then printf '  %b[5]  %s%b\n' "$C_RED" "$T_M15" "$C_RESET"; fi
+  menu_item 0 "$T_M0"
 }
 
 pause_menu() {
@@ -1157,7 +1218,7 @@ interactive_loop() {
   SHOW_MORE=0
   while true; do
     render_menu
-    printf "%s: " "$T_PROMPT"
+    printf '\n  %b›%b  %s  ' "$C_ACCENT" "$C_RESET" "$T_PROMPT"
     if ! read -r CHOICE; then
       printf "\n"
       break
@@ -1186,6 +1247,7 @@ interactive_loop() {
       15) action_firewall; pause_menu ;;
       16) action_bbr; pause_menu ;;
       17) action_choose_lang ;;
+      '') continue ;;
       0|q|Q) printf "%s\n" "$T_BYE"; break ;;
       *) msg_warn "$T_INVALID"; sleep 1 ;;
     esac

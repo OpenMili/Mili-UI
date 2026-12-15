@@ -64,8 +64,10 @@ export function SubscriptionsPage() {
   const qrSub = useMemo(() => subscriptions.find((s) => s.id === qrSubId) ?? null, [subscriptions, qrSubId]);
   const billingLabel = settings.billingMode === 'unidirectional' ? t('overview.billingUni') : t('overview.billingBi');
 
+  const canCreate = nodes.some((node) => node.enabled);
   const hasActive = nodes.some((node) => node.enabled && nodeIds.includes(node.id));
   const openCreate = (selected: string[] = []) => {
+    if (!canCreate) return;
     if(!selected.length&&nodes.some(n=>n.id===lineId))selected=[lineId];
     const base = t('ux.defaultSub');
     let next = base;
@@ -164,7 +166,7 @@ export function SubscriptionsPage() {
         { id: 'enabled', label: t('subs.enabled'), count: enabledCount },
         { id: 'disabled', label: t('subs.disabled'), count: subscriptions.length - enabledCount },
       ]}
-      actions={nodes.some(n => n.enabled) ? <Button variant="primary" size="sm" onClick={() => openCreate()}><Plus size={15} weight="bold" aria-hidden="true" />{t('subs.create')}</Button> : subscriptions.length > 0 && <Link className="om-quick-create" to={nodes.length ? '/nodes' : '/nodes?action=new'}>{t(nodes.length ? 'nav.nodes' : 'overview.createFirstNode')}</Link>}
+      actions={canCreate ? <Button variant="primary" size="sm" onClick={() => openCreate()}><Plus size={15} weight="bold" aria-hidden="true" />{t('subs.create')}</Button> : subscriptions.length > 0 && <Link className="om-quick-create" to={nodes.length ? '/nodes' : '/nodes?action=new'}>{t(nodes.length ? 'nav.nodes' : 'overview.createFirstNode')}</Link>}
     >
       {(subscriptions.length>0||scopeLabel||query||attention||filterGroup) && <div className="om-sub-filters">
         <ListFilter label={t('detail.filterHint')} value={search} change={setSearch} count={visibleSubs.length} total={tabSubs.length} />
@@ -179,11 +181,11 @@ export function SubscriptionsPage() {
         <div tabIndex={0} role="region" aria-label={t('subs.tabList')} className="om-table-wrapper">
           <CardSelection items={visibleSubs} selected={selected} change={setChecked} />
           <table className="om-table om-table-stackable om-sub-table">
-            <thead>
+            {subscriptions.length > 0 && <thead>
               <tr className="caption-4">
                 <th><label className="inline-flex items-center gap-2"><input type="checkbox" aria-label={t('subs.selectAll')} disabled={!visibleSubs.length} checked={selected.length>0&&selected.length===visibleSubs.length} ref={el=>{if(el)el.indeterminate=selected.length>0&&selected.length<visibleSubs.length}} onChange={e=>setChecked(e.target.checked?visibleSubs.map(i=>i.id):[])}/>{t('subs.colName')}</label></th><th>{t('subs.colNodes')}</th><th>{t('nodes.colTrafficCycle', { mode: billingLabel })}</th><th>{t('subs.colRules')}</th><th>{t('common.enable')}</th><th className="text-right">{t('common.actions')}</th>
               </tr>
-            </thead>
+            </thead>}
             <tbody>
               {visibleSubs.map((sub) => {
                 const rCount = rules.filter((r) => r.tier === 'subscription' && r.enabled && r.targetIds.includes(sub.id)).length;
@@ -258,9 +260,16 @@ export function SubscriptionsPage() {
                   <div className="om-empty">
                     <span className="om-glyph is-apricot"><QrCode size={26} weight="duotone" /></span>
                     <strong>{t(scopeLabel||query||attention||filterGroup ? 'detail.noMatches' : tab === 'all' ? 'subs.empty' : 'subs.emptyFiltered')}</strong>
-                    {scopeLabel||query||attention||filterGroup ? <Button size="sm" onClick={reset}>{t('ux.clearFilters')}</Button> : tab !== 'all' ? <Button variant="secondary" size="sm" onClick={() => setTab('all')}>{t('subs.all')}</Button> :
-                      nodes.some((n) => n.enabled) ? <button type="button" className="om-quick-create" onClick={() => openCreate()}><Plus size={15} />{t('ui.subStart')}</button> :
-                      <Link className="om-quick-create" to={nodes.length ? '/nodes' : '/nodes?action=new'}>{t(nodes.length ? 'nav.nodes' : 'overview.createFirstNode')}</Link>}
+                    {scopeLabel || query || attention || filterGroup ? (
+                      <Button size="sm" onClick={reset}>{t('ux.clearFilters')}</Button>
+                    ) : tab !== 'all' ? (
+                      <Button variant="secondary" size="sm" onClick={() => setTab('all')}>{t('subs.all')}</Button>
+                    ) : !canCreate && (
+                      <Link className="om-quick-create" to={nodes.length ? '/nodes' : '/nodes?action=new'}>
+                        {!nodes.length && <Plus size={15} aria-hidden="true" />}
+                        {t(nodes.length ? 'nav.nodes' : 'overview.createFirstNode')}
+                      </Link>
+                    )}
                   </div>
                 </td></tr>
               )}

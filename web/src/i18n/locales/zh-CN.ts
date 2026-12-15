@@ -1,5 +1,6 @@
 import { SHORT_NAME } from '@/lib/brand';
 export const zhCN = {
+  'overview.firstNodeHint': '创建节点后即可连接，订阅按需添加。',
   'login.usernameHint': '请输入安装时的账号',
   'ux.offline': "无法连接面板服务，请检查网络或服务状态。",
   'ux.retry': "重试",

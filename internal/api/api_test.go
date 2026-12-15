@@ -80,6 +80,29 @@ func TestAPIEndToEndWorkflow(t *testing.T) {
 		return res
 	}
 
+	// No credentials, URLs or listeners exist before the first explicit create.
+	for _, path := range []string{"/api/v1/bootstrap", "/api/v1/core/config-preview"} {
+		resp := doJSON(http.MethodGet, path, nil)
+		var state struct {
+			Nodes, Subscriptions []json.RawMessage
+			JSON                 string
+		}
+		err := json.NewDecoder(resp.Body).Decode(&state)
+		_ = resp.Body.Close()
+		if err != nil || resp.StatusCode != http.StatusOK {
+			t.Fatalf("fresh %s: %v (%d)", path, err, resp.StatusCode)
+		}
+		if path == "/api/v1/bootstrap" {
+			if state.Nodes == nil || len(state.Nodes) != 0 || state.Subscriptions == nil || len(state.Subscriptions) != 0 {
+				t.Fatal("expected empty node and subscription lists")
+			}
+		} else {
+			var cfg struct{ Inbounds []json.RawMessage }
+			if err := json.Unmarshal([]byte(state.JSON), &cfg); err != nil || cfg.Inbounds == nil || len(cfg.Inbounds) != 0 {
+				t.Fatal("new panel should have no proxy listeners")
+			}
+		}
+	}
 	res := doJSON(http.MethodPost, "/api/v1/nodes", map[string]any{
 		"remark":   "Integration-REALITY",
 		"protocol": "vless-reality",
@@ -96,6 +119,9 @@ func TestAPIEndToEndWorkflow(t *testing.T) {
 		t.Fatalf("expected real X25519 keys, got %+v", createdNode.Credentials)
 	}
 
+	if subs, err := st.ListSubscriptions(); err != nil || len(subs) != 0 {
+		t.Fatal("creating a node must not create a subscription")
+	}
 	res = doJSON(http.MethodPost, "/api/v1/subscriptions", map[string]any{
 		"name":    "TestSub",
 		"nodeIds": []string{createdNode.ID},

@@ -11,7 +11,7 @@ import (
 )
 
 func TestCreateSubscriptionBatchAtomicAndIndependent(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	const route = "/api/v1/subscriptions/create-batch"
 	rule := model.RoutingRule{ID: "r", Name: "restricted", Tier: "subscription", TargetIds: []string{"original"}}
 	if err := st.SaveRoutingRule(rule); err != nil {
@@ -82,7 +82,7 @@ func TestCreateSubscriptionBatchAtomicAndIndependent(t *testing.T) {
 }
 
 func TestBatchLineScopeAndRollback(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	for _, id := range []string{"extra", "disabled"} {
 		if err := st.SaveNode(model.ProxyNode{ID: id, Tag: id, Protocol: "http", Port: 10990, Enabled: id == "extra"}); err != nil {
 			t.Fatal(err)
@@ -126,7 +126,7 @@ func TestBatchLineScopeAndRollback(t *testing.T) {
 }
 
 func TestSubscriptionTemplateBackupAndValidation(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	const path = "/api/v1/settings"
 	template := map[string]any{"name": "Trial", "days": 7, "quota": 2.5, "nodeIds": []string{"node-1"}, "token": "do-not-copy", "usedUpGB": 99}
 	patch := func(templates []any, code int) {
@@ -152,7 +152,7 @@ func TestSubscriptionTemplateBackupAndValidation(t *testing.T) {
 }
 
 func TestSubscriberPrivacyAndFormatPicker(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	now := time.Now().AddDate(0, 0, 1).Format(time.DateOnly)
 	if e := st.SaveSubscription(model.Subscription{ID: "example", Name: "<img onerror=foo>", Token: "private-identifier", NodeIds: []string{"node-1"}, Enabled: true, ExpiresAt: now}); e != nil {
 		t.Fatal(e)

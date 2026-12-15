@@ -16,7 +16,7 @@ import (
 )
 
 func TestSubscriptionDeliveryAndRenewal(t *testing.T) {
-	st, h := testConfigHandler(t)
+	st, h := testHandlerWithNode(t)
 	due := "2001-01-01"
 	nodes, _ := st.ListNodes()
 	cfg, _ := st.GetSettings()

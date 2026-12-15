@@ -18,6 +18,9 @@ verify() {
     if docker exec "$container" wget -q -T 3 -O - http://127.0.0.1:8080/api/v1/health 2>/dev/null | grep -Fq '"core":"applied"'; then
       [ "$(docker exec "$container" openmili-panel --edition)" = full ]
       docker exec "$container" mili info | grep '· full' >/dev/null
+      printf '0\n' | docker exec -i "$container" mili --lang zh-CN | grep -Fq '内核状态  ● 运行中'
+      docker exec "$container" openmili-panel --show-info | grep -qx 'NODES_TOTAL=0'
+      docker exec "$container" openmili-panel --show-info | grep -qx 'SUBS_TOTAL=0'
       return 0
     fi
     sleep 1

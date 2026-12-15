@@ -20,7 +20,6 @@ import (
 	"github.com/openmili/openmili-vpn/internal/certs"
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/core"
-	"github.com/openmili/openmili-vpn/internal/inbound"
 	"github.com/openmili/openmili-vpn/internal/store"
 	"golang.org/x/term"
 )
@@ -183,7 +182,7 @@ func (c setupConsole) choosePort(cfg config.Config) (int, error) {
 			}
 		}
 		port, err := strconv.Atoi(raw)
-		if err == nil && port != 443 && port != 10080 && port != cfg.ClashAPIPort && port != addressPort(cfg.TLSListen) && checkTCPPort(port) == nil {
+		if err == nil && port != 10080 && port != cfg.ClashAPIPort && port != addressPort(cfg.TLSListen) && checkTCPPort(port) == nil {
 			return port, nil
 		}
 		msg := c.text("端口无效、已占用或已预留。回车随机选择空闲端口。", "Invalid, busy or reserved port. Enter selects a free port.")
@@ -194,7 +193,75 @@ func (c setupConsole) choosePort(cfg config.Config) (int, error) {
 	}
 }
 
+func (c setupConsole) chooseQuickSetup() (bool, error) {
+	mode := setupModes[c.lang]
+	fmt.Fprintf(c.output, "\n  [1]  %s\n  [2]  %s\n\n", mode.quick, mode.custom)
+	for {
+		choice, err := c.ask(mode.choice + " [1/2, Enter = 1]")
+		if err != nil {
+			return false, err
+		}
+		switch choice {
+		case "", "1":
+			return true, nil
+		case "2":
+			return false, nil
+		default:
+			fmt.Fprintln(c.output, c.text("  请输入 1 或 2。", "  Enter 1 or 2."))
+		}
+	}
+}
+
 func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
+	quick := !c.interactive
+	if c.interactive {
+		if quick, err = c.chooseQuickSetup(); err != nil {
+			return a, err
+		}
+	}
+	// Quick mode uses the same validation and secure defaults as custom mode.
+	// Keep the HTTPS question interactive in both modes.
+	login := c
+	login.interactive = !quick
+	if a, err = login.loginDetails(cfg); err != nil {
+		return a, err
+	}
+	if !c.interactive {
+		return a, nil
+	}
+	labels := setupTranslations[c.lang]
+	prompt := labels.https
+	if quick {
+		prompt = setupModes[c.lang].https + " [y/N]"
+	}
+	reply, e := c.ask(prompt)
+	if e != nil {
+		return a, e
+	}
+	if !strings.EqualFold(reply, "y") && !strings.EqualFold(reply, "yes") && reply != "是" {
+		return a, nil
+	}
+	if a.port == 80 || checkTCPPort(80) != nil {
+		fmt.Fprintln(c.output, c.text("  80 端口已占用或不可用，已跳过证书。先使用 HTTP，未停止其他服务。", "  Port 80 is in use or unavailable. Skipping HTTPS and continuing with HTTP."))
+		return a, nil
+	}
+	a.domain, _ = certs.NormalizeCertificateDomain(a.host)
+	if a.domain == "" {
+		raw, e := c.ask(labels.domain)
+		if e != nil {
+			return a, e
+		}
+		if h, ok := normalizePanelHost(raw); ok {
+			a.domain, _ = certs.NormalizeCertificateDomain(h)
+		}
+	}
+	if a.domain == "" {
+		fmt.Fprintln(c.output, c.text("  没有有效域名，已跳过证书。", "  No valid domain. Skipping HTTPS."))
+	}
+	return a, nil
+}
+
+func (c setupConsole) loginDetails(cfg config.Config) (a setupAnswers, err error) {
 	labels := setupTranslations[c.lang]
 	if c.interactive {
 		fmt.Fprintf(c.output, "\n  ── %s\n\n", labels.intro)
@@ -280,31 +347,6 @@ func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 	if a.password == "" {
 		a.password = auth.RandomAdminPassword()
 	}
-	if c.interactive {
-		reply, e := c.ask(labels.https)
-		if e != nil {
-			return a, e
-		}
-		if strings.EqualFold(reply, "y") || strings.EqualFold(reply, "yes") || reply == "是" {
-			if a.port == 80 || checkTCPPort(80) != nil {
-				fmt.Fprintln(c.output, c.text("80 端口已占用或不可用，已跳过证书。先使用 HTTP，未停止其他服务。", "Port 80 is in use or unavailable. Skipping HTTPS and continuing with HTTP."))
-			} else {
-				a.domain, _ = certs.NormalizeCertificateDomain(a.host)
-				if a.domain == "" {
-					raw, e := c.ask(labels.domain)
-					if e != nil {
-						return a, e
-					}
-					if h, ok := normalizePanelHost(raw); ok {
-						a.domain, _ = certs.NormalizeCertificateDomain(h)
-					}
-				}
-				if a.domain == "" {
-					fmt.Fprintln(c.output, c.text("没有有效域名，已跳过证书。", "No valid domain. Skipping HTTPS."))
-				}
-			}
-		}
-	}
 	return a, nil
 }
 
@@ -347,11 +389,14 @@ func initializePanel(cfg config.Config) error {
 		return string(b), err
 	}
 	if c.lang == "" && c.interactive {
-		choice, err := c.ask("Mili-UI  ·  Language / 选择语言\n\n  1  简体中文     2  繁體中文     3  English\n  4  日本語       5  한국어       6  Русский    7  Español\n\n  选择语言 / Language [1]")
-		if err != nil {
-			return err
+		fmt.Fprintln(c.output, "\n  Mili-UI   ·   Language / 选择语言\n\n  1  简体中文     2  繁體中文     3  English\n  4  日本語       5  한국어       6  Русский    7  Español")
+		for c.lang == "" {
+			choice, err := c.ask("选择语言 / Language [1-7, Enter = 1]")
+			if err != nil {
+				return err
+			}
+			c.lang = map[string]string{"": "zh-CN", "1": "zh-CN", "2": "zh-TW", "3": "en-US", "4": "ja-JP", "5": "ko-KR", "6": "ru-RU", "7": "es-ES"}[choice]
 		}
-		c.lang = map[string]string{"1": "zh-CN", "2": "zh-TW", "3": "en-US", "4": "ja-JP", "5": "ko-KR", "6": "ru-RU", "7": "es-ES"}[choice]
 	}
 	if _, ok := setupTranslations[c.lang]; !ok {
 		c.lang = "zh-CN"
@@ -388,33 +433,10 @@ func initializePanel(cfg config.Config) error {
 	if err = writeSetupFile(cfg.DataDir, "cli.lang", c.lang+"\n"); err != nil {
 		return err
 	}
-	nodePort := 443
-	if checkTCPPort(nodePort) != nil {
-		nodes, e := st.ListNodes()
-		if e != nil {
-			return e
-		}
-		for _, node := range nodes {
-			if node.ID != "node-1" || node.Port != 443 {
-				continue
-			}
-			nodePort, e = freeSetupPort(answers.port, cfg.ClashAPIPort)
-			if e != nil {
-				return e
-			}
-			node.Port, node.Tag = nodePort, fmt.Sprintf("vless-%d", nodePort)
-			node.ShareURI = inbound.BuildShareURI("127.0.0.1", node.Protocol, node.Port, node.Remark, node.Credentials)
-			if e = st.SaveNode(node); e != nil {
-				return e
-			}
-			fmt.Fprintln(c.output, c.text("443 端口已占用，默认节点改用端口", "Port 443 is busy. Default node port changed to"), nodePort)
-		}
-	}
-	fmt.Printf("NODE_PORT=%d\n", nodePort)
 	if answers.domain != "" {
 		fmt.Fprintln(c.output, c.text("正在申请证书，请稍候…", "Requesting a certificate…"))
 		cfg.IssuePanelCert = answers.domain
-		cfg.HTTPSPort, err = freeSetupPort(answers.port, cfg.ClashAPIPort, nodePort)
+		cfg.HTTPSPort, err = freeSetupPort(answers.port, cfg.ClashAPIPort)
 		if err == nil {
 			err = enablePanelHTTPS(cfg, st)
 		}

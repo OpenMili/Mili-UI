@@ -1,6 +1,7 @@
 import { SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const zhTW: Record<TranslationKey, string> = {
+  'overview.firstNodeHint': '先建立節點取得連線連結，需要時再建立訂閱。',
   'login.usernameHint': '請輸入安裝時的帳號',
   'ux.offline': "無法連線至面板，請檢查網路或服務狀態。",
   'ux.retry': "重試",

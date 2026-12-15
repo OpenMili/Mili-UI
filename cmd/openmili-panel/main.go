@@ -281,9 +281,6 @@ func runCLIAction(cfg config.Config, st *store.Store) bool {
 		subs, _ := st.ListSubscriptions()
 		enabledNodes := 0
 		for _, n := range nodes {
-			if n.ID == "node-1" && n.Enabled {
-				fmt.Printf("NODE_PORT=%d\n", n.Port)
-			}
 			if n.Enabled {
 				enabledNodes++
 			}

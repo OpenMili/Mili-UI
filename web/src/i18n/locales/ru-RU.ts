@@ -1,6 +1,7 @@
 import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const ruRU: Record<TranslationKey, string> = {
+  'overview.firstNodeHint': 'Создайте узел, чтобы получить ссылку для подключения. Подписку можно добавить позже.',
   'login.usernameHint': 'Логин при установке',
   'ux.offline': "Нет связи с панелью. Проверьте сеть или службу.",
   'ux.retry': "Повторить",
