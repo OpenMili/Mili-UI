@@ -73,15 +73,17 @@ def verify(release, core, image, conflict):
             prompts += [(f'{i}/6', '') for i in range(1, 7)]
         output = interact(container, prompts)
         url = re.search(r'面板地址  (http://[^\s]+)', output)[1]
-        user = re.search(r'  管理员账号  (.+)\n', output)[1]
-        secret = re.search(r'  管理员密码  (.+)\n', output)[1]
+        user = re.search(r'^  管理员账号  (.+)$', output, re.M)[1]
+        secret = re.search(r'^  管理员密码  (.+)$', output, re.M)[1]
         if conflict:
             assert '80 端口已占用' in output and '443 端口已占用' in output
             assert url == 'http://panel.example.test:21681/my-panel' and user == 'qa-admin'
             assert secret == password
         else:
-            assert user.startswith('mili_') and len(secret) >= 20
+            assert re.fullmatch(r'mili_[a-z2-7]{6}', user)
+            assert re.fullmatch(r'[2-9A-HJ-NP-Za-km-z]{14}', secret)
             assert re.fullmatch(r'http://127\.0\.0\.1:[1-5]\d{4}/[A-Za-z0-9_-]{16}', url)
+        assert '── 登录信息' in output and '── 访问与端口' in output and '── 常用命令' in output
         assert 'mili info' in output and 'mili passwd' in output and output.count(secret) == 1
         info = docker('exec', container, 'mili', 'info').decode()
         assert url in info and secret not in info

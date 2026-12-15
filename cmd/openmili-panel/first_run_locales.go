@@ -3,7 +3,7 @@ package main
 type setupLabels struct{ intro, host, port, path, user, password, repeat, https, domain string }
 
 var setupTranslations = map[string]setupLabels{
-	"zh-CN": {"首次设置 · 不确定就按回车，安装完成后请保存登录信息。", "1/6 服务器域名或 IP（回车自动识别）", "2/6 面板端口（回车随机选择空闲端口）", "3/6 网址后缀，例如 /myadmin（回车随机）", "4/6 管理员账号（回车随机）", "5/6 管理员密码（输入时隐藏，回车随机）", "    再次输入密码", "6/6 自动申请 HTTPS 证书？需要已解析的域名 [y/N]", "    请输入已解析到本机的域名（回车跳过）"},
+	"zh-CN": {"首次设置    按回车使用默认值", "1/6  服务器地址    域名或 IP，回车检测公网地址", "2/6  面板端口      回车随机选择空闲端口", "3/6  网址后缀      如 /myadmin，回车随机", "4/6  管理员账号    回车随机生成", "5/6  管理员密码    输入时隐藏，回车生成 14 位密码", "     再次输入密码", "6/6  申请 HTTPS 证书？需域名已解析到本机 [y/N]", "     域名（回车跳过）"},
 	"zh-TW": {"首次設定 · 按 Enter 使用預設值，完成後請儲存登入資訊。", "1/6 伺服器網域或 IP（自動偵測）", "2/6 面板連接埠（隨機）", "3/6 網址後綴，例如 /myadmin（隨機）", "4/6 管理員帳號（隨機）", "5/6 密碼（隱藏輸入，直接按 Enter 隨機產生）", "    再次輸入密碼", "6/6 自動申請 HTTPS 憑證？需要已解析的網域 [y/N]", "    請輸入已解析的網域（按 Enter 跳過）"},
 	"en-US": {"First setup · Press Enter for defaults. Save your login details at the end.", "1/6 Server domain or IP (auto-detect)", "2/6 Panel port (random free port)", "3/6 Login path such as /myadmin (random)", "4/6 Administrator username (random)", "5/6 Password (hidden, Enter to generate)", "    Repeat password", "6/6 Request an HTTPS certificate for a domain pointing here? [y/N]", "    Domain pointing to this server (Enter to skip)"},
 	"ja-JP": {"初期設定 · Enter で既定値を使用します。最後にログイン情報を保存してください。", "1/6 ドメインまたは IP（自動）", "2/6 ポート（ランダム）", "3/6 ログインパス（ランダム）", "4/6 管理者名（ランダム）", "5/6 パスワード（非表示、Enter で生成）", "    もう一度入力", "6/6 このサーバー用の HTTPS 証明書を申請しますか？ [y/N]", "    設定済みのドメイン（Enter でスキップ）"},

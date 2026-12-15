@@ -38,7 +38,7 @@ help_text() {
     printf '%s\n' 'sh install-docker.sh [--menu-only]' '默认安装 Docker 完整版。已有标准容器时只修复菜单。' \
       '可设置 MILI_CONTAINER_NAME、MILI_VOLUME、MILI_PORT、MILI_IMAGE 和 MILI_BIN_DIR。'
   else
-    printf '%s\n' 'mili-docker [info|passwd|reset-admin|https|status|logs|start|stop|restart|reload]' \
+    printf '%s\n' 'mili-docker [info|host|passwd|reset-admin|https|status|logs|start|stop|restart|reload]' \
       'mili-docker check-updates | update [--yes] | backup [主机文件] | restore <主机文件> | uninstall'
   fi
 }
@@ -75,14 +75,17 @@ check_image() {
 }
 state() { inspect '{{.State.Status}}'; }
 require_running() { [ "$(state)" = running ] || fail '容器未运行，请先执行 mili-docker start。'; }
+# Only the host can see the 1Panel firewall chains.
+onepanel=0
+if command -v iptables >/dev/null 2>&1 && iptables -S INPUT 2>/dev/null | grep -Eq ' -j 1PANEL_BASIC(_BEFORE|_AFTER)?$'; then onepanel=1; fi
 inside() {
   require_running
   if [ -t 0 ] && [ -t 1 ]; then
-    docker exec -it "$cid" mili "$@"
-  elif [ "$#" -eq 0 ] || [ "$1" = passwd ]; then
-    docker exec -i "$cid" mili "$@"
+    docker exec -it -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
+  elif [ "$#" -eq 0 ] || [ "$1" = passwd ] || [ "$1" = host ]; then
+    docker exec -i -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
   else
-    docker exec "$cid" mili "$@"
+    docker exec -e MILI_1PANEL="$onepanel" "$cid" mili "$@"
   fi
 }
 metadata() { docker exec "$cid" openmili-panel --show-info; }
@@ -207,11 +210,14 @@ install_panel() {
   [ -w "$bin_dir" ] && [ -f "$0" ] || fail '请将脚本下载到文件，并确认菜单目录可写。'
   attached=$(docker ps -aq --filter "volume=$volume")
   if [ -n "$attached" ]; then fail "数据卷 $volume 正由其他容器使用。"; fi
+  printf '\n  Mili-UI  ·  Docker 完整版\n  ──────────────────────────────────────────────\n  [1/3]  准备并校验镜像\n'
   prepare_image
+  printf '  [2/3]  配置面板\n'
   init=$(first_run)
   port=$(field "$init" LISTEN_PORT)
   path=$(field "$init" WEB_PATH)
   [ -n "$port" ] && [ -n "$path" ] || fail '无法读取面板信息。'
+  printf '  [3/3]  启动容器并检查面板与内核\n'
   cid=$(create_container "$name")
   [ "$(inspect '{{.Image}}')" = "$candidate" ] || fail '镜像已变更，请重新检查。'
   docker start "$cid" >/dev/null
@@ -227,7 +233,7 @@ install_panel() {
       error 'HTTPS 未就绪，请先使用 HTTP，并检查证书和端口。'
     fi
   fi
-  printf '%s\n' "$init" | docker exec -i "$cid" mili setup-result "$command_name" "$scheme"
+  printf '%s\n' "$init" | docker exec -i -e MILI_1PANEL="$onepanel" "$cid" mili setup-result "$command_name" "$scheme"
   init=''
   [ "$ready" = 1 ] || exit 1
 }
@@ -352,15 +358,15 @@ menu_loop() {
     case "$lang" in
       ''|zh-*)
     printf '%s\n' '  1. 面板地址和账号      2. 修改账号密码' '  3. 备份与恢复          4. 更新 Docker 镜像' '  5. 卸载并保留数据      U. 检查更新' '  6. 启动                7. 停止' '  8. 重启                9. 状态与日志' '  M. 容器内菜单          0. 退出'
-    printf '  H. 申请或续签 HTTPS 证书\n请选择  ' ;;
-      *) printf '%s\n' '  1. Login URL & username    2. Change credentials' '  3. Backup & restore        4. Update Docker image' '  5. Remove, keep data       U. Check updates' '  6. Start                   7. Stop' '  8. Restart                 9. Status & logs' '  H. HTTPS certificate       M. Container menu' '  0. Exit'
+    printf '  H. 申请或续签 HTTPS    A. 设置面板地址\n请选择  ' ;;
+      *) printf '%s\n' '  1. Login URL & username    2. Change credentials' '  3. Backup & restore        4. Update Docker image' '  5. Remove, keep data       U. Check updates' '  6. Start                   7. Stop' '  8. Restart                 9. Status & logs' '  H. HTTPS certificate       M. Container menu' '  A. Set panel host          0. Exit'
          printf 'Choose an option  ' ;;
     esac
     IFS= read -r key || break
     case "$key" in
       1) set -- info;; 2) set -- passwd;; 4) set -- update;; 5) set -- uninstall;;
       6) set -- start;; 7) set -- stop;; 8) set -- restart;; 9) set -- status;;
-      u|U) set -- check-updates;; h|H) set -- https;; m|M) set -- container;; 0|q|Q) break;;
+      a|A) set -- host;; u|U) set -- check-updates;; h|H) set -- https;; m|M) set -- container;; 0|q|Q) break;;
       3) printf '1. 备份到当前目录   2. 从文件恢复   0. 返回  '
          IFS= read -r choice || break
          case "$choice" in
@@ -391,6 +397,7 @@ bind_container
 case "$command_name" in
   start|stop|restart) service "$command_name";;
   status|logs|log) printf '%s · %s\n' "$name" "$(state)";docker logs --tail 30 "$cid";;
+  host) inside host "$@";;
   info|passwd|check-updates|reset-admin|disable-2fa|clear-whitelist|reload) inside "$command_name";;
   container) inside;;
   https) inside setup-https && service restart && inside info;;

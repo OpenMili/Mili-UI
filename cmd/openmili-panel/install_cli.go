@@ -24,6 +24,22 @@ func runInstallOperation(cfg config.Config) (bool, error) {
 	switch {
 	case cfg.InitPanel:
 		return true, initializePanel(cfg)
+	case cfg.SetHost != "":
+		if _, err := os.Stat(filepath.Join(cfg.DataDir, "openmili.db")); err != nil {
+			return true, err
+		}
+		if cfg.SetHost == "auto" {
+			err := os.Remove(filepath.Join(cfg.DataDir, "panel.host"))
+			if errors.Is(err, os.ErrNotExist) {
+				err = nil
+			}
+			return true, err
+		}
+		host, ok := normalizePanelHost(cfg.SetHost)
+		if !ok {
+			return true, errors.New("invalid panel host")
+		}
+		return true, writeSetupFile(cfg.DataDir, "panel.host", host+"\n")
 	case cfg.CheckPort != 0:
 		return true, checkTCPPort(cfg.CheckPort)
 	case cfg.RegisterInstall != "":
@@ -78,7 +94,7 @@ func configureAdminFromReader(st *store.Store, user string, input io.Reader, out
 		return err
 	}
 	if password == "" {
-		password = "om_" + auth.RandomHex(12)
+		password = auth.RandomAdminPassword()
 	} else if len(password) < 8 {
 		return errors.New("password must be at least 8 bytes")
 	}

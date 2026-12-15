@@ -30,7 +30,7 @@ sh "$installer" >first.log
 password=$(awk '/^  管理员密码 /{print $NF}' first.log)
 grep -q '管理员账号  mili_' first.log
 grep -q '面板地址  http://127.0.0.1:19866/' first.log
-[ -n "$password" ] && [ -x bin/mili ] && [ -x bin/mili-docker ]
+[ "${#password}" -eq 14 ] && [ -x bin/mili ] && [ -x bin/mili-docker ]
 old=$(docker inspect -f '{{.Id}}' "$name")
 verify_password() { printf '%s\n' "$1" | docker exec -i "$name" openmili-panel --verify-admin-password; }
 verify_password "$password"
@@ -43,6 +43,8 @@ sh "$installer" --menu-only >/dev/null
 if MILI_VOLUME=unrelated sh "$installer" --menu-only >/dev/null 2>&1; then exit 1;fi
 printf '0\n' | mili | grep 'Docker' >/dev/null
 mili info | grep '19866' >/dev/null
+mili host panel.example.test | grep 'http://panel.example.test:19866/' >/dev/null
+mili host auto | grep -F "$login_url" >/dev/null
 mili update --yes
 [ "$old" = "$(docker inspect -f '{{.Id}}' "$name")" ]
 mili backup saved.json

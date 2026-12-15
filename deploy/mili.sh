@@ -131,7 +131,7 @@ load_i18n() {
       T_NEED_ROOT="需要 root 权限执行此操作 (请使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失败"; T_CANCEL="已取消"
       T_CONTAINER_HINT="请在宿主机运行 mili-docker 管理容器"
-      T_USER_IN="新用户名 (默认 admin)"; T_PASS_IN="新密码 (至少 6 位)"; T_PORT_IN="新监听端口 (1-65535，回车跳过)"; T_PATH_IN="新面板路径 (如 /openmili，回车跳过)"
+      T_PORT_IN="新监听端口 (1-65535，回车跳过)"; T_PATH_IN="新面板路径 (如 /openmili，回车跳过)"
       T_UNLOCK_Q="1) 关闭 2FA  2) 清空 IP 白名单  3) 全部重置  0) 返回"
       T_BK_Q="1) 导出 JSON 备份  2) 从 JSON 恢复  0) 返回"; T_BK_FILE="备份文件路径"
       T_FW_Q="1) 放行端口  2) 移除端口  3) 查看规则  0) 返回"; T_FW_PORT="端口号 (例如 443 或 13758/udp)"
@@ -149,7 +149,7 @@ load_i18n() {
       T_NEED_ROOT="需要 root 權限執行此操作 (請使用 sudo mili)"
       T_OK="操作成功"; T_FAIL="操作失敗"; T_CANCEL="已取消"
       T_CONTAINER_HINT="目前為容器環境，請在主機執行 mili-docker"
-      T_USER_IN="新使用者名稱 (預設 admin)"; T_PASS_IN="新密碼 (至少 6 位元)"; T_PORT_IN="新監聽連接埠 (1-65535，Enter 略過)"; T_PATH_IN="新面板路徑 (如 /openmili，Enter 略過)"
+      T_PORT_IN="新監聽連接埠 (1-65535，Enter 略過)"; T_PATH_IN="新面板路徑 (如 /openmili，Enter 略過)"
       T_UNLOCK_Q="1) 關閉 2FA  2) 清空 IP 白名單  3) 全部重設  0) 返回"
       T_BK_Q="1) 匯出 JSON 備份  2) 從 JSON 還原  0) 返回"; T_BK_FILE="備份檔案路徑"
       T_FW_Q="1) 放行連接埠  2) 移除連接埠  3) 檢視規則  0) 返回"; T_FW_PORT="連接埠號 (如 443 或 13758/udp)"
@@ -167,7 +167,7 @@ load_i18n() {
       T_NEED_ROOT="root 権限が必要です (sudo mili を使用)"
       T_OK="完了しました"; T_FAIL="失敗しました"; T_CANCEL="キャンセルしました"
       T_CONTAINER_HINT="コンテナ環境のためホスト側で mili-docker を実行してください"
-      T_USER_IN="新ユーザー名 (既定 admin)"; T_PASS_IN="新パスワード (6文字以上)"; T_PORT_IN="新ポート (1-65535、空でスキップ)"; T_PATH_IN="新パス (例 /openmili、空でスキップ)"
+      T_PORT_IN="新ポート (1-65535、空でスキップ)"; T_PATH_IN="新パス (例 /openmili、空でスキップ)"
       T_UNLOCK_Q="1) 2FA無効化  2) IP許可リスト消去  3) 両方実行  0) 戻る"
       T_BK_Q="1) JSON バックアップ出力  2) JSON から復元  0) 戻る"; T_BK_FILE="ファイルパス"
       T_FW_Q="1) ポート許可  2) ポート削除  3) ルール表示  0) 戻る"; T_FW_PORT="ポート (例 443 または 13758/udp)"
@@ -185,7 +185,7 @@ load_i18n() {
       T_NEED_ROOT="root 권한이 필요합니다 (sudo mili 사용)"
       T_OK="성공했습니다"; T_FAIL="실패했습니다"; T_CANCEL="취소되었습니다"
       T_CONTAINER_HINT="컨테이너 환경입니다. 호스트에서 mili-docker 을 실행하세요"
-      T_USER_IN="새 사용자명 (기본 admin)"; T_PASS_IN="새 비밀번호 (6자 이상)"; T_PORT_IN="새 포트 (1-65535, Enter 건너뛰기)"; T_PATH_IN="새 경로 (예 /openmili, Enter 건너뛰기)"
+      T_PORT_IN="새 포트 (1-65535, Enter 건너뛰기)"; T_PATH_IN="새 경로 (예 /openmili, Enter 건너뛰기)"
       T_UNLOCK_Q="1) 2FA 비활성화  2) IP 화이트리스트 삭제  3) 모두 초기화  0) 뒤로"
       T_BK_Q="1) JSON 백업 내보내기  2) JSON 복원  0) 뒤로"; T_BK_FILE="백업 파일 경로"
       T_FW_Q="1) 포트 허용  2) 포트 차단  3) 규칙 보기  0) 뒤로"; T_FW_PORT="포트 번호 (예 443 또는 13758/udp)"
@@ -203,7 +203,7 @@ load_i18n() {
       T_NEED_ROOT="Требуются права root (используйте sudo mili)"
       T_OK="Успешно выполнено"; T_FAIL="Ошибка выполнения"; T_CANCEL="Отменено"
       T_CONTAINER_HINT="Запущено в контейнере: используйте mili-docker на хосте"
-      T_USER_IN="Новый логин (по умолч. admin)"; T_PASS_IN="Новый пароль (мин. 6 симв.)"; T_PORT_IN="Новый порт (1-65535, Enter пропустить)"; T_PATH_IN="Новый путь (напр. /openmili, Enter пропустить)"
+      T_PORT_IN="Новый порт (1-65535, Enter пропустить)"; T_PATH_IN="Новый путь (напр. /openmili, Enter пропустить)"
       T_UNLOCK_Q="1) Отключить 2FA  2) Очистить IP-список  3) Сбросить всё  0) Назад"
       T_BK_Q="1) Экспорт JSON  2) Восстановить из JSON  0) Назад"; T_BK_FILE="Путь к файлу"
       T_FW_Q="1) Открыть порт  2) Закрыть порт  3) Показать правила  0) Назад"; T_FW_PORT="Порт (напр. 443 или 13758/udp)"
@@ -221,7 +221,7 @@ load_i18n() {
       T_NEED_ROOT="Se requieren permisos de root (usa sudo mili)"
       T_OK="Operación completada"; T_FAIL="Operación fallida"; T_CANCEL="Cancelado"
       T_CONTAINER_HINT="Entorno contenedor: usa mili-docker en el host"
-      T_USER_IN="Nuevo usuario (defecto admin)"; T_PASS_IN="Nueva contraseña (mín. 6)"; T_PORT_IN="Nuevo puerto (1-65535, Enter omitir)"; T_PATH_IN="Nueva ruta (ej. /openmili, Enter omitir)"
+      T_PORT_IN="Nuevo puerto (1-65535, Enter omitir)"; T_PATH_IN="Nueva ruta (ej. /openmili, Enter omitir)"
       T_UNLOCK_Q="1) Desactivar 2FA  2) Limpiar lista IP  3) Todo  0) Volver"
       T_BK_Q="1) Exportar JSON  2) Restaurar JSON  0) Volver"; T_BK_FILE="Ruta del archivo"
       T_FW_Q="1) Abrir puerto  2) Cerrar puerto  3) Ver reglas  0) Volver"; T_FW_PORT="Puerto (ej. 443 o 13758/udp)"
@@ -239,7 +239,7 @@ load_i18n() {
       T_NEED_ROOT="Root privileges required (run with sudo mili)"
       T_OK="Success"; T_FAIL="Failed"; T_CANCEL="Cancelled"
       T_CONTAINER_HINT="Running inside a container; manage main process via mili-docker"
-      T_USER_IN="New username (default admin)"; T_PASS_IN="New password (min 6 chars)"; T_PORT_IN="New listen port (1-65535, Enter to skip)"; T_PATH_IN="New web path (e.g. /openmili, Enter to skip)"
+      T_PORT_IN="New listen port (1-65535, Enter to skip)"; T_PATH_IN="New web path (e.g. /openmili, Enter to skip)"
       T_UNLOCK_Q="1) Disable 2FA  2) Clear IP Whitelist  3) Reset Both  0) Back"
       T_BK_Q="1) Export JSON Backup  2) Restore from JSON  0) Back"; T_BK_FILE="Backup file path"
       T_FW_Q="1) Allow Port  2) Remove Port  3) List Rules  0) Back"; T_FW_PORT="Port (e.g. 443 or 13758/udp)"
@@ -314,12 +314,13 @@ detect_ips() {
 }
 
 read_panel_meta() {
-  META_HOST="" META_LOCAL=false META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="admin" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
+  META_HOST="" META_LOCAL=false META_NODE_PORT="" META_EDITION=full META_VER="unknown" META_PORT="8080" META_PATH="/openmili" META_USER="" META_TLS_PORT="" META_TLS_DOMAIN="" META_2FA="false" META_WL="" META_NODES="0/0" META_SUBS="0"
   if [ -n "$PANEL_BIN" ] && [ -x "$PANEL_BIN" ]; then
     OUT="$(panel_cli --show-info 2>/dev/null || true)"
     if [ -n "$OUT" ]; then
       META_HOST=$(printf '%s\n' "$OUT" | sed -n 's/^PANEL_HOST=//p' | head -n 1)
       META_LOCAL=$(printf '%s\n' "$OUT" | sed -n 's/^LOCAL_ADDRESS=//p' | head -n 1)
+      META_NODE_PORT=$(printf '%s\n' "$OUT" | sed -n 's/^NODE_PORT=//p' | head -n 1)
       META_EDITION="$(printf '%s\n' "$OUT" | sed -n 's/^EDITION=//p' | head -n 1)"
       META_VER="$(printf '%s\n' "$OUT" | sed -n 's/^VERSION=//p' | head -n 1)"
       META_PORT="$(printf '%s\n' "$OUT" | sed -n 's/^LISTEN_PORT=//p' | head -n 1)"
@@ -438,21 +439,42 @@ action_reload_core() {
   fi
 }
 
+menu_section() {
+  printf '\n  %b── %s%b\n' "$C_CYAN$C_BOLD" "$1" "$C_RESET"
+}
+
+# Local health checks cannot determine reachability through a cloud firewall.
+# Never insert rules ahead of a managed 1Panel chain during automatic setup.
+uses_1panel_firewall() {
+  [ "${MILI_1PANEL:-}" = 1 ] || { command -v iptables >/dev/null 2>&1 &&
+    iptables -S INPUT 2>/dev/null | grep -Eq ' -j 1PANEL_BASIC(_BEFORE|_AFTER)?$'; }
+}
+
+access_hint() {
+  if uses_1panel_firewall; then
+    printf '  %b%s%b\n' "$C_YELLOW" "$(mili_text '检测到 1Panel，请检查「安全 → 防火墙」' 'Check 1Panel → Security → Firewall and your cloud firewall')" "$C_RESET"
+    if [ -n "$2" ]; then
+      printf '  %s  %s/TCP\n' "$(mili_text '节点需允许客户端访问' 'Allow clients to reach the node on')" "$2"
+    fi
+  fi
+  printf '  %s  %s/TCP\n' "$(mili_text '防火墙和云安全组建议仅向自己的 IP 放行' 'Restrict panel access to your IP in both firewalls on')" "$1"
+}
+
 # Only the installer passes a one-time password on stdin. Later calls to
 # `mili info` can reprint the URL and username without keeping a plaintext copy.
 show_access() {
   read_panel_meta
-  detect_ips
   command_name=${1:-mili}
   if [ "${MILI_CONTAINER:-}" = 1 ] && [ "$#" = 0 ]; then command_name=mili-docker;fi
-  password='' node_port=''
+  password='' node_port=$META_NODE_PORT
   if [ "$#" -gt 0 ]; then
     while IFS= read -r entry; do
       case "$entry" in PASSWORD=*) password=${entry#PASSWORD=};; NODE_PORT=*) node_port=${entry#NODE_PORT=};; esac
     done
     if [ "${2:-}" = http ]; then META_TLS_DOMAIN='';fi
   fi
-  printf '\n%b  Mili-UI  %s · %s%b\n' "$C_BOLD" "$META_VER" "$META_EDITION" "$C_RESET"
+  printf '\n  %bMili-UI  %s · %s%b\n' "$C_BOLD" "$META_VER" "$META_EDITION" "$C_RESET"
+  menu_section "$(mili_text '登录信息' 'Sign in')"
   print_panel_urls
   printf '  %s  %s\n' "$(mili_text '管理员账号' 'Username')" "$META_USER"
   if [ -n "$password" ]; then
@@ -460,6 +482,7 @@ show_access() {
     password='' entry=''
     printf '  %s\n' "$(mili_text '密码仅显示这一次，请立即保存。' 'Save the password now. It is shown only once.')"
   fi
+  menu_section "$(mili_text '访问与端口' 'Network')"
   printf '  %s  %s     %s  %s\n' "$(mili_text '面板端口' 'HTTP port')" "$META_PORT" "$(mili_text '网址后缀' 'Login path')" "$META_PATH"
   if [ -n "$META_TLS_DOMAIN" ]; then
     printf '  %s  %s\n' "$(mili_text 'HTTPS 端口' 'HTTPS port')" "$META_TLS_PORT"
@@ -467,14 +490,15 @@ show_access() {
   else
     access_port=$META_PORT
     if [ "$META_LOCAL" = true ]; then
-      printf '  %s\n' "$(mili_text '检测到本地地址，从外网访问请将网址中的 IP 换成服务器公网 IP。' 'Local address detected. For external access replace the IP with the public server IP.')"
+      printf '  %b%s  %s host%b\n' "$C_YELLOW" "$(mili_text '当前为本地地址，设置公网 IP 或域名请运行' 'Local address. To set a public IP or domain run')" "$command_name" "$C_RESET"
     fi
-    printf '  %s  %s https\n' "$(mili_text '当前使用 HTTP，申请证书请运行' 'Using HTTP. To enable HTTPS run')" "$command_name"
+    printf '  %s  %s https\n' "$(mili_text '公网登录前请启用 HTTPS' 'Using HTTP. To enable HTTPS run')" "$command_name"
   fi
   if [ -n "$node_port" ]; then printf '  %s  %s\n' "$(mili_text '默认节点端口' 'Default node port')" "$node_port";fi
-  printf '  %s  %s/TCP\n' "$(mili_text '打不开？请在云服务器安全组中允许自己的 IP 访问' 'Cannot connect? Allow your IP in the cloud firewall on')" "$access_port"
-  printf '\n  %s  %s\n  %s  %s info\n  %s  %s passwd\n\n' \
-    "$(mili_text '管理菜单' 'Management menu')" "$command_name" "$(mili_text '查看地址' 'Show URL')" "$command_name" "$(mili_text '修改账号密码' 'Change credentials')" "$command_name"
+  access_hint "$access_port" "$node_port"
+  menu_section "$(mili_text '常用命令' 'Commands')"
+  printf '  %s      %b%s%b\n  %s      %s info\n  %s  %s passwd\n\n' \
+    "$(mili_text '管理菜单' 'Management menu')" "$C_CYAN" "$command_name" "$C_RESET" "$(mili_text '查看地址' 'Show URL')" "$command_name" "$(mili_text '修改账号密码' 'Change credentials')" "$command_name"
 }
 
 action_show_info() {
@@ -515,7 +539,8 @@ read_secret() {
 
 choose_admin() {
   require_root || return 1
-  default_user="${1:-admin}"
+  default_user="${1:-}"
+  if [ -z "$default_user" ];then msg_err "$(mili_text '读取管理员账号失败，请检查面板配置' 'Cannot read administrator username. Check the panel configuration.')";return 1;fi
   printf '%s [%s]: ' "$(mili_text '管理员用户名' 'Administrator username')" "$default_user" >&2
   IFS= read -r NEW_USER || return 1
   NEW_USER="${NEW_USER:-$default_user}"
@@ -548,6 +573,7 @@ action_set_admin() {
 }
 
 print_panel_urls() {
+  if [ -z "$META_HOST" ]; then detect_ips;fi
   if [ -n "$META_TLS_DOMAIN" ] && [ "${META_TLS_PORT:-0}" -gt 0 ]; then
     suffix=":$META_TLS_PORT"
     [ "$META_TLS_PORT" != 443 ] || suffix=""
@@ -591,6 +617,7 @@ configure_https() {
 open_panel_port() {
   listen_port="$1"
   case "$listen_port" in ''|0|*[!0-9]*) return 0 ;; esac
+  if uses_1panel_firewall; then return 0; fi
   if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -qi '^Status: active'; then
     ufw allow "$listen_port/tcp" >/dev/null 2>&1 || true
   elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
@@ -604,6 +631,25 @@ action_https() {
   read_panel_meta
   open_panel_port "$META_TLS_PORT"
   svc_restart && wait_for_panel && action_show_info
+}
+
+action_host() {
+  require_root || return 1
+  if [ "$#" -gt 1 ]; then msg_err 'mili host [IP|domain|auto]'; return 1; fi
+  if [ "$#" -eq 0 ]; then
+    printf '%s  ' "$(mili_text '公网 IP 或域名（auto 恢复自动检测，回车取消）' 'Public IP or domain (auto to detect, Enter to cancel)')"
+    IFS= read -r new_host || return 1
+    [ -n "$new_host" ] || return 0
+  else
+    new_host=$1
+    [ -n "$new_host" ] || return 1
+  fi
+  panel_cli --set-host "$new_host" || { msg_err "$(mili_text '地址无效或保存失败，请仅输入域名或 IP' 'Cannot save address. Enter just an IP or domain')";return 1; }
+  read_panel_meta
+  if [ -n "$META_TLS_DOMAIN" ]; then
+    printf '  %s\n' "$(mili_text 'HTTPS 仍使用证书域名。已更新 HTTP 地址。' 'HTTPS still uses the certificate domain. HTTP address updated.')"
+  fi
+  print_panel_urls
 }
 
 action_port_path() {
@@ -639,7 +685,7 @@ action_port_path() {
         printf 'listen: ":%s"\n' "$NEW_PORT" >> "$CONFIG_FILE" || return 1
       fi
     fi
-    if [ "$(detect_init)" != docker ]; then fw_allow_port "$NEW_PORT" >/dev/null 2>&1 || true;fi
+    if [ "$(detect_init)" != docker ] && ! uses_1panel_firewall; then fw_allow_port "$NEW_PORT" >/dev/null 2>&1 || true;fi
   fi
   if [ -n "$NEW_PATH" ]; then panel_cli --set-path "$NEW_PATH" || return 1;fi
   if [ "$(detect_init)" = docker ]; then
@@ -1064,24 +1110,19 @@ action_choose_lang() {
 render_menu() {
   read_panel_meta
   UPDATE_STATUS="$(panel_cli --cached-updates 2>/dev/null || true)"
-  detect_ips
   if is_panel_running; then P_ST="${C_GREEN}● ${T_RUN}${C_RESET}"; else P_ST="${C_RED}● ${T_STOP}${C_RESET}"; fi
   if [ -z "$SINGBOX_BIN" ]; then C_ST="${C_YELLOW}○ ${T_MISS}${C_RESET}"
   elif is_core_running; then C_ST="${C_GREEN}● ${T_RUN}${C_RESET} (${SB_VER:-unknown})"
   else C_ST="${C_YELLOW}● ${T_STOP}${C_RESET} (${SB_VER:-unknown})"; fi
 
   [ -t 1 ] && clear 2>/dev/null || true
-  printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
-  printf "  %b%s%b  %b%s%b\n" "$C_BOLD" "$T_TITLE" "$C_RESET" "$C_DIM" "$META_VER · ${META_EDITION:-full}" "$C_RESET"
-  printf "%b──────────────────────────────────────────────────────────────%b\n" "$C_DIM" "$C_RESET"
-  printf "  %s : %b  %b(:%s · %s)%b\n" "$T_PANEL" "$P_ST" "$C_DIM" "$META_PORT" "$META_PATH" "$C_RESET"
-  printf "  %s : %b\n" "$T_CORE" "$C_ST"
+  printf '\n  %b%s%b  %s · %s\n' "$C_BOLD" "$T_TITLE" "$C_RESET" "$META_VER" "$META_EDITION"
+  printf '  %b──────────────────────────────────────────────%b\n' "$C_DIM" "$C_RESET"
+  printf '  %s  %b     %s  %b\n' "$T_PANEL" "$P_ST" "$T_CORE" "$C_ST"
+  printf '  %s  %s     %s  %s\n' "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS"
   show_update_status brief
   print_panel_urls
-  printf "  IPv4/IPv6 : %s%s\n" "$IP_V4" "${IP_V6:+  |  $IP_V6}"
-  printf "  %s : %s  |  %s : %s  |  Lang : %s\n" "$T_NODES" "$META_NODES" "$T_SUBS" "$META_SUBS" "$UI_LANG"
-  printf "%b──────────────────────────────────────────────────────────────%b\n" "$C_DIM" "$C_RESET"
-  printf '  %b[%s]%b\n' "$C_BLUE" "$T_SEC_SEC" "$C_RESET"
+  menu_section "$T_SEC_SEC"
   printf '   1. %s\n   2. %s\n' "$T_M6" "$T_M8"
   if [ "${MILI_CONTAINER:-}" = 1 ]; then
     printf '   %s\n' "$(mili_text '启动、停止、更新和卸载请在宿主机运行 mili-docker' 'Run mili-docker on the host to start, stop, update or uninstall')"
@@ -1089,12 +1130,13 @@ render_menu() {
     printf '   3. %s\n   4. %s\n   %b5. %s%b\n' \
       "$(mili_text '申请或续签 HTTPS 证书' 'Request or renew HTTPS certificate')" "$T_M14" "$C_RED" "$T_M15" "$C_RESET"
   fi
+  printf '   A. %s\n' "$(mili_text '设置面板地址 / 自动检测 IP' 'Set panel host / auto-detect IP')"
   printf '   U. %s\n' "$(mili_text '检查面板与内核更新' 'Check panel and core updates')"
   if [ "$SHOW_MORE" -eq 1 ]; then
-    printf '  %b[%s]%b\n' "$C_BLUE" "$T_SEC_SVC" "$C_RESET"
+    menu_section "$T_SEC_SVC"
     if [ "${MILI_CONTAINER:-}" != 1 ]; then printf '   6. %s\n   7. %s\n   8. %s\n' "$T_M1" "$T_M2" "$T_M3"; fi
     printf '   9. %s\n  10. %s\n' "$T_M4" "$T_M5"
-    printf '  %b[%s]%b\n' "$C_BLUE" "$T_SEC_SYS" "$C_RESET"
+    menu_section "$T_SEC_SYS"
     printf '  11. %s\n  12. %s\n  13. %s\n  14. %s\n' "$T_M7" "$T_M9" "$T_M10" "$T_M11"
     if [ "${MILI_CONTAINER:-}" != 1 ]; then printf '  15. %s\n  16. %s\n' "$T_M13" "$T_M12"; fi
     printf '  17. %s (%s)\n' "$T_M16" "$UI_LANG"
@@ -1103,7 +1145,7 @@ render_menu() {
     printf '   M. %s / %s\n' "$T_SEC_SVC" "$T_SEC_SYS"
   fi
   printf '   0. %s\n' "$T_M0"
-  printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
+  printf '  %b──────────────────────────────────────────────%b\n' "$C_DIM" "$C_RESET"
 }
 
 pause_menu() {
@@ -1126,6 +1168,7 @@ interactive_loop() {
     case "$CHOICE" in
       m|M) SHOW_MORE=$((1 - SHOW_MORE)) ;;
       1) action_show_info; pause_menu ;;
+      a|A) action_host; pause_menu ;;
       2) action_set_admin; pause_menu ;;
       3) action_https; pause_menu ;;
       u|U) check_updates; pause_menu ;;
@@ -1153,6 +1196,7 @@ show_help() {
   printf "Mili-sing-box-ui (Mili-UI) CLI (%s)\n" "$UI_LANG"
   printf "Usage: mili [--lang zh-CN|zh-TW|en-US|ja-JP|ko-KR|ru-RU|es-ES] [command]\n"
   printf "Commands:\n"
+  printf "  host [IP|domain|auto] Set the login URL host without a service restart\n"
   printf "  (empty)              Interactive terminal control menu\n"
   if [ "${MILI_CONTAINER:-}" = 1 ]; then
     printf '  %s\n' "$T_CONTAINER_HINT"
@@ -1210,10 +1254,11 @@ main() {
     status|log|logs) svc_status_logs ;;
     reload|check) action_reload_core ;;
     info) action_show_info ;;
+    host) action_host "$@" ;;
     setup-result) show_access "$@" ;;
     passwd) action_set_admin ;;
     https) action_https ;;
-    setup-admin) choose_admin admin ;;
+    setup-admin) action_set_admin ;;
     setup-https) configure_https ;;
     open-panel-port) require_root && open_panel_port "${1:-}" ;;
     reset-admin) action_reset_admin ;;

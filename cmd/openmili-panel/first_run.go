@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/openmili/openmili-vpn/internal/auth"
 	"github.com/openmili/openmili-vpn/internal/certs"
 	"github.com/openmili/openmili-vpn/internal/config"
 	"github.com/openmili/openmili-vpn/internal/core"
@@ -49,7 +51,7 @@ func (c setupConsole) ask(prompt string) (string, error) {
 	if !c.interactive {
 		return "", nil
 	}
-	fmt.Fprint(c.output, prompt, "  ")
+	fmt.Fprint(c.output, "  ", prompt, "  ")
 	line, err := c.input.ReadString('\n')
 	if err != nil {
 		return "", err
@@ -109,24 +111,36 @@ func savedPanelHost(dir string) string {
 	return ""
 }
 
-func panelAddress(host string) (string, bool) {
-	if host == "" {
-		v4, v6 := core.LocalAddresses()
-		host = v4
-		if ip, err := netip.ParseAddr(v4); err != nil || ip.IsPrivate() {
-			if ipv6, e := netip.ParseAddr(v6); e == nil && !ipv6.IsPrivate() {
-				host = v6
-			}
-		}
-		if host == "" {
-			host = "127.0.0.1"
-		}
+func defaultPanelHost(v4, v6 string) string {
+	if core.IsPublicIP(v4) {
+		return v4
 	}
+	if core.IsPublicIP(v6) {
+		return v6
+	}
+	if v4 != "" {
+		return v4
+	}
+	if v6 != "" {
+		return v6
+	}
+	return "127.0.0.1"
+}
+
+func loginHost(dir string) (string, bool) {
+	host := savedPanelHost(dir)
+	if host == "" {
+		host = defaultPanelHost(core.DetectAddresses(context.Background(), dir))
+	}
+	return panelAddress(host)
+}
+
+func panelAddress(host string) (string, bool) {
 	if ip, err := netip.ParseAddr(host); err == nil {
 		if ip.Is6() {
 			host = "[" + host + "]"
 		}
-		return host, ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || netip.MustParsePrefix("100.64.0.0/10").Contains(ip)
+		return host, !core.IsPublicIP(ip.String())
 	}
 	return host, false
 }
@@ -183,10 +197,21 @@ func (c setupConsole) choosePort(cfg config.Config) (int, error) {
 func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 	labels := setupTranslations[c.lang]
 	if c.interactive {
-		fmt.Fprintln(c.output, "\n", labels.intro)
+		fmt.Fprintf(c.output, "\n  ── %s\n\n", labels.intro)
 	}
 	if a.host, err = c.chooseHost(cfg.SetupHost); err != nil {
 		return a, err
+	}
+	if c.interactive && a.host == "" && cfg.DataDir != "" {
+		if err = os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+			return a, err
+		}
+		host := defaultPanelHost(core.DetectAddresses(context.Background(), cfg.DataDir))
+		if core.IsPublicIP(host) {
+			fmt.Fprintln(c.output, c.text("      检测到公网 IP", "      Public IP"), host)
+		} else {
+			fmt.Fprintln(c.output, c.text("      仅检测到本地地址", "      Local address only"), host)
+		}
 	}
 	if a.port, err = c.choosePort(cfg); err != nil {
 		return a, err
@@ -219,7 +244,7 @@ func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 			return a, err
 		}
 		if a.user == "" {
-			a.user = "mili_" + strings.ToLower(rand.Text()[:10])
+			a.user = "mili_" + strings.ToLower(rand.Text()[:6])
 			break
 		}
 		if len(a.user) <= 64 && safeSetupText(a.user) {
@@ -229,7 +254,7 @@ func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 	}
 	if c.interactive {
 		for {
-			fmt.Fprint(c.output, labels.password, "  ")
+			fmt.Fprint(c.output, "  ", labels.password, "  ")
 			a.password, err = c.secret()
 			if err != nil {
 				return a, err
@@ -241,7 +266,7 @@ func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 				fmt.Fprintln(c.output, c.text("密码需为 8–72 字节，不能全为空白。", "Use 8–72 bytes, not only whitespace."))
 				continue
 			}
-			fmt.Fprint(c.output, labels.repeat, "  ")
+			fmt.Fprint(c.output, "  ", labels.repeat, "  ")
 			again, e := c.secret()
 			if e != nil {
 				return a, e
@@ -253,7 +278,7 @@ func (c setupConsole) collect(cfg config.Config) (a setupAnswers, err error) {
 		}
 	}
 	if a.password == "" {
-		a.password = rand.Text()
+		a.password = auth.RandomAdminPassword()
 	}
 	if c.interactive {
 		reply, e := c.ask(labels.https)
@@ -322,7 +347,7 @@ func initializePanel(cfg config.Config) error {
 		return string(b), err
 	}
 	if c.lang == "" && c.interactive {
-		choice, err := c.ask("1 简体中文    2 繁體中文    3 English    4 日本語    5 한국어    6 Русский    7 Español\n选择语言 / Language [1]")
+		choice, err := c.ask("Mili-UI  ·  Language / 选择语言\n\n  1  简体中文     2  繁體中文     3  English\n  4  日本語       5  한국어       6  Русский    7  Español\n\n  选择语言 / Language [1]")
 		if err != nil {
 			return err
 		}

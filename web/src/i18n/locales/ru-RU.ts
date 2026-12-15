@@ -1,6 +1,7 @@
 import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const ruRU: Record<TranslationKey, string> = {
+  'login.usernameHint': 'Логин из установщика',
   'ux.offline': "Нет связи с панелью. Проверьте сеть или службу.",
   'ux.retry': "Повторить",
   'ux.clone': "Клонировать узел",

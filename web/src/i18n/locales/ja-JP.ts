@@ -1,6 +1,7 @@
 import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const jaJP: Record<TranslationKey, string> = {
+  'login.usernameHint': 'セットアップ時のユーザー名',
   'ux.offline': "パネルに接続できません。ネットワークまたはサービスを確認してください。",
   'ux.retry': "再試行",
   'ux.clone': "ノードを複製",

@@ -1,6 +1,7 @@
 import { SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const zhTW: Record<TranslationKey, string> = {
+  'login.usernameHint': '請輸入安裝時設定或產生的帳號',
   'ux.offline': "無法連線至面板，請檢查網路或服務狀態。",
   'ux.retry': "重試",
   'ux.clone': "複製節點",

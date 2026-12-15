@@ -8,7 +8,7 @@ import { LanguageSelect } from '@/components/ui/Select';
 
 export function LoginPage() {
   const { t, resolvedTheme, toggleThemeQuick, twoFactorRequired, loginWithPassword, authRequired, resumePreview } = usePanel();
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [totp, setTotp] = useState('');
@@ -51,11 +51,11 @@ export function LoginPage() {
             }}>{t('login.resumePreview')}<ArrowRight size={18} /></Button>
           </div> : <form onSubmit={handleSubmit} onChange={() => setErr('')} className="space-y-5">
             <Field id="login-user" label={t('login.username')}>
-              <input id="login-user" type="text" required autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="om-input font-mono text-sm" />
+              <input id="login-user" name="username" type="text" required autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t('login.usernameHint')} value={username} onChange={(e) => setUsername(e.target.value)} className="om-input text-sm" />
             </Field>
             <Field id="login-pass" label={t('login.password')}>
               <div className="relative">
-                <input id="login-pass" type={showPass ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="om-input pr-10 font-mono text-sm" />
+                <input id="login-pass" name="password" type={showPass ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="om-input pr-10 font-mono text-sm" />
                 <button type="button" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t('login.hidePass') : t('login.showPass')} title={showPass ? t('login.hidePass') : t('login.showPass')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-muted hover:text-ink">
                   {showPass ? <EyeSlash size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>

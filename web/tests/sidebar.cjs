@@ -65,7 +65,9 @@ async function check(browser, origin, password) {
       assert.equal(await brand.locator('small').innerText(), '米粒 sing-box 面板');
       assert.equal(await p.title(), 'Mili-UI · 米粒 sing-box 面板');
       if (out) await p.screenshot({ path: path.join(out, 'login-' + width + '.png'), animations: 'disabled' });
-      await p.fill('#login-user', 'admin');
+      assert.equal(await p.inputValue('#login-user'), '');
+      assert.equal(await p.getAttribute('#login-user', 'placeholder'), '请输入安装时设置或生成的账号');
+      await p.fill('#login-user', 'mili_test42');
       await p.fill('#login-pass', password);
       await p.locator('.om-login-form button[type=submit]').click();
       await p.locator('main .om-tab').first().waitFor();
@@ -78,7 +80,7 @@ async function check(browser, origin, password) {
       assert.equal(await p.locator('.om-sidebar-content > .om-host-button').count(), 0);
       assert.equal(await card.locator('.om-mini-row').count(), 3);
       assert.equal(await card.locator('.om-side-account').count(), 1);
-      assert.equal(await card.locator('.om-account-open strong').innerText(), 'admin');
+      assert.equal(await card.locator('.om-account-open strong').innerText(), 'mili_test42');
       assert(
         await card.evaluate(
           (el) => el.previousElementSibling.tagName === 'NAV' && el.scrollWidth <= el.clientWidth + 1,
@@ -129,6 +131,7 @@ async function check(browser, origin, password) {
       assert.equal((await p.request.get(origin + '/api/v1/bootstrap')).status(), 401);
       await p.reload();
       await p.locator('#login-user').waitFor();
+      assert.equal(await p.inputValue('#login-user'), '');
       assert.equal(await p.locator('.om-side-footer').count(), 0);
       assert.deepEqual(errors, []);
       console.log('Single footer, updates, account, login, logout and reload OK', width, height, position);
@@ -158,7 +161,7 @@ async function check(browser, origin, password) {
     Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('OPENMILI_')),
   );
   const password = require('node:crypto').randomBytes(18).toString('hex');
-  const init = spawnSync(bin, ['--data-dir', dir, '--set-admin-stdin', 'admin'], {
+  const init = spawnSync(bin, ['--data-dir', dir, '--set-admin-stdin', 'mili_test42'], {
     input: password + '\n',
     cwd: dir,
     env,

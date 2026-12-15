@@ -24,6 +24,11 @@ mili-install.json
 .mili-install-*
 .updates-*
 /cli.lang
+panel.host
+public-ipv4.cache
+public-ipv6.cache
+.mili-ip-*
+.mili-setup-*
 
 # SQLite databases, journals and shared memory files
 *.db

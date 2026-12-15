@@ -38,11 +38,13 @@ func TestFirstRunEnterAndUnattendedDefaults(t *testing.T) {
 	answers := []setupAnswers{}
 	for _, interactive := range []bool{true, false} {
 		c := setupConsole{input: bufio.NewReader(strings.NewReader("\n\n\n\n\n")), output: io.Discard, lang: "zh-CN", interactive: interactive, secret: func() (string, error) { return "", nil }}
-		a, err := c.collect(config.DefaultConfig())
+		cfg := config.DefaultConfig()
+		cfg.DataDir = "" // No external requests in prompt tests.
+		a, err := c.collect(cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.HasPrefix(a.user, "mili_") || len(a.password) < 20 || len(a.path) != 17 || !webPathRe.MatchString(a.path) || a.port < 10000 || a.port >= 60000 || a.domain != "" {
+		if !strings.HasPrefix(a.user, "mili_") || len(a.user) != 11 || len(a.password) != 14 || strings.ContainsAny(a.password, "01IOl") || len(a.path) != 17 || !webPathRe.MatchString(a.path) || a.port < 10000 || a.port >= 60000 || a.domain != "" {
 			t.Fatal("unsafe or invalid defaults")
 		}
 		if err = checkTCPPort(a.port); err != nil {
@@ -108,5 +110,41 @@ func TestExistingPanelIsNotReinitialized(t *testing.T) {
 	}
 	if _, err = os.Stat(filepath.Join(cfg.DataDir, "cli.lang")); !os.IsNotExist(err) {
 		t.Fatal("modified existing data")
+	}
+}
+
+func TestLoginHostOverridesAndIPv6(t *testing.T) {
+	if got := defaultPanelHost("10.0.0.1", "2606:4700:4700::1111"); got != "2606:4700:4700::1111" {
+		t.Fatalf("unexpected fallback %q", got)
+	}
+	if got := defaultPanelHost("", ""); got != "127.0.0.1" {
+		t.Fatal(got)
+	}
+	cfg := config.DefaultConfig()
+	cfg.DataDir = t.TempDir()
+	st, pw, err := store.Open(cfg.DataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	for _, host := range []string{"panel.example.test", "192.168.1.4", "[2606:4700:4700::1111]"} {
+		cfg.SetHost = host
+		if handled, err := runInstallOperation(cfg); err != nil || !handled {
+			t.Fatal(err)
+		}
+		if got, local := loginHost(cfg.DataDir); got != host || local != (host == "192.168.1.4") {
+			t.Fatalf("override %s -> %s local %t", host, got, local)
+		}
+	}
+	cfg.SetHost = "bad/path"
+	if _, err := runInstallOperation(cfg); err == nil || savedPanelHost(cfg.DataDir) != "2606:4700:4700::1111" {
+		t.Fatal("invalid host replaced override")
+	}
+	cfg.SetHost = "auto"
+	if _, err := runInstallOperation(cfg); err != nil || savedPanelHost(cfg.DataDir) != "" {
+		t.Fatal("failed to remove override")
+	}
+	if !st.VerifyAdminLogin("admin", pw) {
+		t.Fatal("host change reset account")
 	}
 }

@@ -287,7 +287,7 @@ func bumpJWTVersion(tx *sql.Tx) error {
 }
 
 func (s *Store) ResetAdminCredentials() (string, error) {
-	raw := "om_" + auth.RandomHex(6)
+	raw := auth.RandomAdminPassword()
 	return raw, s.SetAdminPassword(raw)
 }
 

@@ -53,18 +53,16 @@ load_i18n() {
     zh-CN)
       T_BANNER="米粒 sing-box 面板 · 一键安装"
       T_ROOT="请使用 root 权限运行 (sudo sh install.sh)"
-      T_ARCH="检测到系统架构"
-      T_DEPS="正在安装基础依赖..."
-      T_DL_SB="正在安装 sing-box"
-      T_DL_PANEL="正在安装 openmili-panel"
-      T_DL_CLI="正在安装终端控制菜单 (mili)"
-      T_SVC_START="正在配置并启动系统服务..."
-      T_DONE="米粒 sing-box 面板已安装"
+      T_DEPS="检查系统依赖"
+      T_DL_SB="准备 sing-box 内核"
+      T_DL_PANEL="下载并校验面板"
+      T_DL_CLI="安装管理菜单 mili"
+      T_SVC_START="启动服务并检查运行状态"
+      T_DONE="面板服务已启动"
       ;;
     zh-TW)
       T_BANNER="米粒 sing-box 面板 · 一鍵安裝"
       T_ROOT="請使用 root 權限執行 (sudo sh install.sh)"
-      T_ARCH="偵測到系統架構"
       T_DEPS="正在安裝基礎相依套件..."
       T_DL_SB="正在安裝 sing-box"
       T_DL_PANEL="正在安裝 openmili-panel"
@@ -75,7 +73,6 @@ load_i18n() {
     ja-JP)
       T_BANNER="Mili-UI ワンクリックインストーラー"
       T_ROOT="root 権限で実行してください (sudo sh install.sh)"
-      T_ARCH="検出されたアーキテクチャ"
       T_DEPS="依存パッケージをインストール中..."
       T_DL_SB="sing-box をインストール中"
       T_DL_PANEL="openmili-panel をインストール中"
@@ -86,7 +83,6 @@ load_i18n() {
     ko-KR)
       T_BANNER="Mili-UI 원클릭 설치 스크립트"
       T_ROOT="root 권한으로 실행하세요 (sudo sh install.sh)"
-      T_ARCH="감지된 아키텍처"
       T_DEPS="필수 패키지 설치 중..."
       T_DL_SB="sing-box 설치 중"
       T_DL_PANEL="openmili-panel 설치 중"
@@ -97,7 +93,6 @@ load_i18n() {
     ru-RU)
       T_BANNER="Установщик Mili-UI в один клик"
       T_ROOT="Запустите от имени root (sudo sh install.sh)"
-      T_ARCH="Архитектура системы"
       T_DEPS="Установка зависимостей..."
       T_DL_SB="Установка sing-box"
       T_DL_PANEL="Установка openmili-panel"
@@ -108,7 +103,6 @@ load_i18n() {
     es-ES)
       T_BANNER="Instalador en un clic de Mili-UI"
       T_ROOT="Ejecuta como root (sudo sh install.sh)"
-      T_ARCH="Arquitectura detectada"
       T_DEPS="Instalando dependencias..."
       T_DL_SB="Instalando sing-box"
       T_DL_PANEL="Instalando openmili-panel"
@@ -119,7 +113,6 @@ load_i18n() {
     *)
       T_BANNER="Mili-UI One-Click Installer"
       T_ROOT="Please run as root (sudo sh install.sh)"
-      T_ARCH="Detected Linux architecture"
       T_DEPS="Installing base dependencies..."
       T_DL_SB="Installing sing-box"
       T_DL_PANEL="Installing openmili-panel"
@@ -197,9 +190,10 @@ if [ -z "$UI_LANG" ]; then
     DEF_LANG=${DEF_LANG:-zh-CN}
   fi
   if [ "$NON_INTERACTIVE" = 0 ] && [ "$MENU_ONLY" = 0 ] && [ "$DO_UNINSTALL" = 0 ] && [ -t 0 ] && [ ! -f "$DATA_DIR/openmili.db" ]; then
-    printf "%bMili-UI Language / 选择语言:%b\n" "$C_CYAN" "$C_RESET"
-    printf "  1) 简体中文  2) 繁體中文  3) English  4) 日本語  5) 한국어  6) Русский  7) Español\n"
-    printf "选择语言 / Language [1-7, Enter = %s]  " "$DEF_LANG"
+    printf '\n  %bMili-UI%b   ·   Language / 选择语言\n\n' "$C_CYAN$C_BOLD" "$C_RESET"
+    printf '  1  简体中文     2  繁體中文     3  English\n'
+    printf '  4  日本語       5  한국어       6  Русский    7  Español\n\n'
+    printf '  选择语言 / Language [1-7, Enter = %s]  ' "$DEF_LANG"
     read -r L_PICK || L_PICK=""
     PICKED="$(normalize_lang "$L_PICK")"
     UI_LANG="${PICKED:-$DEF_LANG}"
@@ -229,10 +223,6 @@ if [ "$DO_UNINSTALL" -eq 1 ]; then
   exec /usr/local/bin/mili uninstall
 fi
 
-printf "\n%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
-printf "  %b%s%b  (%s)\n" "$C_BOLD" "$T_BANNER" "$C_RESET" "$UI_LANG"
-printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$C_CYAN" "$C_RESET"
-
 [ "$(uname -s)" = Linux ] || { echo 'Linux is required.' >&2; exit 1; }
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)"
 if [ "$MENU_ONLY" = 1 ]; then
@@ -259,7 +249,6 @@ case "$EDITION" in
   lite) PANEL_PREFIX=openmili-panel-lite ;;
   *) echo 'Unknown edition' >&2; exit 1 ;;
 esac
-[ "$MENU_ONLY" = 1 ] || printf '  Mili-UI · %s\n' "$EDITION"
 ARCH_RAW="$(uname -m)"
 case "$ARCH_RAW" in
   x86_64|amd64) ARCH="amd64" ;;
@@ -270,7 +259,13 @@ case "$ARCH_RAW" in
 esac
 CORE_ARCH="$ARCH"
 [ ! -f /etc/alpine-release ] || CORE_ARCH="$ARCH-musl"
-printf "%b[INFO]%b %s: linux/%s\n" "$C_CYAN" "$C_RESET" "$T_ARCH" "$ARCH"
+if [ "$MENU_ONLY" = 0 ]; then
+  profile=$EDITION
+  case "$UI_LANG:$EDITION" in zh-CN:full) profile=完整版;; zh-CN:lite) profile=精简版;; esac
+  printf '\n  %b%s%b\n' "$C_BOLD" "$T_BANNER" "$C_RESET"
+  printf '  %bMili-UI  ·  %s  ·  Linux/%s  ·  %s%b\n' "$C_CYAN" "$profile" "$ARCH" "$UI_LANG" "$C_RESET"
+  printf '  ──────────────────────────────────────────────\n'
+fi
 
 if [ -n "$LISTEN_PORT" ]; then
   case "$LISTEN_PORT" in *[!0-9]*) echo 'Port must be 1–65535.' >&2; exit 1;; esac
@@ -298,7 +293,7 @@ verified_release_asset() {
     hash = $1; matches++
   } END { if (matches != 1) exit 1; print hash }' "$staging/checksums.txt")" || return 1
   curl -fsSL "$release_base/$asset" -o "$staging/$asset" --connect-timeout 15 --retry 2 --max-time 300 || return 1
-  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c -)
+  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c - >/dev/null)
 }
 
 stage_menu() {
@@ -315,7 +310,7 @@ stage_menu() {
     if [ "$USE_LOCAL" = 1 ]; then
       cp "$SCRIPT_DIR/$menu_asset" "$TMP_DL/$menu_asset"
       expected=$(awk -v file="$menu_asset" '$2==file || $2==("*" file) {sum=$1;n++} END{if(n!=1 || length(sum)!=64 || sum ~ /[^0-9a-fA-F]/)exit 1;print sum}' "$TMP_DL/checksums.txt")
-      (cd "$TMP_DL" && printf '%s  %s\n' "$expected" "$menu_asset" | sha256sum -c -)
+      (cd "$TMP_DL" && printf '%s  %s\n' "$expected" "$menu_asset" | sha256sum -c - >/dev/null)
     else
       verified_release_asset "$RELEASE_BASE" "$TMP_DL" "$menu_asset"
     fi
@@ -351,7 +346,7 @@ DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
 CONFIG_DIR="$(cd "$CONFIG_DIR" && pwd -P)"
 printf '%s\n' "$UI_LANG" > "${CONFIG_DIR}/cli.lang"
 
-printf "%b[1/5]%b %s\n" "$C_CYAN" "$C_RESET" "$T_DEPS"
+printf "  %b[1/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DEPS"
 need_deps=0
 for required in curl tar gzip ip sha256sum install; do
   command -v "$required" >/dev/null 2>&1 || need_deps=1
@@ -385,7 +380,7 @@ verified_singbox() {
   folder="sing-box-$version-linux-$arch"
   asset="$folder.tar.gz"
   curl -fsSL --connect-timeout 12 --max-time 300 --retry 2 "${mirror}https://github.com/SagerNet/sing-box/releases/download/v$version/$asset" -o "$staging/$asset" || return 1
-  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c -) || return 1
+  (cd "$staging" && printf '%s  %s\n' "$expected" "$asset" | sha256sum -c - >/dev/null) || return 1
   tar -xzf "$staging/$asset" -C "$staging" "$folder/sing-box" || return 1
   rm -f "$staging/$asset"
   [ -f "$staging/$folder/sing-box" ] && [ ! -L "$staging/$folder/sing-box" ] || return 1
@@ -398,7 +393,7 @@ verified_singbox() {
 TMP_DL="$(mktemp -d "$INSTALL_DIR/.mili-install.XXXXXX")"
 trap 'rm -rf "$TMP_DL"' EXIT
 
-printf "%b[2/5]%b %s (%s)...\n" "$C_CYAN" "$C_RESET" "$T_DL_PANEL" "$ARCH"
+printf "  %b[2/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_PANEL"
 PANEL_ASSET="$PANEL_PREFIX-linux-$ARCH"
 if [ "$USE_LOCAL" -eq 1 ]; then
   LOCAL_BIN="$SCRIPT_DIR/../bin/$PANEL_ASSET"
@@ -411,7 +406,7 @@ if [ "$USE_LOCAL" -eq 1 ]; then
   if [ ! -f "$LOCAL_BIN" ]; then printf 'Local panel binary is missing.\n' >&2; exit 1; fi
   if [ "$LOCAL_BUNDLE" -eq 1 ]; then
     expected=$(awk -v file="$PANEL_ASSET" '$2==file || $2==("*" file) {sum=$1;n++} END{if(n!=1 || length(sum)!=64 || sum ~ /[^0-9a-fA-F]/)exit 1;print sum}' "$SCRIPT_DIR/checksums.txt")
-    (cd "$SCRIPT_DIR" && printf '%s  %s\n' "$expected" "$PANEL_ASSET" | sha256sum -c -)
+    (cd "$SCRIPT_DIR" && printf '%s  %s\n' "$expected" "$PANEL_ASSET" | sha256sum -c - >/dev/null)
   fi
   cp "$LOCAL_BIN" "$TMP_DL/openmili-panel"
 else
@@ -425,7 +420,7 @@ if [ "$PANEL_VERSION" != latest ]; then
   [ "${actual#v}" = "${PANEL_VERSION#v}" ] || { echo 'Panel version mismatch' >&2; exit 1; }
 fi
 
-printf "%b[3/5]%b %s...\n" "$C_CYAN" "$C_RESET" "$T_DL_SB"
+printf "  %b[3/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_SB"
 SB_LOCAL=""
 CORE_BIN="$INSTALL_DIR/sing-box"
 if [ ! -x "$CORE_BIN" ]; then
@@ -442,7 +437,7 @@ if [ ! -x "$CORE_BIN" ]; then
   fi
 fi
 
-printf "%b[4/5]%b %s...\n" "$C_CYAN" "$C_RESET" "$T_DL_CLI"
+printf "  %b[4/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_DL_CLI"
 stage_menu
 install_text() {
   case "$UI_LANG" in zh-*) printf '%s' "$1" ;; *) printf '%s' "$2" ;; esac
@@ -512,7 +507,7 @@ TLS_PORT="$(read_meta TLS_PORT)"
 menu open-panel-port "$LISTEN_PORT"
 [ -z "$TLS_DOMAIN" ] || menu open-panel-port "$TLS_PORT"
 
-printf "%b[5/5]%b %s\n" "$C_CYAN" "$C_RESET" "$T_SVC_START"
+printf "  %b[5/5]%b  %s\n" "$C_CYAN" "$C_RESET" "$T_SVC_START"
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   cat > /etc/systemd/system/openmili-panel.service <<EOF
 [Unit]
@@ -534,7 +529,7 @@ WantedBy=multi-user.target
 EOF
   panel --register-install systemd
   systemctl daemon-reload
-  systemctl enable openmili-panel
+  systemctl enable --quiet openmili-panel
   systemctl restart openmili-panel
 elif command -v rc-service >/dev/null 2>&1 && [ -d /etc/init.d ]; then
   cat > /etc/init.d/openmili-panel <<EOF
@@ -554,7 +549,7 @@ EOF
   rc-service openmili-panel restart >/dev/null 2>&1 || rc-service openmili-panel start
 else
   panel --register-install standalone
-  menu restart
+  if [ -n "$INIT_CREDS" ]; then menu start >/dev/null; else menu restart >/dev/null; fi
 fi
 
 ready=0
@@ -575,7 +570,7 @@ if [ -n "$TLS_DOMAIN" ] && ! curl -fkSs --max-time 3 "https://127.0.0.1:$TLS_POR
   TLS_DOMAIN=""
 fi
 
-printf '\n%b%s%b\n' "$C_GREEN" "$T_DONE" "$C_RESET"
+printf '\n  %b✓ %s%b\n' "$C_GREEN" "$T_DONE" "$C_RESET"
 scheme=http
 [ -z "$TLS_DOMAIN" ] || scheme=https
 printf '%s\n' "$INIT_CREDS" | menu setup-result mili "$scheme"

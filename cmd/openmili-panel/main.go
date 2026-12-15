@@ -267,7 +267,7 @@ func runCLIAction(cfg config.Config, st *store.Store) bool {
 		return true
 	}
 	if cfg.ShowInfo {
-		host, local := panelAddress(savedPanelHost(cfg.DataDir))
+		host, local := loginHost(cfg.DataDir)
 		fmt.Printf("EDITION=%s\nPANEL_HOST=%s\nLOCAL_ADDRESS=%t\n", edition.Name, host, local)
 		s, _ := st.GetSettings()
 		tlsDomain := ""
@@ -281,6 +281,9 @@ func runCLIAction(cfg config.Config, st *store.Store) bool {
 		subs, _ := st.ListSubscriptions()
 		enabledNodes := 0
 		for _, n := range nodes {
+			if n.ID == "node-1" && n.Enabled {
+				fmt.Printf("NODE_PORT=%d\n", n.Port)
+			}
 			if n.Enabled {
 				enabledNodes++
 			}

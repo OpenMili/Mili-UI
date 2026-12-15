@@ -1,6 +1,7 @@
 import { FULL_NAME, SHORT_NAME } from '@/lib/brand';
 import type { TranslationKey } from './zh-CN';
 export const enUS: Record<TranslationKey, string> = {
+  'login.usernameHint': 'Username from setup',
   'ux.offline': "Panel unavailable. Check the connection or service.",
   'ux.retry': "Retry",
   'ux.clone': "Clone node",

@@ -50,7 +50,7 @@ func (s *Store) ensureSeeded() (string, error) {
 	if err := s.setMeta("jwt_secret", randomBytesHex(32)); err != nil {
 		return "", err
 	}
-	initialPassword := "om_" + auth.RandomHex(5)
+	initialPassword := auth.RandomAdminPassword()
 	hash, err := auth.HashPassword(initialPassword)
 	if err != nil {
 		return "", err

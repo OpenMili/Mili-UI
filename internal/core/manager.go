@@ -114,7 +114,7 @@ func (m *Manager) Start(ctx context.Context) {
 	if err := m.Reload(); err != nil {
 		m.AppendLog("ERROR", "sing-box", "initial reload failed: "+err.Error())
 	}
-	go m.probeExternalIPs()
+	go m.probeExternalIPs(ctx)
 	go m.telemetryLoop(ctx)
 	go m.schedulerLoop(ctx)
 }

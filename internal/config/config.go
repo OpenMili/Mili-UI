@@ -20,6 +20,7 @@ var Version = "dev"
 type Config struct {
 	InitPanel           bool           `yaml:"-"`
 	SetupAuto           bool           `yaml:"-"`
+	SetHost             string         `yaml:"-"`
 	SetupHost           string         `yaml:"-"`
 	SetupPort           string         `yaml:"-"`
 	SetupPath           string         `yaml:"-"`
@@ -99,6 +100,7 @@ func Load(args []string) (Config, error) {
 	fs.StringVar(&cfg.CompareRelease, "compare-release", "", "Compare installed,candidate semantic versions")
 	fs.BoolVar(&cfg.InitPanel, "init-panel", false, "Set up a new installation without overwriting existing accounts")
 	fs.BoolVar(&cfg.SetupAuto, "setup-auto", false, "Use generated defaults without prompting")
+	fs.StringVar(&cfg.SetHost, "set-host", "", "Set the login URL host, or auto for detection")
 	fs.StringVar(&cfg.SetupHost, "setup-host", "", "Host or IP used in the login URL")
 	fs.StringVar(&cfg.SetupPort, "setup-port", "", "HTTP port for a fresh installation")
 	fs.StringVar(&cfg.SetupPath, "setup-path", "", "Login path for a fresh installation")

@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 	"time"
 
@@ -113,6 +114,22 @@ func ParseJWT(secret []byte, token string) (*Claims, error) {
 func HashApiKey(raw string) string {
 	sum := sha256.Sum256([]byte(strings.TrimSpace(raw)))
 	return hex.EncodeToString(sum[:])
+}
+
+// RandomAdminPassword avoids ambiguous characters and shell punctuation.
+// Fourteen independent draws from this alphabet provide over 80 bits of entropy.
+func RandomAdminPassword() string {
+	const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+	limit := big.NewInt(int64(len(alphabet)))
+	var password [14]byte
+	for i := range password {
+		n, err := rand.Int(rand.Reader, limit)
+		if err != nil {
+			panic(err)
+		}
+		password[i] = alphabet[n.Int64()]
+	}
+	return string(password[:])
 }
 
 func RandomHex(nBytes int) string {

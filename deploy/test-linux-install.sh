@@ -12,7 +12,7 @@ sha256sum -c checksums.txt >/dev/null
 cmp mili.sh openmili.sh
 sh ./install.sh --local -y --lang en-US >/tmp/setup.log 2>&1 || { echo 'install failed'; grep -vEi 'password|om_' /tmp/setup.log; exit 1; }
 pass=$(awk '/^  Password / {print $NF}' /tmp/setup.log)
-[ -n "$pass" ]
+[ "${#pass}" -eq 14 ]
 user=$(awk '/^  Username / {print $NF}' /tmp/setup.log)
 port=$(awk '/^  HTTP port / {print $3}' /tmp/setup.log)
 path=$(awk '/^  HTTP port / {print $NF}' /tmp/setup.log)
@@ -25,6 +25,11 @@ grep -Fq 'id="root"' /tmp/login.html
 mili info >/tmp/mili-info
 if grep -Fq "$pass" /tmp/mili-info;then exit 1;fi
 grep -Fq "$login_url" /tmp/mili-info
+mili host https://panel.example.test/ | grep -Fq "http://panel.example.test:$port$path"
+if mili host bad/path >/dev/null 2>&1; then exit 1; fi
+mili info | grep -Fq "http://panel.example.test:$port$path"
+mili host auto | grep -Fq "$login_url"
+MILI_1PANEL=1 mili info | grep -Fq '1Panel'
 url=http://127.0.0.1:$port/api/v1
 api() { curl --max-time 20 -fsS -b /tmp/session -H 'Content-Type: application/json' "$@"; }
 check() {

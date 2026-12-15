@@ -58,3 +58,23 @@ func TestWritingHTTPSListenerPreservesExistingSettings(t *testing.T) {
 		t.Fatalf("HTTPS configuration lost settings: %+v, %v", cfg, err)
 	}
 }
+
+func TestGeneratedAdminPasswords(t *testing.T) {
+	st, initial, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	var output bytes.Buffer
+	if err := configureAdminFromReader(st, "mili_test", strings.NewReader("\n"), &output); err != nil {
+		t.Fatal(err)
+	}
+	_, password, ok := strings.Cut(strings.TrimSpace(output.String()), "PASSWORD=")
+	if !ok || len(initial) != 14 || len(password) != 14 || initial == password || !st.VerifyAdminLogin("mili_test", password) {
+		t.Fatal("invalid generated credentials")
+	}
+	fresh, err := st.ResetAdminCredentials()
+	if err != nil || len(fresh) != 14 || fresh == password || !st.VerifyAdminLogin("mili_test", fresh) {
+		t.Fatal("invalid reset credentials")
+	}
+}

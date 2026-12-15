@@ -40,6 +40,19 @@ for script in install.sh mili.sh; do
   mv "$fixture/manifest" "$fixture/source/checksums.txt"
 done
 
+# A managed chain must win even with a second firewall frontend installed.
+(
+  source <(sed -n '/^uses_1panel_firewall() {$/,/^}$/p; /^open_panel_port() {$/,/^}$/p' mili.sh)
+  unset MILI_1PANEL
+  iptables(){ [ "$*" = '-S INPUT' ] && printf '%s\n' '-A INPUT -j 1PANEL_BASIC_BEFORE'; }
+  ufw(){ touch "$fixture/unexpected-ufw"; }
+  uses_1panel_firewall
+  open_panel_port 17800
+  [ ! -e "$fixture/unexpected-ufw" ]
+  iptables(){ printf '%s\n' '-A INPUT -j OTHER'; }
+  if uses_1panel_firewall; then exit 1; fi
+)
+
 # Service launchers can return before the HTTP listener is ready. Never signal
 # success to a caller until readiness has been confirmed.
 (

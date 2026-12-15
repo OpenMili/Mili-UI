@@ -1,10 +1,9 @@
 package core
 
 import (
+	"context"
 	"fmt"
-	"io"
 	"net"
-	"net/http"
 	"os"
 	"runtime"
 	"strings"
@@ -13,37 +12,20 @@ import (
 	"github.com/openmili/openmili-vpn/internal/model"
 )
 
-func (m *Manager) probeExternalIPs() {
-	cl := &http.Client{Timeout: 2500 * time.Millisecond}
-	fetch := func(endpoint string) string {
-		resp, err := cl.Get(endpoint)
-		if err != nil {
-			return ""
-		}
-		defer resp.Body.Close()
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		for _, line := range strings.Split(string(body), "\n") {
-			if strings.HasPrefix(line, "ip=") {
-				ip := strings.TrimSpace(strings.TrimPrefix(line, "ip="))
-				if parsed := net.ParseIP(ip); parsed != nil {
-					return parsed.String()
-				}
-			}
-		}
-		return ""
-	}
-	v4 := fetch("https://1.1.1.1/cdn-cgi/trace")
-	v6 := fetch("https://[2606:4700:4700::1111]/cdn-cgi/trace")
-	if v4 != "" || v6 != "" {
+func (m *Manager) probeExternalIPs(ctx context.Context) {
+	ticker := time.NewTicker(15 * time.Minute)
+	defer ticker.Stop()
+	for {
+		v4, v6 := DetectAddresses(ctx, m.store.DataDir())
 		m.mu.Lock()
-		if v4 != "" && net.ParseIP(v4).To4() != nil {
-			m.extIPv4 = v4
-		}
-		if v6 != "" && net.ParseIP(v6).To4() == nil {
-			m.extIPv6 = v6
-		}
+		m.extIPv4, m.extIPv6 = v4, v6
 		m.hostCacheAt = time.Time{}
 		m.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
 	}
 }
 
@@ -70,13 +52,13 @@ func (m *Manager) CollectHostStatus() model.HostStatus {
 	}
 
 	v4, v6 := LocalAddresses()
-	if p := net.ParseIP(v4); (v4 == "" || p == nil || p.IsPrivate() || p.IsLoopback()) && extV4 != "" {
+	if !IsPublicIP(v4) && IsPublicIP(extV4) {
 		v4 = extV4
 	}
 	if v4 == "" {
 		v4 = "127.0.0.1"
 	}
-	if v6 == "" && extV6 != "" {
+	if !IsPublicIP(v6) && IsPublicIP(extV6) {
 		v6 = extV6
 	}
 	if customV6 := strings.Trim(strings.TrimSpace(settings.CustomShareHostV6), "[]"); customV6 != "" {
@@ -99,8 +81,7 @@ func (m *Manager) CollectHostStatus() model.HostStatus {
 
 	_, dockerEnvErr := os.Stat("/.dockerenv")
 	inContainer := dockerEnvErr == nil || os.Getenv("container") != ""
-	parsedV4 := net.ParseIP(v4)
-	ipv4IsPrivate := parsedV4 == nil || parsedV4.IsPrivate() || parsedV4.IsLoopback()
+	ipv4IsPrivate := !IsPublicIP(v4)
 
 	st := model.HostStatus{
 		Hostname:      hostname,
@@ -163,12 +144,12 @@ func LocalAddresses() (ipv4, ipv6 string) {
 				continue
 			}
 			if v4 := ip.To4(); v4 != nil {
-				if !v4.IsPrivate() && ipv4 == "" {
+				if IsPublicIP(v4.String()) && ipv4 == "" {
 					ipv4 = v4.String()
 				} else if privateV4 == "" {
 					privateV4 = v4.String()
 				}
-			} else if ip.IsGlobalUnicast() && ipv6 == "" {
+			} else if ip.IsGlobalUnicast() && (ipv6 == "" || (!IsPublicIP(ipv6) && IsPublicIP(ip.String()))) {
 				ipv6 = ip.String()
 			}
 		}
