@@ -66,7 +66,13 @@ async function check(browser, origin, password) {
       assert.equal(await p.title(), 'Mili-UI · 米粒 sing-box 面板');
       if (out) await p.screenshot({ path: path.join(out, 'login-' + width + '.png'), animations: 'disabled' });
       assert.equal(await p.inputValue('#login-user'), '');
-      assert.equal(await p.getAttribute('#login-user', 'placeholder'), '请输入安装时设置或生成的账号');
+      assert.equal(await p.getAttribute('#login-user', 'placeholder'), '请输入安装时的账号');
+      assert(await p.locator('#login-user').evaluate((field) => {
+        const style = getComputedStyle(field);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = style.font;
+        return ctx.measureText(field.placeholder).width <= field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      }), 'Account hint is clipped');
       await p.fill('#login-user', 'mili_test42');
       await p.fill('#login-pass', password);
       await p.locator('.om-login-form button[type=submit]').click();

@@ -1,6 +1,6 @@
 import { SHORT_NAME } from '@/lib/brand';
 export const zhCN = {
-  'login.usernameHint': '请输入安装时设置或生成的账号',
+  'login.usernameHint': '请输入安装时的账号',
   'ux.offline': "无法连接面板服务，请检查网络或服务状态。",
   'ux.retry': "重试",
   'ux.clone': "克隆节点",
